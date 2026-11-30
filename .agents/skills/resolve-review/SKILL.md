@@ -236,4 +236,5 @@ In `md` mode, append a reply line under the finding — `> **resolve-review, rou
 changed>` — and leave its `**Status:**` alone.
 
 **Done when**: every adjudicated finding has been replied to and (where settled) resolved. Then report:
-counts per verdict, every `reject`/`answered` with its one-line reason, and anything left for a human.
+counts per verdict, every `reject`/`answered` with its one-line reason, every `deferred` nit with its id and
+its one-line claim, and anything left for a human.

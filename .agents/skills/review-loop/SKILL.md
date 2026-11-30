@@ -99,7 +99,8 @@ between the resolver's return and that push.
 
 **Bounds.** Three review rounds. A third round that still reads `blocked` is resolved like the others —
 resolver, `needs-human` pause, CI wait, one push — and then the loop ends with a report instead of a fourth
-review; the report says the round-3 fixes landed unverified by the reviewer. The reviewer's own stops —
+review; the report says the round-3 fixes landed unverified by the reviewer. The follow-up review of
+[a promoted nit](#a-promoted-nit) is outside the three counted rounds. The reviewer's own stops —
 every `stop the loop` row of the table in [`reviewers/_shared.md`](reviewers/_shared.md#deciding-the-run) —
 end the loop too.
 
@@ -117,7 +118,8 @@ block. Wait for it; edit nothing while it works.
 
 The resolver returns one of two ways:
 
-- **Fixes committed.** Its report carries the verdict counts and the commit sha. Continue at step 4.
+- **Fixes committed.** Its report carries the verdict counts, the commit sha, and each `deferred` nit with
+  its id and its one-line claim. Keep those rows for the report at step 5. Continue at step 4.
 - **`needs-human`.** It stopped before any edit and returned the block that
   [`../resolve-review/SKILL.md`](../resolve-review/SKILL.md) → "Returning on `needs-human`" specifies — the
   full verdict table and one question per `needs-human` finding. Then:
@@ -195,8 +197,9 @@ exhausted, post-clear CI-fix cycles exhausted, or the reviewer's stop, in the wo
 post-clear CI-fix cycles, the Checks run url for the final `HEAD` and its conclusion, the
 counts from the last resolver report, whatever the reviewer file says to carry into the report, and anything
 left open — `deferred` nits and `answered` human threads stay as open threads for the developer. List each
-`deferred` nit on its own line, with its id and its claim, so the developer can promote one by id. Leave the
-PR's threads as the reviewer and the resolver left them.
+`deferred` nit on its own line, with its id and its claim, so the developer can promote one by id: the rows
+are the ones the last resolver report carries. Leave the PR's threads as the reviewer and the resolver left
+them.
 
 ## A promoted nit
 
@@ -206,8 +209,10 @@ report. A resolver makes the fix. The orchestrator edits nothing, here as everyw
 1. **Queue the promotion** while a reviewer run or a CI wait is in flight. Act when that wait ends.
 2. **Dispatch a fresh resolver** as in step 3. Add to its brief the ids of the promoted nits and that the
    developer promoted them. A `needs-human` return pauses the loop as step 3 says.
-3. **Wait for CI and push once**, as in step 4.
-4. **Run a review round** with `--round follow-up`, so the reviewer rules on its threads.
+3. **Wait for CI and push once**, as step 4 does in a `blocked` round, whatever outcome came before the
+   promotion: the CI watch, the fix of a red run, the one push. Take neither of step 4's exits. The loop
+   does not end on green here, and no numbered round starts.
+4. **Run exactly one review round** with `--round follow-up`, so the reviewer rules on its threads.
 
 If the promotion arrives before the round's own resolver is dispatched, it rides in that resolver's brief
 and the round goes on as usual.
