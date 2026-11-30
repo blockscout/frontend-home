@@ -204,14 +204,13 @@ them.
 ## A promoted nit
 
 The developer **promotes** a nit by asking for a `deferred` nit to be fixed, during the loop or after its
-report. A resolver makes the fix. The orchestrator edits nothing, here as everywhere in the loop.
+report.
 
 1. **Queue the promotion** while a reviewer run or a CI wait is in flight. Act when that wait ends.
 2. **Dispatch a fresh resolver** as in step 3. Add to its brief the ids of the promoted nits and that the
    developer promoted them. A `needs-human` return pauses the loop as step 3 says.
 3. **Wait for CI and push once**, as step 4 does in a `blocked` round, whatever outcome came before the
-   promotion: the CI watch, the fix of a red run, the one push. Take neither of step 4's exits. The loop
-   does not end on green here, and no numbered round starts.
+   promotion. Take neither of step 4's exits. The loop does not end on green here, and no numbered round starts.
 4. **Run exactly one review round** with `--round follow-up`, so the reviewer rules on its threads.
 
 If the promotion arrives before the round's own resolver is dispatched, it rides in that resolver's brief
