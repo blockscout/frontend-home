@@ -13,8 +13,6 @@ export interface ResultSources {
   readonly streamed: () => StreamedRun;
 }
 
-// Kept pure — the sources are thunks, so the choice is unit-testable and it is visible that a
-// complete run never reads the stream, nor a truncated one a json report that was never written.
 export function chooseResults(outcome: RunOutcome, sources: ResultSources): RunResults {
   if (!outcome.truncated) return { truncated: false, report: sources.complete() };
 

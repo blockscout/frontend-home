@@ -28,11 +28,11 @@ export interface MutationReport {
 
 export interface FileScore {
   readonly file: string;
-  readonly mutants: number; // the scored ones only, i.e. killed + survived + noCoverage
+  readonly scored: number;
   readonly killed: number;
   readonly survived: number;
   readonly noCoverage: number;
-  readonly score: number | null; // percentage; null when the file has no scored mutants at all
+  readonly scorePercent: number | null;
 }
 
 // A timeout means the mutant broke the code badly enough to hang a test, which is a detection —
@@ -73,11 +73,11 @@ function scoreFile(file: string, mutants: ReadonlyArray<Mutant>): FileScore {
 
   return {
     file,
-    mutants: scored,
+    scored,
     killed,
     survived: countBy(mutants, [ 'Survived' ]),
     noCoverage: countBy(mutants, [ 'NoCoverage' ]),
-    score: scored === 0 ? null : (killed / scored) * 100,
+    scorePercent: scored === 0 ? null : (killed / scored) * 100,
   };
 }
 

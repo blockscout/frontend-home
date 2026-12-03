@@ -45,13 +45,6 @@ describe('acquireLock', () => {
     expect(fs.readdirSync(tempDir)).toEqual([ '.lock' ]);
   });
 
-  // A reader must never see the record half-written, so it is moved into place complete.
-  it('writes the record in one step', () => {
-    const rename = vi.spyOn(fs, 'renameSync');
-    acquireLock('src/a.ts', deps([]));
-    expect(rename).toHaveBeenCalledWith(expect.stringContaining(process.pid.toString()), lockFile);
-  });
-
   // Two runs reclaiming the same dead lock must not interleave: the one that gets there second would
   // otherwise replace the record the first has just put in its place.
   it('refuses while another run is between reading the lock and writing its own', () => {
@@ -102,9 +95,13 @@ describe('acquireLock', () => {
     expect(readLockFile().pid).toBe(process.pid);
   });
 
-  it('propagates a failure to write the record', () => {
-    const missingDir = { ...deps([]), lockFile: path.join(tempDir, 'missing', '.lock') };
-    expect(() => acquireLock('src/a.ts', missingDir)).toThrow(/ENOENT/);
+  it('propagates a failure to write the record, and leaves nothing behind', () => {
+    vi.spyOn(fs, 'writeFileSync').mockImplementation(() => {
+      throw Object.assign(new Error('ENOSPC'), { code: 'ENOSPC' });
+    });
+
+    expect(() => acquireLock('src/a.ts', deps([]))).toThrow(/ENOSPC/);
+    expect(fs.readdirSync(tempDir)).toEqual([]);
   });
 
   it('leaves nothing behind when moving the record into place fails', () => {

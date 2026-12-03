@@ -4,8 +4,8 @@ import type { FileScore } from '../stryker/report';
 import { formatTable } from './table';
 
 function score(file: string, killed: number, survived: number, noCoverage = 0): FileScore {
-  const mutants = killed + survived + noCoverage;
-  return { file, mutants, killed, survived, noCoverage, score: mutants === 0 ? null : (killed / mutants) * 100 };
+  const scored = killed + survived + noCoverage;
+  return { file, scored, killed, survived, noCoverage, scorePercent: scored === 0 ? null : (killed / scored) * 100 };
 }
 
 describe('formatTable', () => {

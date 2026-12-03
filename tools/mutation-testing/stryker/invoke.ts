@@ -54,7 +54,7 @@ function signalGroup(pid: number, signal: StopSignal): void {
   } catch { /* ESRCH: nothing left in the group, which is the outcome being asked for. */ }
 }
 
-const FORWARDED_SIGNALS = [ 'SIGINT', 'SIGTERM' ] as const;
+const FORWARDED_SIGNALS = [ 'SIGINT', 'SIGTERM', 'SIGHUP' ] as const;
 
 // Stryker and its vitest runner are the consumer's packages, optional peers of home: a consumer that does
 // not run this gate installs neither.
@@ -86,7 +86,7 @@ export function runStryker(targets: ReadonlyArray<MutateTarget>, budgetMs: numbe
     let hardStop: ReturnType<typeof setTimeout> | undefined;
 
     function stop(): void {
-      if (pid === undefined) return;
+      if (pid === undefined || hardStop !== undefined) return;
       signalGroup(pid, 'SIGTERM');
       hardStop = setTimeout(() => signalGroup(pid, 'SIGKILL'), STOP_GRACE_MS);
     }

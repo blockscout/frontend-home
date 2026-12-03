@@ -69,8 +69,6 @@ consumer moves one only by recalibrating all of them.
   moves both gates.
 - **The scope rule is built from the config, for both gates.** A constant rule beside it would give two
   gates of one consumer two scopes.
-- **`../cli/` is a library entry, `frontend-home/cli`.** The flag parser and the git plumbing there are
-  imported by the consumers' own tools, so a changed signature breaks a consumer at its next pin bump.
 - **Every consumer install runs the build**, the Docker image's too. A measurable addition to `prepare`
   is checked against the budget in `.agents/adr/0002-one-home-package-for-every-tool.md`.
 

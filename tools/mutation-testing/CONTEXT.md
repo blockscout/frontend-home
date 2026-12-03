@@ -39,9 +39,7 @@ Valid outcomes:
 - the branch is dead and deleting it costs nothing — **delete the redundant branch, guard, or operand**;
 - the branch has a job besides the one the mutant changed — **suppress the mutant** according to `./docs/SUPPRESSING.md`.
 
-The last two both mean "no observable difference", so ask what else the code is doing. Narrowing a type,
-satisfying a lint rule, and holding an invariant the runtime already guarantees all count as a job. Code
-with one stays and gets a suppression. Only code with none gets deleted.
+Which of the last two applies is decided in `./docs/SUPPRESSING.md`.
 
 A test that only executes the line does not kill the mutant. Mutation testing checks assertions, not just coverage.
 
@@ -50,7 +48,7 @@ splitting a component, or reshaping a signature, the wrong outcome was chosen. G
 Watch for the fix that drops the file to zero mutants: `behavior` code moved into a `jsx` render body
 stops being mutated at all (`./docs/SCOPE.md`), so the survivor disappears without anything being tested.
 
-**`NO COVERAGE` — not this gate's finding.** No test reached the line. The CRAP gate (`../code-complexity/CONTEXT.md`) already reports this as insufficient coverage. It appears here as a count and never fails the run.
+**`NO COVERAGE` — not this gate's finding.** No test reached the line. The CRAP gate (`../code-complexity/CONTEXT.md`) reports this as insufficient coverage when its coverage run is on. It appears here as a count and never fails the run.
 
 **`Run TRUNCATED`** — the wall-clock budget expired, so the results cover only part of the selection. A green result is not a pass, and a run that tested nothing at all fails. See `./docs/RUNNING.md`.
 
@@ -62,7 +60,6 @@ stops being mutated at all (`./docs/SCOPE.md`), so the survivor disappears witho
 - **Stryker is the consumer's.** The three `@stryker-mutator` packages are optional peer dependencies, so a consumer without the gate installs none. The reporter plugin is loaded from home's build and imports `@stryker-mutator/api`, which resolves only because that package is a declared peer.
 - **The vitest config of the run is the consumer's**, named in `vitestConfig`. Home ships none.
 - **The ESLint rule is a library export**, `frontend-home/mutation-testing/eslint`. It ships as written, with no build step, so it stays plain JavaScript with a hand-written declaration file beside it.
-- **Every consumer install runs the build**, the Docker image's too. A measurable addition to `prepare` is checked against the budget in `.agents/adr/0002-one-home-package-for-every-tool.md`.
 
 ## File map
 
@@ -80,7 +77,7 @@ The process has four stages: **select** files and lines → **run** Stryker → 
 - `./select/files.ts` — selection modes, eligibility, and empty-run exits
 - `./select/ranges.ts` — eligible lines and exclusions
 
-These reuse the Git plumbing of `../cli/diff.ts`, and the scope rule, the co-located spec test and the function classification of `../code-complexity/`.
+These reuse the Git plumbing of `../cli/diff.ts`. What they take from `../code-complexity/`: `../code-complexity/CONTEXT.md`.
 
 ### `stryker/`
 

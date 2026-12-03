@@ -145,8 +145,6 @@ async function runGrouped({ targets, budgetMs, config }: Run): Promise<RunOutcom
   }
 }
 
-// Under $GITHUB_ACTIONS, repeat the findings as annotation directives so they land on the PR diff.
-// The plain-stdout report has already been printed, and is what a local run reads.
 function emitGithubActionsOutput(findings: Findings, results: RunResults, budgetMs: number): void {
   for (const annotation of githubAnnotations(findings)) console.log(annotation);
   if (results.truncated) console.log(truncationAnnotation(formatTruncationNotice(results, budgetMs)));
@@ -161,8 +159,6 @@ function writeStepSummary(report: string): void {
 
 const HELP_FLAGS: ReadonlySet<string> = new Set([ '--help', '-h' ]);
 
-// The working directory is the consumer's package root: both config files are read there, and every path in
-// them and on the command line is relative to it.
 export async function main(argv: ReadonlyArray<string>): Promise<void> {
   // Answered before the configs are read, so that the usage text is there for a repository with no config yet.
   if (argv.some((arg) => HELP_FLAGS.has(arg))) {
@@ -171,7 +167,6 @@ export async function main(argv: ReadonlyArray<string>): Promise<void> {
   }
 
   const cwd = process.cwd();
-  // The complexity gate's scope and base ref, so that the two gates of a consumer select alike.
   const scopeConfig = loadScopeConfig(cwd);
   const config = loadConfig(cwd);
   const options = parseArgs(argv, { baseRef: scopeConfig.baseRef, budgetMinutes: config.budgetMinutes });

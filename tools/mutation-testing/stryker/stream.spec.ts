@@ -76,4 +76,16 @@ describe('parseStream', () => {
 
     expect(parseStream(contents)).toMatchObject({ tested: 1, planned: 9 });
   });
+
+  // Stryker reports the ignored mutants before it tests anything, so a run stopped right after
+  // planning holds only those — and it tested nothing.
+  it('does not count ignored mutants as tested', () => {
+    const contents = stream(
+      { kind: 'plan', mutants: 4 },
+      { kind: 'mutant', file: 'src/a.ts', mutant: mutant('1', 'Ignored', 4) },
+      { kind: 'mutant', file: 'src/a.ts', mutant: mutant('2', 'Ignored', 9) },
+    );
+
+    expect(parseStream(contents)).toMatchObject({ tested: 0, planned: 4 });
+  });
 });

@@ -8,7 +8,7 @@ import type { Mutant, MutationReport } from './report';
 
 export type StreamRecord =
   // Emitted once, when Stryker has planned the run: the denominator for how much of the selection a
-  // truncated run got through.
+  // truncated run got through. Like `tested`, it leaves out the mutants Stryker ignores.
   { readonly kind: 'plan'; readonly mutants: number } |
   { readonly kind: 'mutant'; readonly file: string; readonly mutant: Mutant };
 
@@ -35,12 +35,12 @@ function parseLine(line: string): StreamRecord | undefined {
   }
 }
 
-function isRecord(record: StreamRecord | undefined): record is StreamRecord {
+function isDefined(record: StreamRecord | undefined): record is StreamRecord {
   return record !== undefined;
 }
 
 export function parseStream(contents: string): StreamedRun {
-  const records = contents.split('\n').map(parseLine).filter(isRecord);
+  const records = contents.split('\n').map(parseLine).filter(isDefined);
 
   const files: Record<string, { mutants: Array<Mutant> }> = {};
   let planned: number | null = null;
@@ -53,7 +53,9 @@ export function parseStream(contents: string): StreamedRun {
     }
     files[record.file] ??= { mutants: [] };
     files[record.file].mutants.push(record.mutant);
-    tested += 1;
+    // Stryker reports the mutants its config ignores before it tests anything, so counting them
+    // would make a run stopped before its first real result look like one that tested something.
+    if (record.mutant.status !== 'Ignored') tested += 1;
   }
 
   return { report: { files }, tested, planned };

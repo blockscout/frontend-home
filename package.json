@@ -46,9 +46,13 @@
     "@stryker-mutator/api": ">=10.1.1 <11",
     "@stryker-mutator/core": ">=10.1.1 <11",
     "@stryker-mutator/vitest-runner": ">=10.1.1 <11",
+    "eslint": ">=9",
     "typescript": ">=5.7"
   },
   "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    },
     "@stryker-mutator/api": {
       "optional": true
     },

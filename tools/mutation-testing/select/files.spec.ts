@@ -147,6 +147,12 @@ describe('git-backed modes', () => {
     expect(selectedFiles(selectIn({ diffSelected: true, baseRef: 'other-base' }))).toEqual([ 'src/touched.ts' ]);
   });
 
+  // git names changed files from the repository root, so below it every one would be dropped as missing.
+  it('refuses diff mode below the repository root rather than selecting nothing', () => {
+    createForkedRepo();
+    expect(() => request({ diffSelected: true }, path.join(repo, 'src'))).toThrow(/--changed must run from the repository root/);
+  });
+
   it('picks up an uncommitted edit to an eligible file', () => {
     createForkedRepo();
     write('src/base.ts', 'export const base = 2;\n');

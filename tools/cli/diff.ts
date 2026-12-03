@@ -1,4 +1,5 @@
 import { execFileSync } from 'child_process';
+import fs from 'fs';
 
 // Node caps a child process's captured stdout at 1MB by default; a large diff or coverage report
 // overruns that and throws.
@@ -16,6 +17,14 @@ function git(args: ReadonlyArray<string>, cwd: string): string {
 // reports files that only changed on the base branch since the fork point.
 export function resolveBaseCommit(baseRef: string, cwd: string): string {
   return git([ 'merge-base', baseRef, 'HEAD' ], cwd).trim();
+}
+
+// getChangedFiles names files from the repository root, and a caller resolves them against `cwd`: below
+// the root every changed file would be dropped as missing, so diff mode refuses to start there.
+export function assertRepositoryRoot(cwd: string): void {
+  const root = fs.realpathSync(git([ 'rev-parse', '--show-toplevel' ], cwd).trim());
+  const dir = fs.realpathSync(cwd);
+  if (root !== dir) throw new Error(`--changed must run from the repository root: ${ root }; cwd is ${ dir }`);
 }
 
 export function getChangedFiles(baseCommit: string, cwd: string): Array<string> {

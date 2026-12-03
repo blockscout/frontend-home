@@ -14,8 +14,6 @@
 | `ignorePatterns` | no | What stays out of Stryker's sandbox, in Stryker's own pattern syntax. See "The sandbox" |
 | `dryRunTimeoutMinutes` | no | Stryker's limit on the initial test run. Without it Stryker's default applies |
 
-The scope roots and the base ref are read from `code-complexity.config.json`, so the two gates select alike.
-
 ## What a new consumer sets up
 
 - **The three Stryker packages** as its own dev dependencies: `@stryker-mutator/core`, `@stryker-mutator/api` and `@stryker-mutator/vitest-runner`, in the range home's `package.json` names as peers.
@@ -47,7 +45,7 @@ Runs over an unchanged tree must produce identical counts; otherwise survivors b
 
 A consumer with specs that mount whole pages without asserting behaviour excludes them in the vitest config it names in `vitestConfig`. Every mutant such a spec kills is killed incidentally, and they dominate the runtime.
 
-`--changed` scores the diff of the directory the command runs in, which is the consumer's package root.
+`--changed` runs only from the repository root, so a consumer's package root has to be its repository root.
 
 ## Output on disk
 

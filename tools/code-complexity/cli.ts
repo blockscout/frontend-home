@@ -1,6 +1,6 @@
 import fs from 'fs';
 
-import { getAllSourceFiles, getChangedFiles, getChangedLineRanges, rangesOverlap, resolveBaseCommit } from '../cli/diff';
+import { assertRepositoryRoot, getAllSourceFiles, getChangedFiles, getChangedLineRanges, rangesOverlap, resolveBaseCommit } from '../cli/diff';
 import type { FlagSpec } from '../cli/flags';
 import { parseArgs as parseFlags } from '../cli/flags';
 import { buildFileRows } from './analyze';
@@ -202,6 +202,7 @@ function runFullMode(run: Run): Array<ReportRow> {
 // Untouched functions in a changed file are listed but never flagged.
 function runDiffMode(run: Run): Array<ReportRow> {
   const { options } = run;
+  assertRepositoryRoot(process.cwd());
   const baseCommit = resolveBaseCommit(options.baseRef, process.cwd());
   const changedFiles = getChangedFiles(baseCommit, process.cwd()).filter(run.isInScope).filter((file) => fs.existsSync(file));
   if (changedFiles.length === 0) return []; // nothing in scope: skip vitest entirely

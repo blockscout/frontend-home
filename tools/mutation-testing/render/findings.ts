@@ -4,8 +4,6 @@ const NOTHING_FOUND = 'No survivors and no uncovered mutants — nothing to act 
 
 const SURVIVORS_HEADING = 'SURVIVED — these changes were made and no test failed:';
 
-// Shared with ./github.ts, so a survivor reads the same on the terminal and in the annotation
-// GitHub puts on the diff line.
 export function formatMutators(finding: LineFinding): string {
   return finding.mutators.map(({ name, count }) => count === 1 ? name : `${ name } ×${ count }`).join(', ');
 }

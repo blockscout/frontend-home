@@ -1,8 +1,6 @@
 import { MINUTE_MS } from '../config';
 import type { RunResults } from '../stryker/results';
 
-const PERCENT = 100;
-
 // Two decimals so a budget set in seconds during a bisect is still reported as what was asked for,
 // while the whole minutes a real run uses print bare.
 const BUDGET_DECIMALS = 2;
@@ -16,7 +14,7 @@ function budgetText(budgetMs: number): string {
 function shareText(tested: number, planned: number | null): string {
   if (tested === 0) return 'none of the selection';
   if (planned === null) return 'an unknown share of the selection';
-  return `${ Math.round((tested / planned) * PERCENT) }% of the selection`;
+  return `${ Math.round((tested / planned) * 100) }% of the selection`;
 }
 
 export function formatTruncationNotice(results: Extract<RunResults, { truncated: true }>, budgetMs: number): string {

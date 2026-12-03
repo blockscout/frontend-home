@@ -1,6 +1,41 @@
-import { describe, it, expect } from 'vitest';
+import { execFileSync } from 'child_process';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 
-import { parseHunkNewRanges, rangesOverlap } from './diff';
+import { afterEach, describe, it, expect } from 'vitest';
+
+import { assertRepositoryRoot, parseHunkNewRanges, rangesOverlap } from './diff';
+
+describe('assertRepositoryRoot', () => {
+  let repo = '';
+
+  afterEach(() => {
+    if (repo) fs.rmSync(repo, { recursive: true, force: true });
+    repo = '';
+  });
+
+  function createRepo(): void {
+    repo = fs.mkdtempSync(path.join(os.tmpdir(), 'cli-diff-'));
+    execFileSync('git', [ 'init' ], { cwd: repo, stdio: 'ignore' });
+    fs.mkdirSync(path.join(repo, 'packages', 'app'), { recursive: true });
+  }
+
+  // On macOS the temp dir is reached through a symlink, so git's answer and the path given differ in
+  // spelling while naming the same directory.
+  it('accepts the repository root, however its path is spelt', () => {
+    createRepo();
+    expect(() => assertRepositoryRoot(repo)).not.toThrow();
+  });
+
+  it('refuses a directory below the repository root, naming both', () => {
+    createRepo();
+    const root = fs.realpathSync(repo);
+    expect(() => assertRepositoryRoot(path.join(repo, 'packages', 'app'))).toThrow(
+      `--changed must run from the repository root: ${ root }; cwd is ${ path.join(root, 'packages', 'app') }`,
+    );
+  });
+});
 
 describe('parseHunkNewRanges', () => {
   it('reads new-side ranges from unified=0 hunk headers', () => {

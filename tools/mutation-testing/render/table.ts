@@ -9,7 +9,7 @@ function scoreText(score: number | null): string {
 // Worst score first, so the weakest assertions lead. Files with nothing scored (null) fall to the
 // bottom rather than reading as a perfect zero.
 function byScoreAscending(a: FileScore, b: FileScore): number {
-  return (a.score ?? Number.POSITIVE_INFINITY) - (b.score ?? Number.POSITIVE_INFINITY) || b.mutants - a.mutants;
+  return (a.scorePercent ?? Number.POSITIVE_INFINITY) - (b.scorePercent ?? Number.POSITIVE_INFINITY) || b.scored - a.scored;
 }
 
 interface Column {
@@ -20,8 +20,8 @@ interface Column {
 
 const COLUMNS: ReadonlyArray<Column> = [
   { header: 'FILE', cell: (row) => row.file, alignRight: false },
-  { header: 'SCORE', cell: (row) => scoreText(row.score), alignRight: true },
-  { header: 'MUTANTS', cell: (row) => String(row.mutants), alignRight: true },
+  { header: 'SCORE', cell: (row) => scoreText(row.scorePercent), alignRight: true },
+  { header: 'MUTANTS', cell: (row) => String(row.scored), alignRight: true },
   { header: 'KILLED', cell: (row) => String(row.killed), alignRight: true },
   { header: 'SURVIVED', cell: (row) => String(row.survived), alignRight: true },
   { header: 'NO-COV', cell: (row) => String(row.noCoverage), alignRight: true },
@@ -34,7 +34,7 @@ function sum(rows: ReadonlyArray<FileScore>, of: (row: FileScore) => number): nu
 // The overall score is recomputed from the totals rather than averaged over the per-file scores: a
 // one-mutant file would otherwise weigh as much as a fifty-mutant one.
 function summaryLine(rows: ReadonlyArray<FileScore>): string {
-  const mutants = sum(rows, (row) => row.mutants);
+  const mutants = sum(rows, (row) => row.scored);
   const killed = sum(rows, (row) => row.killed);
   const survived = sum(rows, (row) => row.survived);
   const noCoverage = sum(rows, (row) => row.noCoverage);

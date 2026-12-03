@@ -1,4 +1,4 @@
-import type { Linter as LinterTypes, Rule } from 'eslint';
+import type { Linter as LinterTypes } from 'eslint';
 import { Linter } from 'eslint';
 
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ import { strykerDisableRule } from './well-formed-disable.mjs';
 const linter = new Linter();
 
 const CONFIG: LinterTypes.Config = {
-  plugins: { stryker: { rules: { 'well-formed-disable': strykerDisableRule as Rule.RuleModule } } },
+  plugins: { stryker: { rules: { 'well-formed-disable': strykerDisableRule } } },
   rules: { 'stryker/well-formed-disable': 'error' },
 };
 

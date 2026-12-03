@@ -47,31 +47,31 @@ describe('statusOf', () => {
 describe('buildFileScores', () => {
   it('counts a survivor from a run with no coverage data under no-coverage, not survived', () => {
     const report = { files: { 'src/a.ts': { mutants: [ withoutCoverageData('Survived'), withoutCoverageData('Killed') ] } } };
-    expect(buildFileScores(report)[0]).toMatchObject({ mutants: 2, killed: 1, survived: 0, noCoverage: 1, score: 50 });
+    expect(buildFileScores(report)[0]).toMatchObject({ scored: 2, killed: 1, survived: 0, noCoverage: 1, scorePercent: 50 });
   });
 
   it('scores a file off the killed share of its scored mutants', () => {
     expect(buildFileScores(reportOf([ 'Killed', 'Killed', 'Survived', 'NoCoverage' ]))).toEqual([ {
       file: 'src/a.ts',
-      mutants: 4,
+      scored: 4,
       killed: 2,
       survived: 1,
       noCoverage: 1,
-      score: 50,
+      scorePercent: 50,
     } ]);
   });
 
   it('counts a timeout as killed, the way Stryker scores it', () => {
-    expect(buildFileScores(reportOf([ 'Timeout', 'Survived' ]))[0]).toMatchObject({ mutants: 2, killed: 1, survived: 1, score: 50 });
+    expect(buildFileScores(reportOf([ 'Timeout', 'Survived' ]))[0]).toMatchObject({ scored: 2, killed: 1, survived: 1, scorePercent: 50 });
   });
 
   it('leaves the excluded mutators and the error statuses out of the score entirely', () => {
     expect(buildFileScores(reportOf([ 'Killed', 'Ignored', 'CompileError', 'RuntimeError', 'Pending' ]))[0])
-      .toMatchObject({ mutants: 1, killed: 1, survived: 0, noCoverage: 0, score: 100 });
+      .toMatchObject({ scored: 1, killed: 1, survived: 0, noCoverage: 0, scorePercent: 100 });
   });
 
   it('scores a file with nothing but excluded mutants as null rather than zero', () => {
-    expect(buildFileScores(reportOf([ 'Ignored' ]))[0]).toMatchObject({ mutants: 0, killed: 0, score: null });
+    expect(buildFileScores(reportOf([ 'Ignored' ]))[0]).toMatchObject({ scored: 0, killed: 0, scorePercent: null });
   });
 
   it('returns one row per file in the report', () => {
@@ -237,11 +237,11 @@ describe('parseReport', () => {
     ].join('');
     expect(buildFileScores(parseReport(json))).toEqual([ {
       file: 'src/a.ts',
-      mutants: 1,
+      scored: 1,
       killed: 0,
       survived: 1,
       noCoverage: 0,
-      score: 0,
+      scorePercent: 0,
     } ]);
   });
 });

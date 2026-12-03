@@ -36,7 +36,8 @@ class StreamingReporter implements Reporter {
   }
 
   public onMutationTestingPlanReady({ mutantPlans }: MutationTestingPlanReadyEvent): void {
-    this.write(formatStreamRecord({ kind: 'plan', mutants: mutantPlans.length }));
+    const counted = mutantPlans.filter(({ mutant }) => mutant.status !== 'Ignored');
+    this.write(formatStreamRecord({ kind: 'plan', mutants: counted.length }));
   }
 
   public onMutantTested({ fileName, id, mutatorName, status, location, coveredBy }: Readonly<MutantResult>): void {

@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 import type { LineRange } from '../../cli/diff';
-import { getAllSourceFiles, getChangedFiles, getChangedLineRanges, resolveBaseCommit } from '../../cli/diff';
+import { assertRepositoryRoot, getAllSourceFiles, getChangedFiles, getChangedLineRanges, resolveBaseCommit } from '../../cli/diff';
 import { hasCoLocatedSpec } from '../../code-complexity/select/eligibility';
 import type { ScopeRule } from '../../code-complexity/select/scope';
 import { computeMutationRanges } from './ranges';
@@ -22,8 +22,7 @@ export type Selection =
   // `ineligible` carries only files the user named explicitly: in the other two modes the untested
   // files are the bulk of the repo, and listing them would bury the report.
   { readonly outcome: 'selected'; readonly targets: ReadonlyArray<MutateTarget>; readonly ineligible: ReadonlyArray<string> } |
-  // Nothing to mutate. `reason` is the one line the CLI prints before exiting 0 without ever
-  // starting Stryker.
+  // Nothing to mutate.
   { readonly outcome: 'empty'; readonly reason: string };
 
 const NOTHING_OUTSIDE_RENDER_BODIES = 'Every eligible file has all of its logic inside a jsx render body — nothing to mutate.';
@@ -53,7 +52,6 @@ function toWholeFileTargets(cwd: string, files: ReadonlyArray<string>): Array<Mu
   return files.map((file) => toTarget(cwd, file, undefined)).filter(isTarget);
 }
 
-// Full mode: every in-scope file in the repo that has a spec beside it.
 function selectAll(cwd: string, isInScope: ScopeRule): Selection {
   const eligible = getAllSourceFiles(cwd, isInScope).filter((file) => isEligible(cwd, file));
   if (eligible.length === 0) return { outcome: 'empty', reason: 'No source file in scope has a co-located vitest spec — nothing to mutate.' };
@@ -80,6 +78,7 @@ function selectFocused(cwd: string, focusPaths: ReadonlyArray<string>): Selectio
 }
 
 function selectChanged(cwd: string, baseRef: string, isInScope: ScopeRule): Selection {
+  assertRepositoryRoot(cwd);
   const baseCommit = resolveBaseCommit(baseRef, cwd);
   const changed = getChangedFiles(baseCommit, cwd).filter(isInScope).filter((file) => fs.existsSync(path.resolve(cwd, file)));
   if (changed.length === 0) return { outcome: 'empty', reason: `No source file in scope changed vs ${ baseRef } — nothing to mutate.` };
@@ -93,8 +92,7 @@ function selectChanged(cwd: string, baseRef: string, isInScope: ScopeRule): Sele
 }
 
 // `cwd` is the repository to resolve the selection in, passed rather than read off the process:
-// process.chdir() throws in the worker threads Stryker runs vitest in. `isInScope` is the complexity
-// gate's rule, built by the caller from that gate's config file, so the two gates keep one scope.
+// process.chdir() throws in the worker threads Stryker runs vitest in.
 export function selectFiles(request: SelectionRequest, cwd: string, isInScope: ScopeRule): Selection {
   if (request.focusPaths.length > 0) return selectFocused(cwd, request.focusPaths);
   if (request.diffSelected) return selectChanged(cwd, request.baseRef, isInScope);
