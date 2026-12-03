@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { isRecord, isString, isStringArray } from '../cli/guards';
+import type { JsonConfigReader, JsonObject } from '../cli/json-config';
+import { createJsonConfigReader } from '../cli/json-config';
+
 // Per-repository settings, read from `code-complexity.config.json` in the directory the gate runs in. Every
 // path in the file is relative to that directory. What each key means for the gate: ./docs/RUNNING.md.
 
@@ -43,24 +47,26 @@ const KNOWN_KEYS: ReadonlySet<string> = new Set([
   'coverage',
 ]);
 
-function fail(message: string): never {
-  throw new Error(`${ CONFIG_FILE }: ${ message }`);
+const COVERAGE_KEYS: ReadonlySet<string> = new Set([ 'vitestConfig' ]);
+
+const reader: JsonConfigReader = createJsonConfigReader(CONFIG_FILE);
+
+function isCap(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 1;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+function readCap(raw: JsonObject, key: string): number {
+  return reader.readRequired(raw, key, isCap, 'a positive number');
 }
 
-function readStrings(raw: Record<string, unknown>, key: string, fallback: ReadonlyArray<string> | undefined): ReadonlyArray<string> {
+function readStrings(raw: JsonObject, key: string, fallback: ReadonlyArray<string> | undefined): ReadonlyArray<string> {
   const value = raw[key];
-  if (value === undefined) return fallback ?? fail(`${ key } is required`);
-  if (!Array.isArray(value) || value.length === 0 || value.some((item) => typeof item !== 'string')) {
-    return fail(`${ key } must be a non-empty array of strings`);
-  }
-  return value as Array<string>;
+  if (value === undefined) return fallback ?? reader.fail(`${ key } is required`);
+  if (!isStringArray(value) || value.length === 0) return reader.fail(`${ key } must be a non-empty array of strings`);
+  return value;
 }
 
-function readPatterns(raw: Record<string, unknown>, key: string, fallback: ReadonlyArray<string>): ReadonlyArray<string> {
+function readPatterns(raw: JsonObject, key: string, fallback: ReadonlyArray<string>): ReadonlyArray<string> {
   const value = raw[key];
   if (Array.isArray(value) && value.length === 0) return [];
   const patterns = readStrings(raw, key, fallback);
@@ -68,42 +74,29 @@ function readPatterns(raw: Record<string, unknown>, key: string, fallback: Reado
     try {
       new RegExp(pattern);
     } catch {
-      fail(`${ key } has an invalid regular expression: ${ pattern }`);
+      reader.fail(`${ key } has an invalid regular expression: ${ pattern }`);
     }
   }
   return patterns;
 }
 
-function readCap(raw: Record<string, unknown>, key: string): number {
-  const value = raw[key];
-  if (value === undefined) return fail(`${ key } is required`);
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 1) return fail(`${ key } must be a positive number`);
-  return value;
-}
-
-function readCoverage(raw: Record<string, unknown>): CoverageConfig {
+function readCoverage(raw: JsonObject): CoverageConfig {
   const value = raw.coverage;
   if (value === false) return { kind: 'off' };
   if (value === undefined) return { kind: 'vitest', vitestConfig: undefined };
-  if (!isRecord(value)) return fail('coverage must be false or an object');
+  if (!isRecord(value)) return reader.fail('coverage must be false or an object');
 
-  const unknownKey = Object.keys(value).find((key) => key !== 'vitestConfig');
-  if (unknownKey !== undefined) fail(`unknown key coverage.${ unknownKey }`);
+  reader.rejectUnknownKeys(value, COVERAGE_KEYS, 'coverage.');
 
   const { vitestConfig } = value;
-  if (vitestConfig !== undefined && typeof vitestConfig !== 'string') return fail('coverage.vitestConfig must be a string');
+  if (vitestConfig !== undefined && !isString(vitestConfig)) return reader.fail('coverage.vitestConfig must be a string');
   return { kind: 'vitest', vitestConfig };
 }
 
 export function parseConfig(jsonText: string): CodeComplexityConfig {
-  const raw: unknown = JSON.parse(jsonText);
-  if (!isRecord(raw)) return fail('must be an object');
-
-  const unknownKey = Object.keys(raw).find((key) => !KNOWN_KEYS.has(key));
-  if (unknownKey !== undefined) fail(`unknown key ${ unknownKey }`);
-
+  const raw = reader.parseObject(jsonText, KNOWN_KEYS);
   const coverage = readCoverage(raw);
-  if (raw.baseRef !== undefined && typeof raw.baseRef !== 'string') fail('baseRef must be a string');
+  const baseRef = reader.readOptional(raw, 'baseRef', isString, 'a string');
 
   return {
     scope: {
@@ -116,13 +109,13 @@ export function parseConfig(jsonText: string): CodeComplexityConfig {
     maxCognitiveBehavior: readCap(raw, 'maxCognitiveBehavior'),
     // Without a coverage run there is no CRAP score to cap, so the cap may be left out.
     maxCrap: coverage.kind === 'off' && raw.maxCrap === undefined ? null : readCap(raw, 'maxCrap'),
-    baseRef: raw.baseRef ?? DEFAULT_BASE_REF,
+    baseRef: baseRef ?? DEFAULT_BASE_REF,
     coverage,
   };
 }
 
 export function loadConfig(root: string): CodeComplexityConfig {
   const file = path.join(root, CONFIG_FILE);
-  if (!fs.existsSync(file)) fail(`not found in ${ root }`);
+  if (!fs.existsSync(file)) reader.fail(`not found in ${ root }`);
   return parseConfig(fs.readFileSync(file, 'utf8'));
 }

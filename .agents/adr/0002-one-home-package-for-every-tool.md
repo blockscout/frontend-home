@@ -28,11 +28,13 @@ the budget below is exceeded, and not needed before.
 - **A package a tool needs at run time is a peer dependency, supplied by the consumer.** The first is
   `typescript`, `>=5.7`, for `code-complexity`. The children are on different versions, and the parser
   has to read the syntax its consumer writes. Home compiles its tools with its own `typescript`, a
-  development dependency.
+  development dependency. The three `@stryker-mutator` packages of `mutation-testing` are peers too, and
+  optional, so a consumer that does not run that gate installs none of them.
 - **`exports` closes the package.** A path a consumer imports resolves only when it has a line there. The
   cspell base config has one for that reason.
 - **The build budget.** A consumer's install runs `prepare`, in CI and in the Docker image build. Adding
-  `code-complexity` took a cold `prepare` from about 0.4 to about 0.9 seconds. Up to about 5 seconds
-  added by one tool is accepted. More than that is an issue for the release tarball.
+  `code-complexity` took a cold `prepare` from about 0.4 to about 0.9 seconds, and `mutation-testing` with
+  the `cli` library entry to about 1.8. Up to about 5 seconds added by one tool is accepted. More than
+  that is an issue for the release tarball.
 - **A library export is a second contract.** A command breaks a consumer only through its flags and its
   config file. A library entry also breaks it through every signature it exports, at the next pin bump.

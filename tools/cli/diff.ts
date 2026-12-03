@@ -1,6 +1,5 @@
 import { execFileSync } from 'child_process';
-
-import type { ScopeRule } from './scope';
+import fs from 'fs';
 
 // Node caps a child process's captured stdout at 1MB by default; a large diff or coverage report
 // overruns that and throws.
@@ -20,14 +19,21 @@ export function resolveBaseCommit(baseRef: string, cwd: string): string {
   return git([ 'merge-base', baseRef, 'HEAD' ], cwd).trim();
 }
 
+// getChangedFiles names files from the repository root, so they resolve against `cwd` only there.
+export function assertRepositoryRoot(cwd: string): void {
+  const root = fs.realpathSync(git([ 'rev-parse', '--show-toplevel' ], cwd).trim());
+  const dir = fs.realpathSync(cwd);
+  if (root !== dir) throw new Error(`--changed must run from the repository root: ${ root }; cwd is ${ dir }`);
+}
+
 export function getChangedFiles(baseCommit: string, cwd: string): Array<string> {
   const out = git([ 'diff', '--name-only', baseCommit, '--' ], cwd);
   return out.split('\n').map((line) => line.trim()).filter(Boolean);
 }
 
-// Tracked files narrowed through the scope rule rather than a git pathspec, which would be a second
-// copy of the rule to keep in sync.
-export function getAllSourceFiles(cwd: string, isInScope: ScopeRule): Array<string> {
+// Tracked files narrowed through the caller's scope rule rather than a git pathspec, which would be a
+// second copy of the rule to keep in sync.
+export function getAllSourceFiles(cwd: string, isInScope: (filePath: string) => boolean): Array<string> {
   const out = git([ 'ls-files' ], cwd);
   return out.split('\n').map((line) => line.trim()).filter(isInScope);
 }

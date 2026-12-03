@@ -38,6 +38,8 @@ A skill that is a symlink in `.agents/skills/` is a child's skill: see
 - `tools/doc-links/` — the doc-link checker.
 - `tools/code-complexity/` — the Cognitive Complexity and CRAP gate: what a failure means, the consumer's
   config file, and what the engine must not hold.
+- `tools/mutation-testing/` — the mutation-testing gate for unit-test assertion strength: what a failure
+  means, the consumer's config file, and what the engine must not hold.
 - `tools/home-bump/` — a consumer's pin of home, and the command that moves it.
 - `configs/cspell/` — the cspell base config the children import, and which word list a word goes in.
 

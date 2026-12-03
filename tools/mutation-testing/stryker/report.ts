@@ -1,0 +1,188 @@
+import fs from 'fs';
+
+import { isRecord, isStringArray } from '../../cli/guards';
+import { JSON_REPORT_FILE } from '../config';
+
+const MUTANT_STATUSES = [
+  'Killed', 'Survived', 'NoCoverage', 'Timeout',
+  'CompileError', 'RuntimeError', 'Ignored', 'Pending',
+] as const;
+
+// Stryker's per-mutant verdicts. Only the four that bear on assertion strength are scored; see
+// SCORED_STATUSES.
+export type MutantStatus = typeof MUTANT_STATUSES[number];
+
+export interface MutantPosition {
+  readonly line: number;
+  readonly column: number;
+}
+
+export interface Mutant {
+  readonly id: string;
+  readonly mutatorName: string;
+  readonly status: MutantStatus;
+  readonly location: { readonly start: MutantPosition; readonly end: MutantPosition };
+  // The tests the dry run saw execute the mutant; absent when the dry run collected no coverage at all.
+  readonly coveredBy?: ReadonlyArray<string>;
+}
+
+export interface MutationReport {
+  readonly files: Readonly<Record<string, { readonly mutants: ReadonlyArray<Mutant> }>>;
+}
+
+export interface FileScore {
+  readonly file: string;
+  readonly scored: number;
+  readonly killed: number;
+  readonly survived: number;
+  readonly noCoverage: number;
+  readonly scorePercent: number | null;
+}
+
+// A timeout means the mutant broke the code badly enough to hang a test, which is a detection —
+// Stryker's own score counts it as killed, and so does the KILLED column.
+const KILLED_STATUSES: ReadonlyArray<MutantStatus> = [ 'Killed', 'Timeout' ];
+
+// Everything else is excluded from the denominator: Ignored is the whole non-logic mutator set the
+// config turns off, and the error statuses say the mutant never ran rather than that nothing caught it.
+const SCORED_STATUSES: ReadonlyArray<MutantStatus> = [ ...KILLED_STATUSES, 'Survived', 'NoCoverage' ];
+
+function isMutantStatus(value: unknown): value is MutantStatus {
+  return MUTANT_STATUSES.some((status) => status === value);
+}
+
+function isMutantPosition(value: unknown): value is MutantPosition {
+  return isRecord(value) && typeof value.line === 'number' && typeof value.column === 'number';
+}
+
+export function isMutant(value: unknown): value is Mutant {
+  return isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.mutatorName === 'string' &&
+    isMutantStatus(value.status) &&
+    isRecord(value.location) &&
+    isMutantPosition(value.location.start) &&
+    isMutantPosition(value.location.end) &&
+    (value.coveredBy === undefined || isStringArray(value.coveredBy));
+}
+
+function isFileReport(value: unknown): value is { readonly mutants: ReadonlyArray<Mutant> } {
+  return isRecord(value) && Array.isArray(value.mutants) && value.mutants.every(isMutant);
+}
+
+function isMutationReport(value: unknown): value is MutationReport {
+  return isRecord(value) && isRecord(value.files) && Object.values(value.files).every(isFileReport);
+}
+
+export function parseReport(json: string): MutationReport {
+  const report: unknown = JSON.parse(json);
+  if (!isMutationReport(report)) throw new Error(`${ JSON_REPORT_FILE } is not a Stryker mutation report.`);
+  return report;
+}
+
+export function readReport(): MutationReport {
+  if (!fs.existsSync(JSON_REPORT_FILE)) {
+    throw new Error(`Stryker wrote no report to ${ JSON_REPORT_FILE } — see its output above for why the run did not finish.`);
+  }
+  return parseReport(fs.readFileSync(JSON_REPORT_FILE, 'utf8'));
+}
+
+// Stryker's verdict is not read off the status alone. The vitest runner builds its coverage object
+// on the first instrumented mutant a test executes, so a selection whose mutants are all on untested
+// lines hands Stryker no coverage at all. Stryker then runs the whole suite against each mutant,
+// and "nothing failed" comes back as Survived instead of NoCoverage — the only path on which
+// `coveredBy` is left unset, which is what tells an untested line from a weak assertion.
+export function statusOf(mutant: Mutant): MutantStatus {
+  return mutant.status === 'Survived' && mutant.coveredBy === undefined ? 'NoCoverage' : mutant.status;
+}
+
+function countBy(mutants: ReadonlyArray<Mutant>, statuses: ReadonlyArray<MutantStatus>): number {
+  return mutants.filter((mutant) => statuses.includes(statusOf(mutant))).length;
+}
+
+function scoreFile(file: string, mutants: ReadonlyArray<Mutant>): FileScore {
+  const killed = countBy(mutants, KILLED_STATUSES);
+  const scored = countBy(mutants, SCORED_STATUSES);
+
+  return {
+    file,
+    scored,
+    killed,
+    survived: countBy(mutants, [ 'Survived' ]),
+    noCoverage: countBy(mutants, [ 'NoCoverage' ]),
+    scorePercent: scored === 0 ? null : (killed / scored) * 100,
+  };
+}
+
+export function buildFileScores(report: MutationReport): Array<FileScore> {
+  return Object.entries(report.files).map(([ file, { mutants } ]) => scoreFile(file, mutants));
+}
+
+// Survivors are grouped by the line they sit on: several mutators surviving together is one weak
+// assertion, not several findings.
+export interface LineFinding {
+  readonly line: number;
+  // Mutator names, each carrying how many mutants of that kind survived on the line.
+  readonly mutators: ReadonlyArray<{ readonly name: string; readonly count: number }>;
+}
+
+export interface FileSurvivors {
+  readonly file: string;
+  readonly lines: ReadonlyArray<LineFinding>;
+}
+
+export interface FileNoCoverage {
+  readonly file: string;
+  readonly mutants: number;
+}
+
+export interface Findings {
+  readonly survivors: ReadonlyArray<FileSurvivors>;
+  readonly noCoverage: ReadonlyArray<FileNoCoverage>;
+}
+
+// Sorted by name, through the default sort rather than a collator: the default sort's code-unit order
+// is locale-independent, which is what keeps two runs over an unchanged tree byte-identical.
+function tally(names: ReadonlyArray<string>): Array<{ name: string; count: number }> {
+  const counts = new Map<string, number>();
+  for (const name of [ ...names ].sort()) counts.set(name, (counts.get(name) ?? 0) + 1);
+
+  return [ ...counts ].map(([ name, count ]) => ({ name, count }));
+}
+
+function groupByLine(mutants: ReadonlyArray<Mutant>): Array<LineFinding> {
+  const byLine = new Map<number, Array<string>>();
+  for (const mutant of mutants) {
+    const line = mutant.location.start.line;
+    byLine.set(line, [ ...byLine.get(line) ?? [], mutant.mutatorName ]);
+  }
+
+  return [ ...byLine ]
+    .sort(([ a ], [ b ]) => a - b)
+    .map(([ line, names ]) => ({ line, mutators: tally(names) }));
+}
+
+function withStatus(mutants: ReadonlyArray<Mutant>, status: MutantStatus): Array<Mutant> {
+  return mutants.filter((mutant) => statusOf(mutant) === status);
+}
+
+// Only a survivor fails a run: a no-coverage mutant is an untested line, which the CRAP gate already
+// fails a PR for. A run that tested nothing has no findings at all; see `testedNothing` in ./results.ts.
+export function isFailingRun(findings: Findings): boolean {
+  return findings.survivors.length > 0;
+}
+
+export function collectFindings(report: MutationReport): Findings {
+  // Two runs over an unchanged tree must read identically, and the report's own file order is
+  // whatever Stryker happened to emit. See tally() on why it is the default sort.
+  const files = Object.keys(report.files).sort().map((file) => ({ file, mutants: report.files[file].mutants }));
+
+  return {
+    survivors: files
+      .map(({ file, mutants }) => ({ file, lines: groupByLine(withStatus(mutants, 'Survived')) }))
+      .filter((entry) => entry.lines.length > 0),
+    noCoverage: files
+      .map(({ file, mutants }) => ({ file, mutants: withStatus(mutants, 'NoCoverage').length }))
+      .filter((entry) => entry.mutants > 0),
+  };
+}
