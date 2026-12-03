@@ -47,7 +47,8 @@ half is fed). Any selection combines with any source.
 
 Everything is relative to the working directory: the config file, the scope roots, the paths on the
 command line, the diff `--changed` scores and the `node_modules` vitest is started from. Run the command
-from the package root, which a package script does.
+from the package root, which a package script does. `--changed` runs only from the repository root, so for
+it the package root has to be the repository root.
 
 | Coverage source | How the CRAP half is fed |
 | --- | --- |

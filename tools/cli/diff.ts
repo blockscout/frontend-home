@@ -19,8 +19,7 @@ export function resolveBaseCommit(baseRef: string, cwd: string): string {
   return git([ 'merge-base', baseRef, 'HEAD' ], cwd).trim();
 }
 
-// getChangedFiles names files from the repository root, and a caller resolves them against `cwd`: below
-// the root every changed file would be dropped as missing, so diff mode refuses to start there.
+// getChangedFiles names files from the repository root, so they resolve against `cwd` only there.
 export function assertRepositoryRoot(cwd: string): void {
   const root = fs.realpathSync(git([ 'rev-parse', '--show-toplevel' ], cwd).trim());
   const dir = fs.realpathSync(cwd);

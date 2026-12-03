@@ -1,7 +1,9 @@
 import fs from 'fs';
 
+import { isDefined, isRecord } from '../../cli/guards';
 import { STREAM_REPORT_FILE } from '../config';
 import type { Mutant, MutationReport } from './report';
+import { isMutant } from './report';
 
 // One JSON object per line is what makes a file cut off mid-write usable: every complete line before
 // the cut is still a whole record.
@@ -24,19 +26,23 @@ export function formatStreamRecord(record: StreamRecord): string {
   return `${ JSON.stringify(record) }\n`;
 }
 
+function isStreamRecord(value: unknown): value is StreamRecord {
+  if (!isRecord(value)) return false;
+  if (value.kind === 'plan') return typeof value.mutants === 'number';
+  return value.kind === 'mutant' && typeof value.file === 'string' && isMutant(value.mutant);
+}
+
 // Every line that is not a whole record is dropped, blank ones included — the trailing newline of
 // the last complete record leaves one, and the last line of a stopped run can be half-written. Any
-// other line that does not parse is equally unusable, and dropping it beats failing the whole read.
+// other line that does not parse to a record is equally unusable, and dropping it beats failing the
+// whole read.
 function parseLine(line: string): StreamRecord | undefined {
   try {
-    return JSON.parse(line) as StreamRecord;
+    const parsed: unknown = JSON.parse(line);
+    return isStreamRecord(parsed) ? parsed : undefined;
   } catch {
     return undefined;
   }
-}
-
-function isDefined(record: StreamRecord | undefined): record is StreamRecord {
-  return record !== undefined;
 }
 
 export function parseStream(contents: string): StreamedRun {

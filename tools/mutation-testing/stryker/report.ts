@@ -1,12 +1,16 @@
 import fs from 'fs';
 
+import { isRecord, isStringArray } from '../../cli/guards';
 import { JSON_REPORT_FILE } from '../config';
+
+const MUTANT_STATUSES = [
+  'Killed', 'Survived', 'NoCoverage', 'Timeout',
+  'CompileError', 'RuntimeError', 'Ignored', 'Pending',
+] as const;
 
 // Stryker's per-mutant verdicts. Only the four that bear on assertion strength are scored; see
 // SCORED_STATUSES.
-export type MutantStatus =
-  'Killed' | 'Survived' | 'NoCoverage' | 'Timeout' |
-  'CompileError' | 'RuntimeError' | 'Ignored' | 'Pending';
+export type MutantStatus = typeof MUTANT_STATUSES[number];
 
 export interface MutantPosition {
   readonly line: number;
@@ -43,8 +47,37 @@ const KILLED_STATUSES: ReadonlyArray<MutantStatus> = [ 'Killed', 'Timeout' ];
 // config turns off, and the error statuses say the mutant never ran rather than that nothing caught it.
 const SCORED_STATUSES: ReadonlyArray<MutantStatus> = [ ...KILLED_STATUSES, 'Survived', 'NoCoverage' ];
 
+function isMutantStatus(value: unknown): value is MutantStatus {
+  return MUTANT_STATUSES.some((status) => status === value);
+}
+
+function isMutantPosition(value: unknown): value is MutantPosition {
+  return isRecord(value) && typeof value.line === 'number' && typeof value.column === 'number';
+}
+
+export function isMutant(value: unknown): value is Mutant {
+  return isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.mutatorName === 'string' &&
+    isMutantStatus(value.status) &&
+    isRecord(value.location) &&
+    isMutantPosition(value.location.start) &&
+    isMutantPosition(value.location.end) &&
+    (value.coveredBy === undefined || isStringArray(value.coveredBy));
+}
+
+function isFileReport(value: unknown): value is { readonly mutants: ReadonlyArray<Mutant> } {
+  return isRecord(value) && Array.isArray(value.mutants) && value.mutants.every(isMutant);
+}
+
+function isMutationReport(value: unknown): value is MutationReport {
+  return isRecord(value) && isRecord(value.files) && Object.values(value.files).every(isFileReport);
+}
+
 export function parseReport(json: string): MutationReport {
-  return JSON.parse(json) as MutationReport;
+  const report: unknown = JSON.parse(json);
+  if (!isMutationReport(report)) throw new Error(`${ JSON_REPORT_FILE } is not a Stryker mutation report.`);
+  return report;
 }
 
 export function readReport(): MutationReport {

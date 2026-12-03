@@ -3,6 +3,7 @@ import path from 'path';
 
 import type { LineRange } from '../../cli/diff';
 import { assertRepositoryRoot, getAllSourceFiles, getChangedFiles, getChangedLineRanges, resolveBaseCommit } from '../../cli/diff';
+import { isDefined } from '../../cli/guards';
 import { hasCoLocatedSpec } from '../../code-complexity/select/eligibility';
 import type { ScopeRule } from '../../code-complexity/select/scope';
 import { computeMutationRanges } from './ranges';
@@ -22,7 +23,6 @@ export type Selection =
   // `ineligible` carries only files the user named explicitly: in the other two modes the untested
   // files are the bulk of the repo, and listing them would bury the report.
   { readonly outcome: 'selected'; readonly targets: ReadonlyArray<MutateTarget>; readonly ineligible: ReadonlyArray<string> } |
-  // Nothing to mutate.
   { readonly outcome: 'empty'; readonly reason: string };
 
 const NOTHING_OUTSIDE_RENDER_BODIES = 'Every eligible file has all of its logic inside a jsx render body — nothing to mutate.';
@@ -44,12 +44,8 @@ function toTarget(cwd: string, file: string, changedRanges: ReadonlyArray<LineRa
   return ranges.length === 0 ? undefined : { file, ranges };
 }
 
-function isTarget(target: MutateTarget | undefined): target is MutateTarget {
-  return target !== undefined;
-}
-
 function toWholeFileTargets(cwd: string, files: ReadonlyArray<string>): Array<MutateTarget> {
-  return files.map((file) => toTarget(cwd, file, undefined)).filter(isTarget);
+  return files.map((file) => toTarget(cwd, file, undefined)).filter(isDefined);
 }
 
 function selectAll(cwd: string, isInScope: ScopeRule): Selection {
@@ -86,7 +82,7 @@ function selectChanged(cwd: string, baseRef: string, isInScope: ScopeRule): Sele
   const eligible = changed.filter((file) => isEligible(cwd, file));
   if (eligible.length === 0) return { outcome: 'empty', reason: `No file changed vs ${ baseRef } has a co-located vitest spec — nothing to mutate.` };
 
-  const targets = eligible.map((file) => toTarget(cwd, file, getChangedLineRanges(baseCommit, file, cwd))).filter(isTarget);
+  const targets = eligible.map((file) => toTarget(cwd, file, getChangedLineRanges(baseCommit, file, cwd))).filter(isDefined);
   if (targets.length === 0) return { outcome: 'empty', reason: `No line changed vs ${ baseRef } falls outside a jsx render body — nothing to mutate.` };
   return { outcome: 'selected', targets, ineligible: [] };
 }

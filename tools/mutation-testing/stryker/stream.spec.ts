@@ -56,6 +56,18 @@ describe('parseStream', () => {
     expect(parseStream(cutOff)).toEqual(parseStream(complete));
   });
 
+  it('drops a line that parses but is not a stream record', () => {
+    const valid = stream({ kind: 'mutant', file: 'src/a.ts', mutant: mutant('1', 'Killed', 4) });
+    const contents = [
+      'null',
+      '{"kind":"plan"}',
+      '{"kind":"mutant","file":"src/a.ts","mutant":{"id":"2"}}',
+      '{"kind":"other","mutants":3}',
+    ].join('\n');
+
+    expect(parseStream(`${ contents }\n${ valid }`)).toEqual(parseStream(valid));
+  });
+
   it('reads an empty stream as a run that tested nothing rather than an error', () => {
     expect(parseStream('')).toEqual({ report: { files: {} }, tested: 0, planned: null });
   });

@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { isString, isStringArray } from '../cli/guards';
+import type { JsonConfigReader } from '../cli/json-config';
+import { createJsonConfigReader } from '../cli/json-config';
+
 // Per-repository settings, read from `mutation-testing.config.json` in the directory the gate runs in. Every
 // path in the file is relative to that directory. What each key means for the gate: ./docs/RUNNING.md.
 
@@ -39,59 +43,28 @@ const KNOWN_KEYS: ReadonlySet<string> = new Set([
   'dryRunTimeoutMinutes',
 ]);
 
-function fail(message: string): never {
-  throw new Error(`${ CONFIG_FILE }: ${ message }`);
-}
+const reader: JsonConfigReader = createJsonConfigReader(CONFIG_FILE);
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+const POSITIVE_NUMBER = 'a positive number';
 
 function isPositiveNumber(value: unknown): value is number {
   return Number.isFinite(value) && Number(value) > 0;
 }
 
-function readRequiredPositive(raw: Record<string, unknown>, key: string): number {
-  const value = raw[key];
-  if (value === undefined) return fail(`${ key } is required`);
-  if (!isPositiveNumber(value)) return fail(`${ key } must be a positive number`);
-  return value;
-}
-
-function readOptionalPositive(raw: Record<string, unknown>, key: string): number | undefined {
-  const value = raw[key];
-  if (value === undefined) return undefined;
-  if (!isPositiveNumber(value)) return fail(`${ key } must be a positive number`);
-  return value;
-}
-
-function readIgnorePatterns(raw: Record<string, unknown>): ReadonlyArray<string> {
-  const value = raw.ignorePatterns;
-  if (value === undefined) return [];
-  if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) return fail('ignorePatterns must be an array of strings');
-  return value as Array<string>;
-}
-
 export function parseConfig(jsonText: string): MutationTestingConfig {
-  const raw: unknown = JSON.parse(jsonText);
-  if (!isRecord(raw)) return fail('must be an object');
-
-  const unknownKey = Object.keys(raw).find((key) => !KNOWN_KEYS.has(key));
-  if (unknownKey !== undefined) fail(`unknown key ${ unknownKey }`);
-
-  if (raw.vitestConfig !== undefined && typeof raw.vitestConfig !== 'string') fail('vitestConfig must be a string');
+  const raw = reader.parseObject(jsonText, KNOWN_KEYS);
 
   return {
-    budgetMinutes: readRequiredPositive(raw, 'budgetMinutes'),
-    timeoutMs: readRequiredPositive(raw, 'timeoutMs'),
-    vitestConfig: raw.vitestConfig,
-    ignorePatterns: readIgnorePatterns(raw),
-    dryRunTimeoutMinutes: readOptionalPositive(raw, 'dryRunTimeoutMinutes'),
+    budgetMinutes: reader.readRequired(raw, 'budgetMinutes', isPositiveNumber, POSITIVE_NUMBER),
+    timeoutMs: reader.readRequired(raw, 'timeoutMs', isPositiveNumber, POSITIVE_NUMBER),
+    vitestConfig: reader.readOptional(raw, 'vitestConfig', isString, 'a string'),
+    ignorePatterns: reader.readOptional(raw, 'ignorePatterns', isStringArray, 'an array of strings') ?? [],
+    dryRunTimeoutMinutes: reader.readOptional(raw, 'dryRunTimeoutMinutes', isPositiveNumber, POSITIVE_NUMBER),
   };
 }
 
 export function loadConfig(root: string): MutationTestingConfig {
   const file = path.join(root, CONFIG_FILE);
-  if (!fs.existsSync(file)) fail(`not found in ${ root }`);
+  if (!fs.existsSync(file)) reader.fail(`not found in ${ root }`);
   return parseConfig(fs.readFileSync(file, 'utf8'));
 }

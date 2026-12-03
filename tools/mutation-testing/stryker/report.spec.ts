@@ -244,4 +244,12 @@ describe('parseReport', () => {
       scorePercent: 0,
     } ]);
   });
+
+  it('refuses JSON that is not a mutation report', () => {
+    expect(() => parseReport('null')).toThrow('is not a Stryker mutation report');
+    expect(() => parseReport('{"files":{"src/a.ts":{"mutants":[{"id":"1","status":"Survived"}]}}}'))
+      .toThrow('is not a Stryker mutation report');
+    expect(() => parseReport('{"files":{"src/a.ts":{"mutants":[{"id":"1","mutatorName":"LogicalOperator","status":"Gone",' +
+      '"location":{"start":{"line":3,"column":1},"end":{"line":3,"column":9}}}]}}}')).toThrow('is not a Stryker mutation report');
+  });
 });
