@@ -1,0 +1,24 @@
+{
+  // The build config of the `frontend-home/cli` library entry: `prepare` emits ./dist from it, with
+  // declarations. The commands compile these files into their own dist and do not read this one.
+  "compilerOptions": {
+    "module": "node16",
+    "target": "es2022",
+    "moduleResolution": "node16",
+    "lib": [ "es2022" ],
+    "types": [ "node" ],
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "declaration": true,
+    "rootDir": ".",
+    "outDir": "./dist"
+  },
+  "include": [
+    "./index.ts"
+  ],
+  "exclude": [
+    "**/*.spec.ts"
+  ]
+}

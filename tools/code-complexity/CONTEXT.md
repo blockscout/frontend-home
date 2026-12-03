@@ -8,10 +8,9 @@ under-tested. Two independent gates run:
 - **Change Risk Anti-Patterns (CRAP)** — the under-testedness gate. "Complex and untested?" functions, fed by
   *cyclomatic* complexity joined with coverage.
 
-A consumer installs home as a pinned git dependency and gets the engine two ways: the `code-complexity`
-command, wired to a package script (`pnpm test:code-complexity`), and the `frontend-home/code-complexity`
-library entry for its own tools. The scope and the caps are the consumer's, in `code-complexity.config.json`
-at its root.
+A consumer installs home as a pinned git dependency and gets the `code-complexity` command, wired to a
+package script (`pnpm test:code-complexity`). The scope and the caps are the consumer's, in
+`code-complexity.config.json` at its root.
 
 ## Where to look
 
@@ -60,17 +59,18 @@ consumer moves one only by recalibrating all of them.
 
 - **Nothing calibrated on one consumer sits in the engine.** The roots and the caps have no default. A
   default added for them would gate a second consumer on the first one's numbers.
-- **`typescript` is a peer dependency, and the only package the engine needs at run time.** The parser is
-  the consumer's, so it reads the syntax the consumer writes. A second runtime package has to be decided as
+- **`typescript` is a peer dependency, and the only package this engine needs at run time.** The parser is
+  the consumer's, so it reads the syntax the consumer writes. Another runtime package has to be decided as
   this one was: `.agents/adr/0002-one-home-package-for-every-tool.md`.
 - **The coverage run is the consumer's vitest.** The engine starts `node_modules/.bin/vitest` in the working
   directory, with the config the consumer names in `coverage.vitestConfig`. Home ships no vitest config.
-- **`./lib.ts` is a contract with the consumers' own tools.** Their gates select files through it, so a
-  changed signature there breaks a consumer at its next pin bump. What it exports and why is in its header.
-- **The scope rule is built from the config, in the command and in the library alike.** A constant rule
-  beside it would give two tools of one consumer two scopes.
-- **`../cli/flags.ts` is a copy of the flag parser `frontend` keeps for its other tools.** One source for
-  both is tracked in blockscout/frontend-home#27.
+- **The mutation-testing gate selects through this one.** `../mutation-testing/` imports the config
+  reader, the scope rule, the co-located spec test and the complexity walk, so a change to any of them
+  moves both gates.
+- **The scope rule is built from the config, for both gates.** A constant rule beside it would give two
+  gates of one consumer two scopes.
+- **`../cli/` is a library entry, `frontend-home/cli`.** The flag parser and the git plumbing there are
+  imported by the consumers' own tools, so a changed signature breaks a consumer at its next pin bump.
 - **Every consumer install runs the build**, the Docker image's too. A measurable addition to `prepare`
   is checked against the budget in `.agents/adr/0002-one-home-package-for-every-tool.md`.
 
@@ -89,7 +89,6 @@ it.
 - `./index.ts` — the `bin` entry of the command
 - `./cli.ts` — parse the flags over the config, pick the selection, orchestrate, set the exit code
   (`./docs/RUNNING.md`)
-- `./lib.ts` — the library entry
 - `./config.ts` — reads and validates the consumer's config file; the defaults
 - `./analyze.ts` — complexity × coverage → one row per function, each stamped with its verdict
 - `./tsconfig.json` — the build into `dist`, which is git-ignored
@@ -98,8 +97,8 @@ it.
 
 - `./select/scope.ts` — the in-scope rule, built from the config (`./docs/MODEL.md`)
 - `./select/eligibility.ts` — whether a file has a co-located vitest spec
-- `./select/diff.ts` — git plumbing: changed files, changed line ranges, merge-base
-  (`./docs/RUNNING.md`)
+- `../cli/diff.ts` — git plumbing, shared with the other tools: changed files, changed line ranges,
+  merge-base (`./docs/RUNNING.md`)
 
 **`measure/`** — one AST walk, no caps in sight.
 

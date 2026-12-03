@@ -1,7 +1,5 @@
 import { execFileSync } from 'child_process';
 
-import type { ScopeRule } from './scope';
-
 // Node caps a child process's captured stdout at 1MB by default; a large diff or coverage report
 // overruns that and throws.
 const EXEC_MAX_BUFFER = 64 * 1024 * 1024;
@@ -25,9 +23,9 @@ export function getChangedFiles(baseCommit: string, cwd: string): Array<string> 
   return out.split('\n').map((line) => line.trim()).filter(Boolean);
 }
 
-// Tracked files narrowed through the scope rule rather than a git pathspec, which would be a second
-// copy of the rule to keep in sync.
-export function getAllSourceFiles(cwd: string, isInScope: ScopeRule): Array<string> {
+// Tracked files narrowed through the caller's scope rule rather than a git pathspec, which would be a
+// second copy of the rule to keep in sync.
+export function getAllSourceFiles(cwd: string, isInScope: (filePath: string) => boolean): Array<string> {
   const out = git([ 'ls-files' ], cwd);
   return out.split('\n').map((line) => line.trim()).filter(isInScope);
 }

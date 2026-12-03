@@ -10,22 +10,29 @@
   "bin": {
     "code-complexity": "tools/code-complexity/dist/code-complexity/index.js",
     "doc-links": "tools/doc-links/dist/index.js",
-    "home-bump": "tools/home-bump/bump.sh"
+    "home-bump": "tools/home-bump/bump.sh",
+    "mutation-testing": "tools/mutation-testing/dist/mutation-testing/index.js"
   },
   "exports": {
-    "./code-complexity": {
-      "types": "./tools/code-complexity/dist/code-complexity/lib.d.ts",
-      "default": "./tools/code-complexity/dist/code-complexity/lib.js"
+    "./cli": {
+      "types": "./tools/cli/dist/index.d.ts",
+      "default": "./tools/cli/dist/index.js"
     },
-    "./configs/*": "./configs/*"
+    "./configs/*": "./configs/*",
+    "./mutation-testing/eslint": {
+      "types": "./tools/mutation-testing/eslint/well-formed-disable.d.mts",
+      "default": "./tools/mutation-testing/eslint/well-formed-disable.mjs"
+    }
   },
   "files": [
     "tools/home-bump/bump.sh",
+    "tools/mutation-testing/eslint/well-formed-disable.mjs",
+    "tools/mutation-testing/eslint/well-formed-disable.d.mts",
     "tools/*/dist",
     "configs"
   ],
   "scripts": {
-    "prepare": "tsc -p tools/doc-links/tsconfig.json && tsc -p tools/code-complexity/tsconfig.json",
+    "prepare": "tsc -p tools/doc-links/tsconfig.json && tsc -p tools/cli/tsconfig.json && tsc -p tools/code-complexity/tsconfig.json && tsc -p tools/mutation-testing/tsconfig.json",
     "lint:tsc": "tsc -p tsconfig.json",
     "lint:cspell": "cspell .",
     "lint:doc-links": "./scripts/doc-links.sh",
@@ -36,11 +43,29 @@
     "test:hooks": "./.claude/hooks/tests/worktree-create.test.sh && ./.claude/hooks/tests/worktree-cleanup.test.sh"
   },
   "peerDependencies": {
+    "@stryker-mutator/api": ">=10.1.1 <11",
+    "@stryker-mutator/core": ">=10.1.1 <11",
+    "@stryker-mutator/vitest-runner": ">=10.1.1 <11",
     "typescript": ">=5.7"
   },
+  "peerDependenciesMeta": {
+    "@stryker-mutator/api": {
+      "optional": true
+    },
+    "@stryker-mutator/core": {
+      "optional": true
+    },
+    "@stryker-mutator/vitest-runner": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@stryker-mutator/api": "10.1.1",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "24.13.4",
     "cspell": "9.8.0",
+    "eslint": "9.39.5",
     "typescript": "5.9.3",
     "vitest": "4.1.10"
   },

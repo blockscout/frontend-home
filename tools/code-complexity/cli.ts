@@ -1,5 +1,6 @@
 import fs from 'fs';
 
+import { getAllSourceFiles, getChangedFiles, getChangedLineRanges, rangesOverlap, resolveBaseCommit } from '../cli/diff';
 import type { FlagSpec } from '../cli/flags';
 import { parseArgs as parseFlags } from '../cli/flags';
 import { buildFileRows } from './analyze';
@@ -13,7 +14,6 @@ import { fileContainsJsx } from './measure/jsx';
 import { githubAnnotations, stepSummary } from './render/github';
 import type { ReportRow, Thresholds } from './render/report';
 import { formatTable, isOffender } from './render/report';
-import { getAllSourceFiles, getChangedFiles, getChangedLineRanges, rangesOverlap, resolveBaseCommit } from './select/diff';
 import { hasCoLocatedSpec } from './select/eligibility';
 import type { ScopeRule } from './select/scope';
 import { createScopeRule } from './select/scope';

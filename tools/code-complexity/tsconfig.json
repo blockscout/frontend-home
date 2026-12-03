@@ -1,6 +1,6 @@
 {
-  // The build config: `prepare` emits ./dist from it. The command imports the shared flag parser from ../cli,
-  // so rootDir spans the tools folder and the entry points land one level below outDir.
+  // The build config: `prepare` emits ./dist from it. The command imports the shared helpers from ../cli,
+  // so rootDir spans the tools folder and the entry point lands one level below outDir.
   "compilerOptions": {
     "module": "node16",
     "target": "es2022",
@@ -11,13 +11,11 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "declaration": true,
     "rootDir": "..",
     "outDir": "./dist"
   },
   "include": [
-    "./index.ts",
-    "./lib.ts"
+    "./index.ts"
   ],
   "exclude": [
     "**/*.spec.ts"
