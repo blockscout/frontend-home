@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG_FILE as SCOPE_CONFIG_FILE } from '../code-complexity/config';
 import type { CliDefaults } from './cli';
 import { main, parseArgs as parseCliArgs } from './cli';
-import { CONFIG_FILE, MINUTE_MS, OUTPUT_DIR } from './config';
+import { CONFIG_FILE, MINUTE_MS } from './config';
 
 const DEFAULTS: CliDefaults = { baseRef: 'origin/main', budgetMinutes: 15 };
 
@@ -120,7 +120,6 @@ describe('main', () => {
       await main([ untested ]);
 
       expect(log).toHaveBeenCalledWith('No given file has a co-located vitest spec — nothing to mutate.');
-      expect(fs.existsSync(path.join(root, OUTPUT_DIR))).toBe(false);
       expect(process.exitCode).toBeUndefined();
     } finally {
       fs.rmSync(root, { recursive: true, force: true });

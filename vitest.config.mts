@@ -1,7 +1,5 @@
 import { defineConfig } from 'vitest/config';
 
-// The one vitest config of home: `pnpm test`, the coverage run of the code-complexity gate and the
-// mutation-testing gate all read it.
 export default defineConfig({
   test: {
     // Home's specs only. The children cloned inside home and the task worktrees have specs of their own,

@@ -41,7 +41,8 @@ added the gate. The highest score after it is 10.
 
 - **One step tighter, 9:** also fires on `applyArg` in `cli/flags.ts`, 10, a flat chain of `if`s at
   nesting 1. A wrong catch.
-- **One step looser, 16:** clears `collectMarkdown`, the one function nested three deep. A wrong miss.
+- **One step looser, 16:** clears `collectMarkdown` and `visit`. Missing `collectMarkdown`, the one nested
+  three deep, is the wrong miss.
 - **Anchors:** none were named. The four functions above are the ones the cap was set to catch.
 
 ### CRAP, 30
@@ -64,14 +65,11 @@ covered, and `mutation-testing/cli.ts` at 30.1 with 13%. Both got specs. The hig
 | `timeoutMs` | 10000 | Twice vitest's default test timeout of 5 seconds, which home's specs keep |
 | `ignorePatterns` | an allowlist | see below |
 
-The job timeout in the checks workflow is 10 minutes, above the budget, so an expired run still prints
-its truncation report.
-
 **The sandbox is an allowlist.** Stryker copies the project into its sandbox, and home holds the children
 and the task worktrees, each with a `node_modules` of its own. The list ignores everything and lets back in
 `tools/`, `package.json`, `tsconfig.json` and the vitest config. A child added to `children.txt` then stays
-out with no edit here. A spec that reads a file outside the list passes under vitest and fails under
-Stryker only: add the path to the list.
+out with no edit here. A spec that reads a file outside the list needs its path added: "The sandbox"
+in `./mutation-testing/docs/RUNNING.md`.
 
 **The full run is not clean.** On 2026-12-07 it left 101 survivors and 138 mutants without coverage, a
 score of 76%. The gate is diff-scoped, so a survivor counts when its line is changed.
@@ -80,5 +78,4 @@ score of 76%. The gate is diff-scoped, so a survivor counts when its line is cha
 
 The ESLint rule for suppressions, `./mutation-testing/eslint/well-formed-disable.mjs`. Home has no ESLint
 config, and the rule would need a TypeScript parser among home's development dependencies, which every
-consumer installs to build home. A suppression in home is checked in review, against
-`./mutation-testing/docs/SUPPRESSING.md`.
+consumer installs to build home.

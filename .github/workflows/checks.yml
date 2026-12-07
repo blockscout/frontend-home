@@ -27,11 +27,6 @@ jobs:
       - run: pnpm lint:cspell --no-progress
       # The coverage report feeds the CRAP half of the code-complexity gate
       - run: pnpm test --coverage --coverage.provider=v8 --coverage.reporter=json
-      - name: Code complexity gate
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: pnpm test:code-complexity --changed="origin/$BASE_REF" --coverage-file coverage/coverage-final.json
       - run: pnpm test:hooks
       - run: pnpm test:bump
       # The shared skills and rules name the children's files, so doc-links checks them in the children.
@@ -52,6 +47,12 @@ jobs:
           ./scripts/bootstrap.sh --depth 1
       - run: pnpm lint:doc-links
       - run: pnpm lint:skill-links
+      # Last, so that a complexity offender hides no other check's result
+      - name: Code complexity gate
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: pnpm test:code-complexity --changed="origin/$BASE_REF" --coverage-file coverage/coverage-final.json
 
   mutation_tests:
     name: Mutation testing gate
