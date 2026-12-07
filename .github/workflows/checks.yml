@@ -26,7 +26,8 @@ jobs:
       - run: pnpm lint:tsc
       - run: pnpm lint:cspell --no-progress
       # The coverage report feeds the CRAP half of the code-complexity gate
-      - run: pnpm test --coverage --coverage.provider=v8 --coverage.reporter=json
+      - id: coverage
+        run: pnpm test --coverage --coverage.provider=v8 --coverage.reporter=json
       - run: pnpm test:hooks
       - run: pnpm test:bump
       # The shared skills and rules name the children's files, so doc-links checks them in the children.
@@ -47,9 +48,10 @@ jobs:
           ./scripts/bootstrap.sh --depth 1
       - run: pnpm lint:doc-links
       - run: pnpm lint:skill-links
-      # Last, so that a complexity offender hides no other check's result
+      # Last, so that a complexity offender hides no other check's result. It still runs when a check after
+      # the suite fails: it needs only the coverage report, which vitest writes only for a passing suite.
       - name: Code complexity gate
-        if: github.event_name == 'pull_request'
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.coverage.outcome == 'success' }}
         env:
           BASE_REF: ${{ github.base_ref }}
         run: pnpm test:code-complexity --changed="origin/$BASE_REF" --coverage-file coverage/coverage-final.json
