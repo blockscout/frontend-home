@@ -40,6 +40,9 @@ A skill that is a symlink in `.agents/skills/` is a child's skill: see
   config file, and what the engine must not hold.
 - `tools/mutation-testing/` — the mutation-testing gate for unit-test assertion strength: what a failure
   means, the consumer's config file, and what the engine must not hold.
+- `tools/CALIBRATION.md` — the two gates as home runs them on its own tools: where each cap and budget
+  comes from, and what home does differently from a child. Read it before changing a number in home's
+  `code-complexity.config.json` or `mutation-testing.config.json`.
 - `tools/home-bump/` — a consumer's pin of home, and the command that moves it.
 - `configs/cspell/` — the cspell base config the children import, and which word list a word goes in.
 
