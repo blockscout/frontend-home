@@ -34,6 +34,19 @@ async function kindOf(root: string, rel: string, entry: Dirent): Promise<'direct
   }
 }
 
+// The entries of a directory the walk has not read yet. Each real directory is read once per walk, so a
+// link cycle ends. A root absent from this checkout is not an error: it has no entries.
+async function readUnvisited(absoluteDir: string, visited: Set<string>): Promise<Array<Dirent>> {
+  try {
+    const real = await realpath(absoluteDir);
+    if (visited.has(real)) return [];
+    visited.add(real);
+    return await readdir(absoluteDir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+}
+
 export async function collectMarkdown(
   root: string,
   dir: string,
@@ -41,30 +54,13 @@ export async function collectMarkdown(
   exclude: ReadonlyArray<string> = [],
   visited: Set<string> = new Set(),
 ): Promise<Array<string>> {
-  // Each real directory is walked once per call, so a link cycle ends.
-  let real: string;
-  try {
-    real = await realpath(path.join(root, dir));
-  } catch {
-    return acc; // a root absent from this checkout is not an error
-  }
-  if (visited.has(real)) return acc;
-  visited.add(real);
-
-  let entries: Array<Dirent>;
-  try {
-    entries = await readdir(path.join(root, dir), { withFileTypes: true });
-  } catch {
-    return acc; // a root absent from this checkout is not an error
-  }
-
-  for (const entry of entries) {
+  for (const entry of await readUnvisited(path.join(root, dir), visited)) {
     const rel = path.join(dir, entry.name);
     if (isExcluded(rel, exclude)) continue;
 
     const kind = await kindOf(root, rel, entry);
-    if (kind === 'directory') {
-      if (!SKIPPED_DIRS.has(entry.name)) await collectMarkdown(root, rel, acc, exclude, visited);
+    if (kind === 'directory' && !SKIPPED_DIRS.has(entry.name)) {
+      await collectMarkdown(root, rel, acc, exclude, visited);
     } else if (kind === 'file' && MARKDOWN.test(entry.name)) {
       acc.push(rel);
     }

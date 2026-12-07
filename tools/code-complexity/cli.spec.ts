@@ -1,7 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import type { MockInstance } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 
-import { parseArgs as parseArgsWith } from './cli';
+import { main, parseArgs as parseArgsWith } from './cli';
 import type { CodeComplexityConfig } from './config';
+import { CONFIG_FILE } from './config';
 
 const CONFIG: CodeComplexityConfig = {
   scope: { roots: [ 'src/' ], extensions: [ '.ts' ], specPatterns: [], generatedPatterns: [] },
@@ -158,5 +163,89 @@ describe('parseArgs', () => {
     expect(() => parseArgs([ '--max-crap', 'abc' ])).toThrow('Invalid value for --max-crap: abc');
     expect(() => parseArgs([ '--max-crap', '0' ])).toThrow('Invalid value for --max-crap: 0');
     expect(() => parseArgs([ '--max-cognitive=-1' ])).toThrow('Invalid value for --max-cognitive: -1');
+  });
+});
+
+describe('main', () => {
+  let root: string;
+  let log: MockInstance<typeof console.log>;
+
+  function writeSource(name: string, source: string): string {
+    const file = path.join(root, name);
+    fs.writeFileSync(file, source);
+    return file;
+  }
+
+  function printed(): string {
+    return log.mock.calls.flat().join('\n');
+  }
+
+  beforeEach(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'code-complexity-main-'));
+    fs.writeFileSync(path.join(root, CONFIG_FILE), JSON.stringify({
+      roots: [ 'src/' ],
+      maxCognitiveJsx: 5,
+      maxCognitiveBehavior: 5,
+      coverage: false,
+    }));
+    // process.chdir() throws in the worker threads Stryker runs vitest in.
+    vi.spyOn(process, 'cwd').mockReturnValue(root);
+    vi.stubEnv('GITHUB_ACTIONS', '');
+    log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    process.exitCode = undefined;
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  it('prints the usage text without reading a config file', () => {
+    fs.rmSync(path.join(root, CONFIG_FILE));
+
+    main([ '--help' ]);
+    expect(printed()).toContain('Usage:');
+  });
+
+  it('says so when the selection holds no function', () => {
+    main([ writeSource('empty.ts', 'export const ANSWER = 42;\n') ]);
+
+    expect(printed()).toBe('No functions to check.');
+    expect(process.exitCode).toBeUndefined();
+  });
+
+  it('prints the table and passes when every function is within the caps of the config', () => {
+    main([ writeSource('flat.ts', 'export function flat(a: boolean): number {\n  return a ? 1 : 0;\n}\n') ]);
+
+    expect(printed()).toContain('flat');
+    expect(printed()).toContain('within thresholds');
+    expect(process.exitCode).toBeUndefined();
+  });
+
+  it('fails the run when a function is over a cap', () => {
+    main([ writeSource('flat.ts', 'export function flat(a: boolean): number {\n  return a ? 1 : 0;\n}\n'), '--max-cognitive', '1' ]);
+
+    expect(process.exitCode).toBeUndefined();
+
+    main([
+      writeSource('nested.ts', 'export function nested(a: boolean, b: boolean): number {\n  if (a) {\n    if (b) return 2;\n  }\n  return 0;\n}\n'),
+      '--max-cognitive', '1',
+    ]);
+
+    expect(process.exitCode).toBe(1);
+  });
+
+  it('adds an annotation per offender under GitHub Actions', () => {
+    vi.stubEnv('GITHUB_ACTIONS', 'true');
+    vi.stubEnv('GITHUB_STEP_SUMMARY', path.join(root, 'summary.md'));
+
+    main([
+      writeSource('nested.ts', 'export function nested(a: boolean, b: boolean): number {\n  if (a) {\n    if (b) return 2;\n  }\n  return 0;\n}\n'),
+      '--max-cognitive', '1',
+    ]);
+
+    expect(printed()).toContain('::error file=');
+    expect(fs.readFileSync(path.join(root, 'summary.md'), 'utf8')).toContain('nested');
   });
 });

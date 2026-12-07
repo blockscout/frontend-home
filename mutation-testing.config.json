@@ -1,0 +1,14 @@
+{
+  "budgetMinutes": 5,
+  "timeoutMs": 10000,
+  "vitestConfig": "vitest.config.mts",
+  "ignorePatterns": [
+    "**",
+    "!/tools/**",
+    "!/package.json",
+    "!/tsconfig.json",
+    "!/vitest.config.mts",
+    "**/node_modules",
+    "**/dist"
+  ]
+}
