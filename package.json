@@ -38,7 +38,9 @@
     "lint:doc-links": "./scripts/doc-links.sh",
     "lint:children": "./scripts/check-children.sh",
     "lint:skill-links": "./scripts/skill-links.sh --check",
-    "test": "vitest run --dir tools",
+    "test": "vitest run",
+    "test:code-complexity": "pnpm --silent prepare && node tools/code-complexity/dist/code-complexity/index.js",
+    "test:mutation-testing": "pnpm --silent prepare && node tools/mutation-testing/dist/mutation-testing/index.js",
     "test:bump": "./tools/home-bump/bump.test.sh",
     "test:hooks": "./.claude/hooks/tests/worktree-create.test.sh && ./.claude/hooks/tests/worktree-cleanup.test.sh"
   },
@@ -68,6 +70,7 @@
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "24.13.4",
+    "@vitest/coverage-v8": "4.1.10",
     "cspell": "9.8.0",
     "eslint": "9.39.5",
     "typescript": "5.9.3",

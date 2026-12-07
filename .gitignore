@@ -2,6 +2,10 @@ node_modules
 dist
 .DS_Store
 
+# What home's own gates write: the coverage report and a mutation-testing run
+/coverage/
+/.mutation-testing/
+
 # Children, as listed in children.txt (pnpm lint:children)
 /frontend/
 /app-sdk/

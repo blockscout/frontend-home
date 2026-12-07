@@ -1,0 +1,8 @@
+{
+  "roots": [ "tools/" ],
+  "extensions": [ ".ts", ".mts", ".mjs" ],
+  "maxCognitiveJsx": 15,
+  "maxCognitiveBehavior": 15,
+  "maxCrap": 30,
+  "coverage": { "vitestConfig": "vitest.config.mts" }
+}
