@@ -135,6 +135,11 @@ describe('computeFunctionComplexities — function units', () => {
     expect(byName).toHaveProperty('c');
   });
 
+  it('names a function by the target it is assigned to, and by no other operand', () => {
+    expect(Object.keys(complexityByName('handlers.onClose = () => 1;'))).toEqual([ 'handlers.onClose' ]);
+    expect(Object.keys(complexityByName('const pick = fallback || function () { return 1; };'))).toEqual([ '<anonymous>' ]);
+  });
+
   it('reports the 1-based start line of each function', () => {
     const [ fn ] = computeFunctionComplexities('\n\nfunction f() { return 1; }', 'sample.ts');
     expect(fn.startLine).toBe(3);
@@ -302,6 +307,60 @@ describe('computeFunctionComplexities — cognitive complexity (SonarSource mode
         }
       }
     `)).toBe(9);
+    // the same shape with a labelled continue
+    expect(cognitiveOf(`
+      function f(xs: Array<Array<number>>) {
+        outer: for (const row of xs) {
+          for (const v of row) {
+            if (v < 0) continue outer;
+          }
+        }
+      }
+    `)).toBe(9);
+  });
+
+  it('nests both branches of a ternary one level below the ternary itself', () => {
+    // if +1 (n0), ternary +2 (n1), a ternary in each branch +5 (n2) twice = 13
+    expect(cognitiveOf(`
+      function f(a: boolean, b: boolean, c: boolean, d: boolean) {
+        if (a) { return b ? (c ? 1 : 2) : (d ? 3 : 4); }
+        return 0;
+      }
+    `)).toBe(13);
+  });
+
+  it('nests a catch block one level below the catch itself', () => {
+    // if +1 (n0), catch +2 (n1), if inside the catch block +5 (n2) = 8
+    expect(cognitiveOf(`
+      function f(a: boolean, b: boolean) {
+        if (a) {
+          try { doThing(); } catch (e) { if (b) handle(e); }
+        }
+      }
+    `)).toBe(8);
+  });
+
+  it('scores a catch with no binding, and what sits inside a binding pattern', () => {
+    expect(cognitiveOf('function f() { try { doThing(); } catch { recover(); } }')).toBe(1);
+    // catch +1, the logical sequence in the default of the pattern +1 = 2
+    expect(cognitiveOf('function f(a: any, b: any) { try { doThing(); } catch ({ code = a || b }) { recover(code); } }')).toBe(2);
+  });
+
+  it('nests a switch body one level below the switch itself', () => {
+    // if +1 (n0), switch +2 (n1), if inside a case +5 (n2) = 8
+    expect(cognitiveOf(`
+      function f(a: boolean, x: number, y: boolean) {
+        if (a) {
+          switch (x) { case 1: if (y) { return 1; } return 2; default: return 0; }
+        }
+        return -1;
+      }
+    `)).toBe(8);
+  });
+
+  it('keeps a loop header at the level of the loop, and nests only its body', () => {
+    // for-of +1 (n0), ternary in the header +1 (n0) = 2
+    expect(cognitiveOf('function f(a: boolean, xs: Array<number>, ys: Array<number>) { for (const x of (a ? xs : ys)) { use(x); } }')).toBe(2);
   });
 
   it('resets nesting for a nested function — each function is its own unit', () => {

@@ -115,36 +115,43 @@ const LOOP_REASONS: ReadonlyMap<ts.SyntaxKind, string> = new Map([
   [ ts.SyntaxKind.DoStatement, 'do-while loop' ],
 ]);
 
+const ANONYMOUS = '<anonymous>';
+
+function memberName(node: ts.MethodDeclaration | ts.GetAccessorDeclaration | ts.SetAccessorDeclaration): string {
+  const base = node.name.getText();
+  if (ts.isGetAccessorDeclaration(node)) return `get ${ base }`;
+  if (ts.isSetAccessorDeclaration(node)) return `set ${ base }`;
+  return base;
+}
+
+function bindingName(parent: ts.Node): string | undefined {
+  if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name)) {
+    return parent.name.text;
+  }
+  if (ts.isPropertyDeclaration(parent) || ts.isPropertyAssignment(parent)) {
+    return parent.name.getText();
+  }
+  if (ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+    return parent.left.getText();
+  }
+  return undefined;
+}
+
 function inferName(node: ts.Node): string {
   if (ts.isFunctionDeclaration(node)) {
-    return node.name?.text ?? '<anonymous>';
+    return node.name?.text ?? ANONYMOUS;
   }
   if (ts.isConstructorDeclaration(node)) {
     return 'constructor';
   }
   if (ts.isMethodDeclaration(node) || ts.isGetAccessorDeclaration(node) || ts.isSetAccessorDeclaration(node)) {
-    const base = node.name.getText();
-    if (ts.isGetAccessorDeclaration(node)) return `get ${ base }`;
-    if (ts.isSetAccessorDeclaration(node)) return `set ${ base }`;
-    return base;
+    return memberName(node);
   }
   if (ts.isFunctionExpression(node) && node.name) {
     return node.name.text;
   }
   // Arrow functions and anonymous function expressions: recover a name from the binding context.
-  const parent = node.parent;
-  if (parent) {
-    if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name)) {
-      return parent.name.text;
-    }
-    if (ts.isPropertyDeclaration(parent) || ts.isPropertyAssignment(parent)) {
-      return parent.name.getText();
-    }
-    if (ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
-      return parent.left.getText();
-    }
-  }
-  return '<anonymous>';
+  return bindingName(node.parent) ?? ANONYMOUS;
 }
 
 function selfCallName(node: ts.Node): string | undefined {
@@ -188,6 +195,26 @@ function isElseIf(node: ts.IfStatement): boolean {
   return parent !== undefined && ts.isIfStatement(parent) && parent.elseStatement === node;
 }
 
+// A run of like operators costs +1 once; a different operator (or any non-logical parent, e.g.
+// parentheses) starts a fresh run. `a && b && c` = +1; `a && b || c` = +2.
+function runStartOperator(node: ts.Node): string | undefined {
+  if (!ts.isBinaryExpression(node)) return undefined;
+
+  const parent = node.parent;
+  const continuesRun = ts.isBinaryExpression(parent) && parent.operatorToken.kind === node.operatorToken.kind;
+  return continuesRun ? undefined : SEQUENCE_OPERATORS.get(node.operatorToken.kind);
+}
+
+function labelledJumpReason(node: ts.Node): string | undefined {
+  if (ts.isBreakStatement(node) && node.label) return 'labelled break';
+  if (ts.isContinueStatement(node) && node.label) return 'labelled continue';
+  return undefined;
+}
+
+function isCallOf(node: ts.Node, name: string | undefined): boolean {
+  return ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === name;
+}
+
 export function computeFunctionComplexities(sourceText: string, fileName: string): Array<FunctionComplexity> {
   const sourceFile = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true, scriptKind(fileName));
   const results: Array<FunctionComplexity> = [];
@@ -206,26 +233,13 @@ export function computeFunctionComplexities(sourceText: string, fileName: string
     if (countsAsBranch(node)) frame.complexity += 1;
     if (JSX_KINDS.has(node.kind)) frame.containsJsx = true;
 
-    if (ts.isBinaryExpression(node)) {
-      const operator = SEQUENCE_OPERATORS.get(node.operatorToken.kind);
-      if (operator !== undefined) {
-        // A run of like operators costs +1 once; a different operator (or any non-logical parent,
-        // e.g. parentheses) starts a fresh run. `a && b && c` = +1; `a && b || c` = +2.
-        const parent = node.parent;
-        const continuesRun = parent !== undefined && ts.isBinaryExpression(parent) &&
-          parent.operatorToken.kind === node.operatorToken.kind;
-        if (!continuesRun) add(frame, node, 1, `logical sequence (${ operator })`, nesting);
-      }
-    }
+    const operator = runStartOperator(node);
+    if (operator !== undefined) add(frame, node, 1, `logical sequence (${ operator })`, nesting);
 
-    if ((ts.isBreakStatement(node) || ts.isContinueStatement(node)) && node.label) {
-      add(frame, node, 1, ts.isBreakStatement(node) ? 'labelled break' : 'labelled continue', nesting);
-    }
+    const jumpReason = labelledJumpReason(node);
+    if (jumpReason !== undefined) add(frame, node, 1, jumpReason, nesting);
 
-    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) &&
-      frame.selfName !== undefined && node.expression.text === frame.selfName) {
-      add(frame, node, 1, 'recursion', nesting);
-    }
+    if (isCallOf(node, frame.selfName)) add(frame, node, 1, 'recursion', nesting);
   };
 
   const visitIfStatement = (node: ts.IfStatement, frame: Frame, nesting: number): void => {
@@ -248,28 +262,59 @@ export function computeFunctionComplexities(sourceText: string, fileName: string
     visit(elseStatement, frame, nesting + 1);
   };
 
+  // Every function is its own unit: nesting resets to 0 and branches accrue only to it. A nested
+  // function is a separate frame, so its body never counts toward the enclosing one.
+  const visitFunction = (node: ts.Node): void => {
+    const inner: Frame = {
+      node,
+      selfName: selfCallName(node),
+      complexity: 1,
+      cognitive: 0,
+      containsJsx: false,
+      contributions: [],
+    };
+    recurse(node, inner, 0);
+    results.push({
+      name: inferName(node),
+      startLine: lineOf(node.getStart(sourceFile)),
+      endLine: lineOf(node.getEnd()),
+      complexity: inner.complexity,
+      cognitive: inner.cognitive,
+      contributions: inner.contributions,
+      containsJsx: inner.containsJsx,
+    });
+  };
+
+  const visitConditional = (node: ts.ConditionalExpression, frame: Frame, nesting: number): void => {
+    add(frame, node, nestingIncrement(nesting), 'ternary', nesting);
+    visit(node.condition, frame, nesting);
+    visit(node.whenTrue, frame, nesting + 1);
+    visit(node.whenFalse, frame, nesting + 1);
+  };
+
+  const visitLoop = (node: ts.Node, reason: string, frame: Frame, nesting: number): void => {
+    add(frame, node, nestingIncrement(nesting), reason, nesting);
+    // Only the loop body nests; the header (init/condition/update) stays at the current level.
+    ts.forEachChild(node, (child) => visit(child, frame, child === (node as ts.IterationStatement).statement ? nesting + 1 : nesting));
+  };
+
+  const visitCatchClause = (node: ts.CatchClause, frame: Frame, nesting: number): void => {
+    add(frame, node, nestingIncrement(nesting), 'catch', nesting);
+    if (node.variableDeclaration) visit(node.variableDeclaration, frame, nesting);
+    visit(node.block, frame, nesting + 1);
+  };
+
+  // One increment for the whole switch, never per-case as cyclomatic does; its body nests a level so
+  // control flow inside a case pays for the depth.
+  const visitSwitch = (node: ts.SwitchStatement, frame: Frame, nesting: number): void => {
+    add(frame, node, nestingIncrement(nesting), 'switch', nesting);
+    visit(node.expression, frame, nesting);
+    visit(node.caseBlock, frame, nesting + 1);
+  };
+
   const visit = (node: ts.Node, frame: Frame | null, nesting: number): void => {
     if (FUNCTION_KINDS.has(node.kind)) {
-      // Every function is its own unit: nesting resets to 0 and branches accrue only to it. A nested
-      // function is a separate frame, so its body never counts toward the enclosing one.
-      const inner: Frame = {
-        node,
-        selfName: selfCallName(node),
-        complexity: 1,
-        cognitive: 0,
-        containsJsx: false,
-        contributions: [],
-      };
-      recurse(node, inner, 0);
-      results.push({
-        name: inferName(node),
-        startLine: lineOf(node.getStart(sourceFile)),
-        endLine: lineOf(node.getEnd()),
-        complexity: inner.complexity,
-        cognitive: inner.cognitive,
-        contributions: inner.contributions,
-        containsJsx: inner.containsJsx,
-      });
+      visitFunction(node);
       return;
     }
 
@@ -288,34 +333,23 @@ export function computeFunctionComplexities(sourceText: string, fileName: string
     }
 
     if (ts.isConditionalExpression(node)) {
-      add(frame, node, nestingIncrement(nesting), 'ternary', nesting);
-      visit(node.condition, frame, nesting);
-      visit(node.whenTrue, frame, nesting + 1);
-      visit(node.whenFalse, frame, nesting + 1);
+      visitConditional(node, frame, nesting);
       return;
     }
 
     const loopReason = LOOP_REASONS.get(node.kind);
     if (loopReason !== undefined) {
-      add(frame, node, nestingIncrement(nesting), loopReason, nesting);
-      // Only the loop body nests; the header (init/condition/update) stays at the current level.
-      ts.forEachChild(node, (child) => visit(child, frame, child === (node as ts.IterationStatement).statement ? nesting + 1 : nesting));
+      visitLoop(node, loopReason, frame, nesting);
       return;
     }
 
     if (ts.isCatchClause(node)) {
-      add(frame, node, nestingIncrement(nesting), 'catch', nesting);
-      if (node.variableDeclaration) visit(node.variableDeclaration, frame, nesting);
-      visit(node.block, frame, nesting + 1);
+      visitCatchClause(node, frame, nesting);
       return;
     }
 
     if (ts.isSwitchStatement(node)) {
-      // One increment for the whole switch, never per-case as cyclomatic does; its body nests a level
-      // so control flow inside a case pays for the depth.
-      add(frame, node, nestingIncrement(nesting), 'switch', nesting);
-      visit(node.expression, frame, nesting);
-      visit(node.caseBlock, frame, nesting + 1);
+      visitSwitch(node, frame, nesting);
       return;
     }
 
