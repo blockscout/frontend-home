@@ -1,8 +1,12 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { CONFIG_FILE as SCOPE_CONFIG_FILE } from '../code-complexity/config';
 import type { CliDefaults } from './cli';
 import { main, parseArgs as parseCliArgs } from './cli';
-import { MINUTE_MS } from './config';
+import { CONFIG_FILE, MINUTE_MS, OUTPUT_DIR } from './config';
 
 const DEFAULTS: CliDefaults = { baseRef: 'origin/main', budgetMinutes: 15 };
 
@@ -95,5 +99,31 @@ describe('main', () => {
 
     await main([ '--help' ]);
     expect(log).toHaveBeenCalledWith(expect.stringContaining('Usage:'));
+  });
+
+  it('says why the selection is empty and starts no run', async() => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mutation-testing-main-'));
+    fs.writeFileSync(path.join(root, SCOPE_CONFIG_FILE), JSON.stringify({
+      roots: [ 'src/' ],
+      maxCognitiveJsx: 5,
+      maxCognitiveBehavior: 5,
+      coverage: false,
+    }));
+    fs.writeFileSync(path.join(root, CONFIG_FILE), JSON.stringify({ budgetMinutes: 1, timeoutMs: 1000 }));
+    const untested = path.join(root, 'untested.ts');
+    fs.writeFileSync(untested, 'export const isPositive = (value: number): boolean => value > 0;\n');
+    // process.chdir() throws in the worker threads Stryker runs vitest in.
+    vi.spyOn(process, 'cwd').mockReturnValue(root);
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+
+    try {
+      await main([ untested ]);
+
+      expect(log).toHaveBeenCalledWith('No given file has a co-located vitest spec — nothing to mutate.');
+      expect(fs.existsSync(path.join(root, OUTPUT_DIR))).toBe(false);
+      expect(process.exitCode).toBeUndefined();
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 });
