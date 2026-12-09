@@ -68,6 +68,11 @@ A child's skills reach a home session through committed symlinks in `.agents/ski
 `scripts/skill-links.sh` writes them and `pnpm lint:skill-links` checks them
 ([`.agents/README.md`](.agents/README.md#child-skills)).
 
+To add a child, run `/add-child <name> <url>` in a home session. The skill covers the steps above, the
+child's pin, tools and agent setup, and what to do with an agent setup the child already has. Run on a
+child that is already here, it reports what the child still lacks
+([`.agents/skills/add-child/SKILL.md`](.agents/skills/add-child/SKILL.md)).
+
 ## Task worktrees
 
 A **task worktree** is a home worktree with a child worktree inside it, at `.claude/worktrees/<name>`. It
