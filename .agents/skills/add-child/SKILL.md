@@ -39,16 +39,19 @@ A path in this skill is home's unless it says "the child's".
 |---|---|---|---|
 | 1 | Prerequisites | always | [below](#section-1-prerequisites) |
 | 2 | Home side | always | [below](#section-2-home-side) |
-| 3 | Inventory | the child had agent files before onboarding | `./inventory.md` |
+| 3 | Inventory | step 1 of `./inventory.md` leaves a row | `./inventory.md` |
 | 4 | The pin | the child takes any tool or config from home | `./tools.md` |
 | 5 | Tools and gates | per tool | `./tools.md` |
 | 6 | Agent setup | agents will work in the child | `./agent-setup.md` |
 | 7 | Final check | every section above is done or does not apply | [step 7](#7-run-the-final-check) |
 
-Three constraints fix the order of the pull requests. Everything else may share one.
+Four constraints fix the order of the pull requests. Everything else may share one.
 
 - **Home and the child are two repositories.** The home side is one pull request and the child's sections
   are another.
+- **A home side that needs a child change waits for it.** A child skill named as another child's, or a
+  broken path in a child skill, fails home's CI. The child pull request that fixes it runs ahead of the
+  home-side pull request.
 - **The pin names a commit on home's `main`.** A home change the child needs merges before the child pins
   it.
 - **Home's skill links follow the child's main branch.** Home's CI checks them against it. A child pull
@@ -69,16 +72,19 @@ Otherwise do the first three items of [the home side](#section-2-home-side) on a
 ### 2. Assess
 
 1. Say which branch and commit of the child is checked out, and how far it is behind its remote main
-   branch. The assessment is of that checkout.
+   branch: `git -C <name> fetch`, then `git -C <name> rev-list --count HEAD..<remote main>`, with the ref
+   from [section 1](#section-1-prerequisites)'s probe. The assessment is of that checkout.
 2. Read `./tools.md` and `./agent-setup.md`.
 3. Find the onboarding issue as `./issue.md` says. It holds what earlier runs decided: the sections that do
    not apply, the deferred ones, the inventory.
 4. Test the done condition of every item of every section. Run the check. An earlier run's "done" in the
    issue is a claim to verify.
 5. Print one table: section, item, state. A state is `done`, `missing`, `not applicable` with the reason,
-   `blocked` with the blocker, or `undecided` for a condition only the person can answer.
+   `blocked` with the blocker, `undecided` for a condition only the person can answer, or `deferred` with
+   its sub-issue, for a section an earlier run deferred.
 
 **Done when**: every item of every section has a state, and each state comes from a check run in this run.
+Section 7 is the exception: it stays `missing` until the pull requests merge.
 
 ### 3. Take the inventory
 
@@ -88,7 +94,11 @@ Take it when the child has no onboarding issue yet and this command prints anyth
 git -C <name> ls-files -- .agents .claude .cursor AGENTS.md CLAUDE.md .cursorrules .mcp.json
 ```
 
-Follow `./inventory.md`. With no output the child has no agent setup, and section 3 is not applicable.
+That includes a child onboarded before this skill, which has no issue either: the gap report takes the
+inventory too. When `./inventory.md` leaves a row, the row goes into the inventory and step 5 opens the
+issue. Files added after the first run are not inventoried.
+
+Follow `./inventory.md`. Its step 1 decides whether section 3 applies.
 
 ### 4. Ask the person
 
@@ -96,10 +106,12 @@ Ask in one message:
 
 - For each `undecided` item, whether it applies.
 - For each inventory row, the decision.
-- Which `missing` sections this run takes. The rest are deferred.
+- Which `missing` sections this run takes. The rest are deferred. Section 7 is never deferred and gets no
+  sub-issue: it waits for the pull requests to merge.
 
-When the person takes none, the run ends here and the table is the report. Open no issue and change no
-file.
+When the person takes none and the inventory has no row, the run ends here and the table is the report.
+Open no issue and change no further file. For a new child, step 1's changes stay uncommitted on their home
+branch, and the report names them.
 
 ### 5. Open or update the onboarding issue
 
@@ -109,12 +121,13 @@ Follow `./issue.md`.
 
 ### 6. Do the sections, in order
 
-Do each section this run takes, in the order of [the table](#the-sections). Read the document an item
-names as its owner before doing the item. After each section, test its done conditions again and update
-the issue.
+Do each section this run takes, in the order of [the table](#the-sections). The exception: when the home
+side waits for a child change ([the second constraint](#the-sections)), the child pull request with that
+change runs ahead of the home-side pull request. Read the document an item names as its owner before doing
+the item. After each section, test its done conditions again and update the issue.
 
-End each repository's work with a pull request that links the onboarding issue. The child's pull request
-closes the issue only when it completes every remaining section.
+End each repository's work with a pull request that links the onboarding issue with `Part of`. No pull
+request closes it ([`./issue.md`](./issue.md#close-it)).
 
 ### 7. Run the final check
 
@@ -126,8 +139,8 @@ Run it when every other section is `done` or `not applicable`, and the pull requ
    checks of a tool the child did not take.
    - The child's dependencies install on the first `pnpm` command.
    - Every file the child's `.worktreeinclude` covers is there.
-   - `pnpm lint:cspell` reports more than zero files checked.
-   - `pnpm lint:doc-links` passes.
+   - `pnpm lint:cspell` in the worktree's `<name>/` reports more than zero files checked.
+   - `pnpm lint:doc-links` in the worktree's `<name>/` passes.
 3. Leave the worktree and remove it.
 4. Ask the person to start a fresh home session, read a `.ts` file in the child, and confirm that the
    child's `AGENTS.md` and local rules loaded. A session cannot test its own start. Skip this when
@@ -135,7 +148,8 @@ Run it when every other section is `done` or `not applicable`, and the pull requ
 
 The child's gates are proven by its own Checks workflow on the onboarding pull request, not here.
 
-**Done when**: all four pass. Then close the onboarding issue.
+**Done when**: every check of items 1, 2 and 4 that applies passes, and the worktree is removed. Then close
+the onboarding issue ([`./issue.md`](./issue.md#close-it)).
 
 ### 8. Report
 
@@ -172,9 +186,11 @@ The README's "Children" section owns the layout. `.agents/README.md` owns the sk
 | CI access, for a private child | the "Clone the children" step of `.github/workflows/checks.yml` passes on the pull request |
 
 - **A skill named as another child's stops `skill-links.sh`.** That is an inventory row. The home side
-  waits for the child's pull request that renames or removes the skill.
+  waits for the child's pull request that renames or removes the skill ([the second
+  constraint](#the-sections)).
 - **A private child cannot be cloned anonymously.** `gh repo view --json isPrivate`, run from `<name>/`,
   tells. The person adds a read-only deploy key to the child and its private half as a secret in home.
-  You extend the clone step the way it handles the private child already there.
+  Each private child needs its own key behind a per-repository SSH host alias. The clone step's one global
+  `GIT_SSH_COMMAND` key does not extend: GitHub accepts the first key offered and denies the next repository.
 - **`pnpm lint:doc-links` now reads the child's linked skills.** A broken path in one of them fails home's
-  CI. Fix it in the child.
+  CI. Fix it in the child, ahead of the home side ([the second constraint](#the-sections)).

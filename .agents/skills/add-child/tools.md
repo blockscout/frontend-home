@@ -7,8 +7,7 @@ doing the item. This file holds the condition, the done test, and what no other 
 
 Applies when the child takes any tool or config of section 5.
 
-Owner: `tools/home-bump/CONTEXT.md`. It says why the pin is written twice, which commit to pin, and that
-the first pin is written by hand.
+Owner: `tools/home-bump/CONTEXT.md`.
 
 **Done when**, in the child:
 

@@ -55,7 +55,8 @@ there and does not ask again.
 
 ## A split onboarding
 
-When the person defers a section, the issue becomes the parent. Each deferred section gets one sub-issue:
+When the person defers a section, the issue becomes the parent. Each deferred section gets one sub-issue.
+Section 7 is never deferred and gets none:
 
 ```bash
 gh issue create --parent <N> --title "Onboarding: <section>" --body-file <file>
@@ -64,7 +65,7 @@ gh issue create --parent <N> --title "Onboarding: <section>" --body-file <file>
 The body lists the section's `missing` items from the assessment, each with its owner document. Put the
 sub-issue's number in the "Where" column.
 
-When every section fits one pull request, open no sub-issue. That pull request closes the issue.
+When the person defers no section, open no sub-issue. The issue still closes only as [below](#close-it).
 
 ## A blocker
 
@@ -80,5 +81,5 @@ section as blocked by it too.
 
 ## Close it
 
-The final check closes it. A child's pull request closes it only when that pull request completes every
-remaining section and the final check has nothing left to fail.
+Only step 7 of `./SKILL.md` closes it, once the final check passes. Every pull request of the onboarding
+links it with `Part of #N`, or `Part of <owner>/<repo>#N` from home, and never with a closing keyword.

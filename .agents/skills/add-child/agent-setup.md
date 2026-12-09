@@ -1,14 +1,13 @@
 # Agent setup
 
 Section 6 of `add-child`. It applies when agents will work in the child. A child nobody edits through an
-agent stops at the home side.
+agent skips this section.
 
 `.agents/README.md` owns the contract: the rules contract, local rules, local parts of a skill, child
 skills. Read it first. This file holds each item's condition and done test, and defines the two documents
 no other file owns.
 
-A new child holds only what it adds to home. It has no copy of a home rule or skill, and its sessions
-start in home.
+What a new child may hold is in `.agents/README.md`, "Frozen rules in a child".
 
 ## Items
 
@@ -29,8 +28,9 @@ start in home.
 - **Always-loaded instructions.** The child's `.agents/AGENTS.md` is a real file, and its
   `.claude/CLAUDE.md` is a link to it. The file says that sessions start in home. It lists each
   `CONTEXT.md` of the child, as home's `docs` rule asks.
-- **Local rules.** For each home rule this command prints, the child has `.agents/rules/<name>-local.md`
-  with the home rule's `paths` and `globs`. It holds what the home rule's opening lines leave to the child.
+- **Local rules.** For each home rule this command prints whose `paths` match files of the child, and
+  where the child has something to add, the child has `.agents/rules/<name>-local.md` with the home rule's
+  `paths` and `globs`. It holds what the home rule's opening lines leave to the child.
 
   ```bash
   grep -l -e '-local\.md' .agents/rules/*.md
@@ -44,11 +44,11 @@ start in home.
 - **Other local parts.** The person decides each. Find the home files that name one:
 
   ```bash
-  grep -rl -e '-local\.md' .agents/skills/review-changes .agents/skills/review-loop
+  grep -rl -e '-local\.md' .agents/skills --exclude-dir=add-child
   ```
 
-  Each says what a run does without the part. Extend the command when home gains a skill with a local
-  part: `.agents/skills/` holds home's own skills as real directories and the children's as links.
+  Each says what a run does without the part. `grep -r` does not follow the links to the children's
+  skills, so only home's own skills print.
 - **Test documentation.** The child's `AGENTS.md` says where the runner, its commands, its helpers and the
   naming of specs are documented, or holds them.
 - **The registry** and **`.worktreeinclude`.** As defined below.

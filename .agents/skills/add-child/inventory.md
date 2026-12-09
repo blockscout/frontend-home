@@ -11,7 +11,8 @@ One row per file the command of step 3 in `./SKILL.md` prints. A skill directory
 
 Leave out what is already where `./agent-setup.md` puts it: the child's `.agents/AGENTS.md`, its links, a
 `-local.md` file. Leave out `frontend`'s frozen copies too. They are deliberate (`.agents/README.md`,
-"Frozen rules in a child").
+"Frozen rules in a child"). Leave out task folders, `.agents/adr/` and `.agents/GLOSSARY.md`: they are
+added with first use, not onboarded (`./agent-setup.md`).
 
 With no row left, section 3 is not applicable.
 
@@ -46,6 +47,7 @@ two versions:
 
 ```bash
 diff -ru .agents/skills/<skill> <name>/.agents/skills/<skill>
+diff .agents/rules/<rule>.md <name>/<path of the child's rule>
 ```
 
 Summarise what the child's version does that the other does not. Give the default from the table. The
