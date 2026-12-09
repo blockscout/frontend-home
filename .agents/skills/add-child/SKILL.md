@@ -106,8 +106,8 @@ Ask in one message:
 
 - For each `undecided` item, whether it applies.
 - For each inventory row, the decision.
-- Which `missing` sections this run takes. The rest are deferred. Section 7 is never deferred and gets no
-  sub-issue: it waits for the pull requests to merge.
+- Which `missing` or `deferred` sections this run takes. The rest are deferred. Section 7 is never
+  deferred and gets no sub-issue: it waits for the pull requests to merge.
 
 When the person takes none and the inventory has no row, the run ends here and the table is the report.
 Open no issue and change no further file. For a new child, step 1's changes stay uncommitted on their home
