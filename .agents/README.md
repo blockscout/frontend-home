@@ -53,6 +53,9 @@ the child's settings only, so it still loads the frozen rule.
   rule, add its entry. When a frozen rule is removed or becomes the child's own again, delete its entry.
 - **A stale entry hides a rule.** A child rule under an excluded name never loads in a home session.
 - **Cursor ignores the setting**, so a frozen rule loads twice there.
+- **Only `frontend` has frozen rules.** A child added later holds no copy of a home rule or skill, and
+  sessions started inside it are not supported. What it did differently becomes a local rule or a local
+  part (`skills/add-child/inventory.md`).
 
 ## Local rules in a child
 
@@ -65,6 +68,9 @@ session started inside the child loads the local rule and the child's frozen rul
   disagree. A home rule names no other file of a child.
 - **A local rule is the child's own.** Edit it in the child. It is never frozen and gets no
   `claudeMdExcludes` entry.
+- **The child links its own rules.** A local rule loads only through the child's `.claude/rules` link to
+  its `.agents/rules`. Without the link nothing loads and nothing warns. Cursor needs one
+  `.cursor/rules/<name>.mdc` link in the child per rule.
 - **A frozen rule cannot carry local content.** The exclusion hides the whole file from a home session, so
   what is local sits in the local rule, never in the frozen copy.
 
