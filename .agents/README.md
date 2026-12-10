@@ -117,6 +117,15 @@ worktree a link resolves to that worktree's child, so the skill is the branch's.
   commits only the link.
 - **A skill home has as a real directory gets no link.** Home's copy is the one that loads, whatever the child
   has under that name.
+- **A skill that works only in a session started inside its child opts out of the link.** Its frontmatter
+  carries the key below, and `scripts/skill-links.sh` writes no link for it. Honk's `honk-start` is the one
+  such skill (`adr/0004-honk-orchestrator-starts-inside-the-child.md`).
+
+  ```yaml
+  metadata:
+    home-link: false
+  ```
+
 - **`scripts/skill-links.sh` writes the links** from `children.txt` and each child's skills. Run it and commit
   the result when a child adds, renames or removes a skill, or when a skill moves to home.
   `pnpm lint:skill-links` fails when the links and the children's skills disagree. It compares against the

@@ -11,6 +11,7 @@ dist
 /app-sdk/
 /frontend-configs/
 /autoscout-frontend/
+/honk/
 
 # Task worktrees (.claude/hooks/worktree-create.sh) and per-developer Claude Code settings
 /.claude/worktrees/

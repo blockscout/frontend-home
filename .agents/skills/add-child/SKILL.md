@@ -190,7 +190,7 @@ The README's "Children" section owns the layout. `.agents/README.md` owns the sk
   constraint](#the-sections)).
 - **A private child cannot be cloned anonymously.** `gh repo view --json isPrivate`, run from `<name>/`,
   tells. The person adds a read-only deploy key to the child and its private half as a secret in home.
-  Each private child needs its own key behind a per-repository SSH host alias. The clone step's one global
-  `GIT_SSH_COMMAND` key does not extend: GitHub accepts the first key offered and denies the next repository.
+  Each private child has its own key behind an SSH host alias, because GitHub accepts the first key offered
+  and denies every other repository. Add a `private_child` line for the new child to the clone step.
 - **`pnpm lint:doc-links` now reads the child's linked skills.** A broken path in one of them fails home's
   CI. Fix it in the child, ahead of the home side ([the second constraint](#the-sections)).
