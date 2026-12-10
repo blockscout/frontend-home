@@ -25,9 +25,10 @@ What a new child may hold is in `.agents/README.md`, "Frozen rules in a child".
 
 **Done when**, for each item that applies:
 
-- **Always-loaded instructions.** The child's `.agents/AGENTS.md` is a real file, and its
-  `.claude/CLAUDE.md` is a link to it. The file says that sessions start in home. It lists each
-  `CONTEXT.md` of the child, as home's `docs` rule asks.
+- **Always-loaded instructions.** The child's `.agents/AGENTS.md` is a real file. Its `.claude/CLAUDE.md`
+  and its root `AGENTS.md` are links to it. Cursor reads `AGENTS.md` from the workspace root only, so the
+  root link serves a Cursor session opened on the child. The file says that sessions start in home. It
+  lists each `CONTEXT.md` of the child, as home's `docs` rule asks.
 - **Local rules.** For each home rule this command prints whose `paths` match files of the child, and
   where the child has something to add, the child has `.agents/rules/<name>-local.md` with the home rule's
   `paths` and `globs`. It holds what the home rule's opening lines leave to the child.
