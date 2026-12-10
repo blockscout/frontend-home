@@ -3,6 +3,8 @@
 # Links every child's skills into home's skills directory, so a session started in home lists them from
 # its first turn: .agents/skills/<skill> -> ../../<child>/.agents/skills/<skill>. The links are committed.
 # A skill home has as a real directory gets no link, and home's copy is the one that loads.
+# A skill with `home-link: false` under `metadata` in its frontmatter gets no link either: it works only
+# in a session started inside its child.
 #
 #   scripts/skill-links.sh           writes the links: adds the missing, repoints the wrong, removes the stale
 #   scripts/skill-links.sh --check   changes nothing, and fails naming each entry that is wrong
@@ -28,6 +30,17 @@ fail() {
   status=1
 }
 
+# opted_out <SKILL.md>: the frontmatter has `home-link: false` as an indented line of its `metadata` map.
+opted_out() {
+  awk '
+    NR == 1 && $0 != "---" { exit }
+    NR > 1 && $0 == "---" { exit }
+    /^[^[:space:]]/ { in_metadata = ($0 ~ /^metadata:[[:space:]]*$/) }
+    in_metadata && /^[[:space:]]+home-link:[[:space:]]*false[[:space:]]*$/ { found = 1; exit }
+    END { exit !found }
+  ' "$1"
+}
+
 # The links there should be, as `<skill> <target>` lines.
 expected=''
 for child in $(printf '%s\n' "$children" | cut -d ' ' -f 1); do
@@ -40,6 +53,7 @@ for child in $(printf '%s\n' "$children" | cut -d ' ' -f 1); do
     skill=$(basename "$(dirname "$file")")
     # Home owns the name.
     [ -d "$skills/$skill" ] && [ ! -L "$skills/$skill" ] && continue
+    opted_out "$file" && continue
     target="../../$child/.agents/skills/$skill"
     other=$(printf '%s' "$expected" | awk -v skill="$skill" '$1 == skill { print $2 }')
     if [ -n "$other" ]; then

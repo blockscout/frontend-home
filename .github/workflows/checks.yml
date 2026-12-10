@@ -32,19 +32,27 @@ jobs:
       - run: pnpm test:bump
       # The shared skills and rules name the children's files, so doc-links checks them in the children.
       # The skill links are compared with the skills each child has on its main branch.
-      # `autoscout-frontend` is private: it is cloned over SSH with a read-only deploy key, and the longer
-      # rewrite keeps its URL as it is. The public children go over anonymous HTTPS.
+      # `autoscout-frontend` and `honk` are private: each is cloned over SSH with its own read-only deploy
+      # key. GitHub accepts the first key offered and then denies every repository but that key's, so each
+      # private child gets an SSH host alias that offers only its key, and the longer rewrite sends its URL
+      # there. The public children go over anonymous HTTPS.
       - name: Clone the children
         env:
-          DEPLOY_KEY: ${{ secrets.AUTOSCOUT_FRONTEND_DEPLOY_KEY }}
-          GIT_SSH_COMMAND: ssh -i ~/.ssh/autoscout-frontend -o IdentitiesOnly=yes
+          AUTOSCOUT_FRONTEND_DEPLOY_KEY: ${{ secrets.AUTOSCOUT_FRONTEND_DEPLOY_KEY }}
+          HONK_DEPLOY_KEY: ${{ secrets.HONK_DEPLOY_KEY }}
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/autoscout-frontend
-          chmod 600 ~/.ssh/autoscout-frontend
           echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' >> ~/.ssh/known_hosts
           git config --global url."https://github.com/".insteadOf git@github.com:
-          git config --global url."git@github.com:blockscout/autoscout-frontend".insteadOf git@github.com:blockscout/autoscout-frontend
+          # private_child <name> <deploy key>
+          private_child() {
+            printf '%s\n' "$2" > ~/.ssh/"$1"
+            chmod 600 ~/.ssh/"$1"
+            printf 'Host github-%s\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/%s\n  IdentitiesOnly yes\n' "$1" "$1" >> ~/.ssh/config
+            git config --global url."git@github-$1:blockscout/$1".insteadOf "git@github.com:blockscout/$1"
+          }
+          private_child autoscout-frontend "$AUTOSCOUT_FRONTEND_DEPLOY_KEY"
+          private_child honk "$HONK_DEPLOY_KEY"
           ./scripts/bootstrap.sh --depth 1
       - run: pnpm lint:doc-links
       - run: pnpm lint:skill-links

@@ -54,6 +54,8 @@ See `./rules/adr.md` when proposing or adding a new record.
   `frontend-home` package, who supplies a runtime dependency, and the build budget.
 - `adr/0003-type-fest-over-a-home-types-export.md` — why the shared generic type utilities come from
   `type-fest` and home exports no types.
+- `adr/0004-honk-orchestrator-starts-inside-the-child.md` — why Honk's orchestrator is the one session that
+  starts inside a child, and why `honk-start` is not linked into home.
 
 ## Editing this instruction set
 

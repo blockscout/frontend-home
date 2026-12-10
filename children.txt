@@ -4,3 +4,4 @@ frontend git@github.com:blockscout/frontend.git
 app-sdk git@github.com:blockscout/app-sdk.git
 frontend-configs git@github.com:blockscout/frontend-configs.git
 autoscout-frontend git@github.com:blockscout/autoscout-frontend.git
+honk git@github.com:blockscout/honk.git
