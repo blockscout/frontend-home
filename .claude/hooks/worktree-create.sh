@@ -2,6 +2,7 @@
 
 # WorktreeCreate hook. Makes a task worktree: a home worktree at .claude/worktrees/<name> with child
 # worktrees inside it, so the worktree mirrors the home layout and every relative path keeps working.
+# The name decides which children are inside, and scripts/task-worktree.sh makes the worktree.
 #
 #   <child>-<rest>   that child only, on branch <rest>: the local branch when the child has one, else a
 #                    new one tracking origin/<rest> when the remote has it, else a new one cut from the
@@ -34,10 +35,6 @@ name=$(printf '%s' "$input" | jq -r '.name // empty')
 cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
 [ -n "$name" ] || die 'no worktree name in the hook input'
 [ -d "$cwd" ] || die "the session directory does not exist: $cwd"
-case $name in
-  */*) die "a worktree name cannot contain a slash: $name" ;;
-esac
-git check-ref-format "refs/heads/$name" || die "not usable as a branch name: $name"
 
 common_dir() {
   git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null
@@ -47,7 +44,6 @@ common_dir() {
 here=$(cd "$(dirname "$0")/../.." && pwd -P)
 home_common=$(common_dir "$here") || die "not in a git checkout: $here"
 home=$(dirname "$home_common")
-wt="$home/.claude/worktrees/$name"
 
 # The home checkout the session runs in, the main clone or a task worktree. `cwd` can be anywhere
 # inside it, a child included, so climb out of every repository that is not home.
@@ -63,62 +59,6 @@ session_root() {
   printf '%s\n' "$home"
 }
 
-has_ref() {
-  git -C "$1" show-ref --verify --quiet "$2"
-}
-
-remote_main() {
-  if ref=$(git -C "$1" symbolic-ref --quiet refs/remotes/origin/HEAD); then
-    printf '%s\n' "$ref"
-    return
-  fi
-  for branch in main master; do
-    if has_ref "$1" "refs/remotes/origin/$branch"; then
-      printf '%s\n' "refs/remotes/origin/$branch"
-      return
-    fi
-  done
-  return 1
-}
-
-# Claude Code skips .worktreeinclude when a hook creates the worktree. Same contract here: a file is
-# copied when it matches a pattern and is gitignored, so a tracked file is never duplicated.
-copy_includes() {
-  src=$1 dest=$2
-  [ -f "$src/.worktreeinclude" ] || return 0
-  git -C "$src" -c core.quotePath=false ls-files --others --ignored --exclude-from="$src/.worktreeinclude" |
-    git -C "$src" -c core.quotePath=false check-ignore --stdin |
-    while IFS= read -r file; do
-      [ -f "$src/$file" ] && [ ! -L "$src/$file" ] && [ ! -e "$dest/$file" ] || continue
-      mkdir -p "$(dirname "$dest/$file")"
-      cp -p "$src/$file" "$dest/$file"
-    done
-}
-
-# add_child <source checkout> <child> <branch> <start point for a new branch>
-add_child() {
-  src=$1 child=$2 branch=$3 base=$4
-  dest="$wt/$child"
-  [ ! -e "$dest/.git" ] || return 0
-  if has_ref "$src" "refs/heads/$branch"; then
-    git -C "$src" worktree add --quiet "$dest" "$branch"
-  elif [ "$base" != HEAD ] && has_ref "$src" "refs/remotes/origin/$branch"; then
-    git -C "$src" worktree add --quiet --track -b "$branch" "$dest" "origin/$branch"
-  else
-    git -C "$src" worktree add --quiet --no-track -b "$branch" "$dest" "$base"
-  fi
-  copy_includes "$src" "$dest"
-}
-
-# refuse_checked_out <source checkout> <child> <branch>: git checks a branch out in one worktree only,
-# and would say so after the home worktree is made. A child already in the worktree is a reopening.
-refuse_checked_out() {
-  [ ! -e "$wt/$2/.git" ] || return 0
-  if git -C "$1" worktree list --porcelain | grep -Fqx "branch refs/heads/$3"; then
-    die "the branch $3 of $2 is checked out in another worktree: switch that one to another branch, or pick another name"
-  fi
-}
-
 from=$(session_root "$cwd")
 children=$("$here/scripts/children.sh" | cut -d ' ' -f 1)
 
@@ -129,35 +69,15 @@ for child in $children; do
   esac
 done
 
-# Everything that can be refused is refused before the first worktree is made.
 if [ -n "$picked" ]; then
-  rest=${name#"$picked"-}
-  [ -e "$home/$picked/.git" ] || die "the child $picked is not cloned in $home (scripts/bootstrap.sh)"
-  git check-ref-format "refs/heads/$rest" || die "not usable as a branch name in $picked: $rest"
-  base=$(remote_main "$home/$picked") || die "$picked has no remote main branch (origin/HEAD, origin/main, origin/master)"
-  refuse_checked_out "$home/$picked" "$picked" "$rest"
-else
-  for child in $children; do
-    [ -e "$from/$child/.git" ] || continue
-    refuse_checked_out "$from/$child" "$child" "$name"
-  done
+  # The child comes from the main clone, whichever checkout the session runs in.
+  session_head=$(git -C "$from" rev-parse --verify --quiet HEAD) || die "no commit is checked out in $from"
+  exec "$here/scripts/task-worktree.sh" create "$name" --home-base "$session_head" "$picked:${name#"$picked"-}" >&3
 fi
 
-if [ ! -e "$wt/.git" ]; then
-  if has_ref "$home" "refs/heads/$name"; then
-    git -C "$home" worktree add --quiet "$wt" "$name"
-  else
-    git -C "$from" worktree add --quiet --no-track -b "$name" "$wt" HEAD
-  fi
-fi
-
-if [ -n "$picked" ]; then
-  add_child "$home/$picked" "$picked" "$rest" "$base"
-else
-  for child in $children; do
-    [ -e "$from/$child/.git" ] || continue
-    add_child "$from/$child" "$child" "$name" HEAD
-  done
-fi
-
-printf '%s\n' "$wt" >&3
+set --
+for child in $children; do
+  [ -e "$from/$child/.git" ] || continue
+  set -- "$@" "$child:$name:HEAD"
+done
+exec "$here/scripts/task-worktree.sh" create "$name" --from "$from" "$@" >&3

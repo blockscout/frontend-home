@@ -13,7 +13,7 @@ The children are `frontend`, `app-sdk`, `frontend-configs`, `autoscout-frontend`
 | `.claude/settings.json`, `.claude/hooks/` | Claude Code project settings and the hooks behind [task worktrees](#task-worktrees) |
 | `.claude/agents/` | Claude Code subagent definitions, which only Claude Code reads |
 | `children.txt` | The children, by name and repository URL |
-| `scripts/` | Cloning the children, the check that the ignore files list them, and the links to their skills |
+| `scripts/` | Cloning the children, the check that the ignore files list them, the links to their skills, and making and discarding [task worktrees](#task-worktrees) |
 | `tools/` | Developer tools a child installs from home as a pinned git dependency ([`tools/doc-links/CONTEXT.md`](tools/doc-links/CONTEXT.md), [`tools/code-complexity/CONTEXT.md`](tools/code-complexity/CONTEXT.md), [`tools/mutation-testing/CONTEXT.md`](tools/mutation-testing/CONTEXT.md)), and the command that moves the pin ([`tools/home-bump/CONTEXT.md`](tools/home-bump/CONTEXT.md)). Home runs the two gates on these tools itself, with `pnpm test:code-complexity` and `pnpm test:mutation-testing` |
 | `configs/` | Configs a child imports from the same dependency ([`configs/cspell/CONTEXT.md`](configs/cspell/CONTEXT.md)) |
 
@@ -94,16 +94,52 @@ subagent's generated name has no child prefix, so it gets the children of its pa
   home branch.
 - **The hooks find home from their own location**, never from `CLAUDE_PROJECT_DIR` or the working
   directory, and clear inherited git variables before calling git in another repository.
-  `pnpm test:hooks` runs the creation and cleanup hooks against scratch repositories.
+  `pnpm test:hooks` runs the script and the creation and cleanup hooks against scratch repositories.
 - Dependencies are not installed at creation. The first command that needs them installs them, in the
   home worktree and in each child inside it.
+
+### From a script
+
+`scripts/task-worktree.sh` makes and discards a task worktree, and the hooks go through it. A caller that
+owns the lifecycle of its worktrees calls it too, as Honk does for its workers. There the children are
+given as a list and the name decides nothing:
+
+```bash
+./scripts/task-worktree.sh create frontend-run-42 --lock 'run 42' --fetch --home-base origin/main \
+  frontend@origin/main frontend-configs:run-42
+./scripts/task-worktree.sh discard frontend-run-42
+```
+
+| Child spec | The child is |
+|---|---|
+| `<child>@<ref>` | detached at the ref |
+| `<child>:<branch>` | on the branch, by the rule of a `<child>-` prefix above |
+| `<child>:<branch>:<base>` | on the branch: the child's own when it has one, otherwise a new one cut from the base, with no upstream |
+
+- **`create` prints the worktree path** as the last line of stdout. A child is at `<path>/<child>`.
+- **A name that starts with `<child>-` must have that child among the specs.** Any other name is free.
+- **`--lock <reason>`** locks the home worktree and every child in it. [Cleanup](#cleanup) keeps a locked
+  worktree, however long it is idle. Without a lock, a worktree whose children are detached at a landed
+  commit is proven, and goes after three idle days.
+- **`--fetch`** fetches `origin` in every repository a new worktree is cut from. A fetch that fails is not
+  an error.
+- **`--home-base <ref>`** is the commit the home branch is cut from. The default is the main clone's HEAD,
+  so without it a worktree gets the home branch that happens to be checked out there.
+- **Everything that can be refused is refused before the first worktree is made.** A failure after that
+  leaves what was made: run `create` again to complete it, or `discard` to remove it.
+- **`discard` asks nothing.** Locks, uncommitted changes and commits that have not landed go with the
+  worktree, and so does each branch it was on, except a repository's main branch. stderr names the commit
+  each one was at. A name with no worktree is not an error.
+
+The header of the script has the rest.
 
 ### Cleanup
 
 A task worktree is retired as a whole: the child worktrees, their branches, the home worktree and its
-branch. `.claude/hooks/worktree-cleanup.sh` does it, and only for a worktree that is **proven**: nothing
+branch. `.claude/hooks/worktree-cleanup.sh` decides it, and only for a worktree that is **proven**: nothing
 uncommitted in home or in a child, the home worktree's commit on another home branch or the head of a
-merged home pull request, and every child branch landed. The script's header has the proofs. Anything unproven is left whole.
+merged home pull request, and every child branch landed. The hook's header has the proofs. Anything
+unproven is left whole, and so is a locked worktree.
 
 - **At session start** every proven worktree that has been idle for three days is removed, and the rest
   are listed with the reason each one stays. This runs in sessions started in the main home clone, not in
@@ -112,8 +148,8 @@ merged home pull request, and every child branch landed. The script's header has
   idle window. Claude Code only looks for changes in the home worktree and can remove without asking, so
   the hook is the last check. An unproven worktree stays even when removal was chosen at the prompt.
 - **A subagent's worktree** is never removed by Claude Code. The session-start pass is what retires it.
-- To discard an unproven worktree, remove it by hand: `git worktree remove --force` in the child and then
-  in home, and `git branch -D` for both branches.
+- To discard an unproven worktree, run `./scripts/task-worktree.sh discard <name>` from the main clone
+  ([From a script](#from-a-script)).
 
 ## Writing a shared file
 

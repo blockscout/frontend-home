@@ -7,7 +7,7 @@ The project repositories, the **children**, are cloned inside it and gitignored.
 
 The **active child** is the child a request is about:
 
-- In a task worktree, it is the only child inside.
+- In a task worktree with one child inside, it is that child.
 - Otherwise, infer it from the request: a path, a pull request, an issue, a repository named. If the request
   does not settle it, ask.
 

@@ -79,7 +79,7 @@ per-directory context list has a line for `tools/home/`.
 The child's `.worktreeinclude` lists the gitignored files a task worktree needs from the main clone: local
 secrets, env files. One pattern per line, in `.gitignore` syntax.
 
-`.claude/hooks/worktree-create.sh` copies a file that matches a pattern and is gitignored. A tracked file
+`scripts/task-worktree.sh` copies a file that matches a pattern and is gitignored. A tracked file
 is never copied.
 
 **Done when**: every gitignored file that the child's dev server, tests or scripts read is covered, or the
