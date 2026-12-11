@@ -98,6 +98,14 @@ has_ref() {
   git -C "$1" show-ref --verify --quiet "$2"
 }
 
+# check-ref-format lets `HEAD` and a leading `-` through, and `worktree add -b` refuses both.
+is_branch_name() {
+  case $1 in
+    -* | HEAD) return 1 ;;
+  esac
+  git check-ref-format "refs/heads/$1"
+}
+
 # commit_of <checkout> <ref>
 commit_of() {
   git -C "$1" rev-parse --verify --quiet "$2^{commit}"
@@ -256,7 +264,7 @@ create() {
   case $name in
     */*) die "a worktree name cannot contain a slash: $name" ;;
   esac
-  git check-ref-format "refs/heads/$name" || die "not usable as a branch name: $name"
+  is_branch_name "$name" || die "not usable as a branch name: $name"
   wt="$home/.claude/worktrees/$name"
 
   if [ -n "$from" ]; then
@@ -278,7 +286,7 @@ create() {
     esac
     given="$given $child"
     [ -e "$from/$child/.git" ] || die "the child $child is not cloned in $from (scripts/bootstrap.sh)"
-    [ -z "$branch" ] || git check-ref-format "refs/heads/$branch" || die "not usable as a branch name in $child: $branch"
+    [ -z "$branch" ] || is_branch_name "$branch" || die "not usable as a branch name in $child: $branch"
   done
 
   # The longest child name that prefixes the name, as the WorktreeCreate hook reads it.
@@ -320,7 +328,9 @@ create() {
     case $form in
       detach) commit_of "$from/$child" "$base" >/dev/null || die "$child has no commit $base" ;;
       branch)
-        remote_main "$from/$child" >/dev/null ||
+        has_ref "$from/$child" "refs/heads/$branch" ||
+          has_ref "$from/$child" "refs/remotes/origin/$branch" ||
+          remote_main "$from/$child" >/dev/null ||
           die "$child has no remote main branch (origin/HEAD, origin/main, origin/master)"
         refuse_checked_out
         ;;

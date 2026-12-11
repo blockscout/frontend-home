@@ -11,7 +11,7 @@ set -eu
 # tw <arguments>: stdout lands in $out, stderr in $err and the exit status in $status.
 tw() {
   status=0
-  out=$("${script:-$home/scripts/task-worktree.sh}" "$@" 2> "$scratch/stderr") || status=$?
+  out=$("$home/scripts/task-worktree.sh" "$@" 2> "$scratch/stderr") || status=$?
   err=$(cat "$scratch/stderr")
 }
 
@@ -129,6 +129,9 @@ refused 'a child that is not cloned' task not-cloned@origin/main
 refused 'a child given twice' task kid@origin/main kid:feature
 refused 'a spec with no ref or branch' task kid
 refused 'a spec with an empty branch' task kid:
+refused 'a branch named HEAD' task kid:HEAD
+refused 'a branch with a leading dash' task kid:-dash
+refused 'a name HEAD' HEAD kid@origin/main
 refused 'a ref the child does not have' task kid@nowhere
 refused 'a base the child does not have' task kid:feature:nowhere
 refused 'a branch that is checked out' task kid:local-work
@@ -143,6 +146,22 @@ refused 'a --from that is not a checkout of this home' task --from "$home/kid" k
 assert_eq "$(git -C "$home/kid" branch --list feature)" '' 'no branch in a child'
 tw create kid-extra-task kid@origin/main kid-extra:task
 assert_eq "$status" 0 'exit status for a name whose child is among the children given'
+
+setup 'create: a branch the child or its remote has needs no remote main' kid kid-extra
+git -C "$home/kid" branch --quiet solo main
+git -C "$home/kid" push --quiet origin main:shared
+git -C "$home/kid" remote set-head origin --delete
+git -C "$home/kid" update-ref -d refs/remotes/origin/main
+tw create solo kid:solo
+assert_eq "$status" 0 'exit status for a local branch'
+assert_eq "$(branch_of "$wts/solo/kid")" solo 'the child is on the local branch'
+tw create shared kid:shared
+assert_eq "$status" 0 'exit status for a remote branch'
+assert_eq "$(branch_of "$wts/shared/kid")" shared 'the child is on the remote branch'
+tw create fresh kid:fresh
+assert_eq "$status" 1 'exit status for a new branch'
+assert_says "kid has no remote main branch"
+assert_absent "$wts/fresh"
 
 setup 'create: a failure after the first worktree leaves what was made, and discard removes it' kid kid-extra
 tw create half kid-extra@origin/main
