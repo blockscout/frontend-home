@@ -81,7 +81,7 @@ setup() {
   mkdir -p "$scratch/remotes" "$home/.claude/hooks" "$home/scripts"
   git init --quiet -b main "$home"
   cp "$hooks"/*.sh "$home/.claude/hooks/"
-  cp "$repo/scripts/children.sh" "$home/scripts/"
+  cp "$repo/scripts/children.sh" "$repo/scripts/task-worktree.sh" "$home/scripts/"
   for name in "$@"; do
     echo "$name git@example.com:org/$name.git"
   done > "$home/children.txt"

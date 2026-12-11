@@ -1,7 +1,8 @@
 #!/bin/sh
 
 # Runs worktree-cleanup.sh against the scratch repositories of fixture.sh. The task worktrees are made
-# by worktree-create.sh, and GitHub is a stub `gh` that answers from a file per child.
+# by worktree-create.sh, and GitHub is a stub `gh` that answers from a file per child. What the hook
+# removes, it removes through scripts/task-worktree.sh.
 
 set -eu
 
@@ -321,6 +322,22 @@ git -C "$home/kid" worktree lock "$wts/kid-task/kid"
 prune
 assert_intact kid-task kid task
 assert_reports 'kid-task: kid locked by a live session'
+
+fresh 'prune: a worktree made by the script is kept while it is locked, and goes by the same proof after' kid kid-extra
+"$home/scripts/task-worktree.sh" create held --lock 'run 42' kid@origin/main kid-extra:feature > /dev/null 2>&1
+prune
+assert_intact held kid-extra feature
+assert_reports 'held: locked: run 42'
+git -C "$home" worktree unlock "$wts/held"
+prune
+assert_intact held kid-extra feature
+assert_reports 'held: kid locked: run 42'
+git -C "$home/kid" worktree unlock "$wts/held/kid"
+git -C "$home/kid-extra" worktree unlock "$wts/held/kid-extra"
+prune
+assert_gone held kid-extra feature
+assert_eq "$(worktrees_at "$home/kid" "$wts/held/kid")" 0 'the detached kid worktree in held'
+assert_reports 'removed held (kid-extra branch feature, home branch held)'
 
 fresh 'prune: the worktree the session is in is kept' kid kid-extra
 create kid-task

@@ -42,7 +42,7 @@
     "test:code-complexity": "pnpm --silent prepare && node tools/code-complexity/dist/code-complexity/index.js",
     "test:mutation-testing": "pnpm --silent prepare && node tools/mutation-testing/dist/mutation-testing/index.js",
     "test:bump": "./tools/home-bump/bump.test.sh",
-    "test:hooks": "./.claude/hooks/tests/worktree-create.test.sh && ./.claude/hooks/tests/worktree-cleanup.test.sh"
+    "test:hooks": "./.claude/hooks/tests/task-worktree.test.sh && ./.claude/hooks/tests/worktree-create.test.sh && ./.claude/hooks/tests/worktree-cleanup.test.sh"
   },
   "peerDependencies": {
     "@stryker-mutator/api": ">=10.1.1 <11",

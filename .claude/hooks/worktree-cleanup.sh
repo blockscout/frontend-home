@@ -23,7 +23,11 @@
 # open pull request for it and its tip is on another branch of the child: deleting it loses a name.
 #
 # Anything unproven is reported and left whole, and every GitHub failure (no gh, offline, rate limit)
-# resolves to keep. A worktree with several children goes only when every one of them is proven.
+# resolves to keep. A worktree with several children goes only when every one of them is proven. A locked
+# worktree is kept whatever is proven.
+#
+# This hook only decides. `scripts/task-worktree.sh discard` removes, and removes without the proof for
+# a caller that owns the lifecycle of its worktrees.
 #
 # `remove` applies the proof because Claude Code can run the hook unprompted: it looks for changes in
 # the home worktree only, so at the exit of an unnamed session a child's unpushed work is invisible to
@@ -262,6 +266,17 @@ child_verdict() {
   esac
 }
 
+# lock_note <admin directory of a locked worktree>: the reason the lock was given, when it has one. A
+# caller of scripts/task-worktree.sh always gives one.
+lock_note() {
+  lock_reason=$(head -n 1 "$1/locked" 2> /dev/null || true)
+  if [ -n "$lock_reason" ]; then
+    printf 'locked: %s\n' "$lock_reason"
+  else
+    echo 'locked by a live session'
+  fi
+}
+
 # verdict <home worktree>: sets keep to the reason the worktree stays, or leaves it empty and sets
 # landed. Also sets inside (the children in it), h_branch and newest (its last use).
 verdict() {
@@ -277,7 +292,7 @@ verdict() {
     return
   }
   if [ -e "$admin/locked" ]; then
-    keep='locked by a live session'
+    keep=$(lock_note "$admin")
     return
   fi
   # The private index is rewritten by work in the worktree: the closest thing to "somebody was here".
@@ -294,7 +309,7 @@ verdict() {
       return
     }
     if [ -e "$admin/locked" ]; then
-      keep="$child locked by a live session"
+      keep="$child $(lock_note "$admin")"
       return
     fi
     used=$(mtime "$admin/index" || mtime "$1/$child" || echo 0)
@@ -353,36 +368,18 @@ verdict() {
   fi
 }
 
-# drop_branch <repository> <branch>: the proof stands in for the ancestor test `git branch -d` would
-# apply, which squash merges never pass. The main branch is not a task branch, whatever checked it out.
-drop_branch() {
-  [ -n "$2" ] || return 1
-  base=$(main_ref "$1") && [ "$2" = "${base##*/}" ] && return 1
-  git -C "$1" branch -D "$2" > /dev/null 2>&1
-}
-
 # retire <home worktree>, after a verdict with nothing to keep: sets gone to what was removed, or
-# fails with keep set.
+# fails with keep set. scripts/task-worktree.sh removes it, branches included: the proof stands in for
+# the ancestor test `git branch -d` would apply, which squash merges never pass.
 retire() {
   gone=''
-  for child in $inside; do
-    c_repo=$(dirname "$(common_dir "$1/$child")")
-    c_branch=$(git -C "$1/$child" symbolic-ref --short -q HEAD 2> /dev/null || true)
-    if ! git -C "$c_repo" worktree remove --force "$1/$child" 2> /dev/null; then
-      keep="git refused to remove the $child worktree"
-      return 1
-    fi
-    if drop_branch "$c_repo" "$c_branch"; then
-      gone="${gone:+$gone, }$child branch $c_branch"
-    fi
-  done
-  if ! git -C "$home" worktree remove --force "$1" 2> /dev/null; then
-    keep='git refused to remove the home worktree'
-    return 1
+  if dropped=$("$here/scripts/task-worktree.sh" discard "$(basename "$1")" 2> "$tmp/discard"); then
+    gone=$(printf '%s' "$dropped" | awk 'NF { printf "%s%s", sep, $0; sep = ", " }')
+    return 0
   fi
-  if drop_branch "$home" "$h_branch"; then
-    gone="${gone:+$gone, }home branch $h_branch"
-  fi
+  keep=$(sed -n '$s/^task-worktree: //p' "$tmp/discard")
+  [ -n "$keep" ] || keep='the worktree could not be removed'
+  return 1
 }
 
 prune() {
