@@ -17,3 +17,6 @@ dist
 /.claude/worktrees/
 /.claude/settings.local.json
 /.playwright-mcp/
+
+# Per-developer scratch scripts and notes
+/.ai/
