@@ -10,7 +10,7 @@ import { buildRepoIndex } from './resolve';
 
 const DOC = '.agents/AGENTS.md';
 
-const TRACKED = [
+const FILES = [
   '.agents/AGENTS.md',
   '.agents/rules/docs.md',
   'src/api/types.ts',
@@ -35,8 +35,8 @@ async function messagesFor(...lines: ReadonlyArray<string>): Promise<Array<strin
 
 beforeEach(() => {
   root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'doc-links-')));
-  repo = buildRepoIndex(root, TRACKED);
-  for (const rel of TRACKED) {
+  repo = buildRepoIndex(root, FILES);
+  for (const rel of FILES) {
     write(rel);
   }
 });
@@ -87,9 +87,9 @@ describe('the four reported classes', () => {
 
 describe('a child cloned inside the repository', () => {
   beforeEach(() => {
-    const tracked = [ '.agents/GLOSSARY.md', 'docs/ENVS.md' ];
-    repo = buildRepoIndex(root, TRACKED, [ { root: path.join(root, 'frontend'), tracked } ]);
-    for (const rel of tracked) {
+    const files = [ '.agents/GLOSSARY.md', 'docs/ENVS.md' ];
+    repo = buildRepoIndex(root, FILES, [ { root: path.join(root, 'frontend'), files } ]);
+    for (const rel of files) {
       write(`frontend/${ rel }`);
     }
   });

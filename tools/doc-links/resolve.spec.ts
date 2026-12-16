@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import type { RepoIndex } from './resolve';
 import { buildRepoIndex, headingSlugs, isPlaceholder, nearby, resolves, shorthandFor, slugify } from './resolve';
 
-const TRACKED = [
+const FILES = [
   'package.json',
   'src/api/types.ts',
   'src/toolkit/theme/theme.ts',
@@ -28,7 +28,7 @@ function write(rel: string, body = ''): string {
 
 beforeEach(() => {
   root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'doc-links-')));
-  repo = buildRepoIndex(root, TRACKED);
+  repo = buildRepoIndex(root, FILES);
 });
 
 afterEach(() => {
@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 describe('buildRepoIndex', () => {
-  it('derives the top-level directories from the tracked paths', () => {
+  it('derives the top-level directories from the listed paths', () => {
     expect([ ...repo.topLevel ].sort()).toEqual([ '.agents', 'src' ]);
   });
 
@@ -45,7 +45,7 @@ describe('buildRepoIndex', () => {
   });
 
   it('adds the top-level directories of each child', () => {
-    const withChild = buildRepoIndex(root, TRACKED, [ { root: path.join(root, 'frontend'), tracked: [ 'docs/ENVS.md' ] } ]);
+    const withChild = buildRepoIndex(root, FILES, [ { root: path.join(root, 'frontend'), files: [ 'docs/ENVS.md' ] } ]);
 
     expect([ ...withChild.topLevel ].sort()).toEqual([ '.agents', 'docs', 'src' ]);
   });
@@ -95,7 +95,7 @@ describe('resolves', () => {
   it('finds a path written from a child\'s root', () => {
     write('frontend/docs/ENVS.md');
     const child = path.join(root, 'frontend');
-    const withChild = buildRepoIndex(root, TRACKED, [ { root: child, tracked: [ 'docs/ENVS.md' ] } ]);
+    const withChild = buildRepoIndex(root, FILES, [ { root: child, files: [ 'docs/ENVS.md' ] } ]);
 
     expect(resolves(withChild, path.join(root, '.agents'), 'docs/ENVS.md')).toBe(path.join(child, 'docs/ENVS.md'));
   });
@@ -106,11 +106,11 @@ describe('resolves', () => {
 });
 
 describe('shorthandFor', () => {
-  it('names the full path when exactly one tracked file ends with the target', () => {
+  it('names the full path when exactly one file ends with the target', () => {
     expect(shorthandFor(repo, 'toolkit/theme/theme.ts')).toBe('src/toolkit/theme/theme.ts');
   });
 
-  it('stays silent when several tracked files end with the target — no single location to point at', () => {
+  it('stays silent when several files end with the target — no single location to point at', () => {
     expect(shorthandFor(repo, 'types/api.ts')).toBeUndefined();
   });
 

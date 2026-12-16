@@ -35,21 +35,21 @@ function children(root: string): Array<Child> {
     if (!existsSync(path.join(childRoot, '.git'))) {
       throw new Error(`--child ${ dir }: no clone at ${ childRoot }. Clone the children first (scripts/bootstrap.sh).`);
     }
-    return { root: childRoot, tracked: listFiles(childRoot) };
+    return { root: childRoot, files: listFiles(childRoot) };
   });
 }
 
 async function main(): Promise<void> {
   const root = repoRoot();
   const repo = buildRepoIndex(root, listFiles(root), children(root));
-  const files = await collectSurface(root, repo.tracked, loadConfig(root).exclude);
+  const surface = await collectSurface(root, repo.files, loadConfig(root).exclude);
 
   const findings = [];
-  for (const file of files) {
+  for (const file of surface) {
     findings.push(...await checkFile(repo, file));
   }
 
-  const report = renderReport(findings, files.length);
+  const report = renderReport(findings, surface.length);
   for (const line of report.output) {
     (line.stream === 'err' ? console.error : console.log)(line.text);
   }
