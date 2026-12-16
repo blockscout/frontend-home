@@ -81,8 +81,8 @@ const isBelowContextDir = (file: string, dirs: ReadonlySet<string>): boolean => 
   return false;
 };
 
-// Every markdown file in and below a `CONTEXT.md` directory, taken from the tracked-file list the caller
-// already has — an untracked or generated file is not part of the instruction surface.
+// Every markdown file in and below a `CONTEXT.md` directory, taken from the file list the caller already
+// has — a generated file, which git ignores, is not part of the instruction surface.
 export const contextSurface = (tracked: ReadonlyArray<string>, exclude: ReadonlyArray<string> = []): Array<string> => {
   const dirs = contextDirs(tracked);
   return tracked.filter((file) =>
