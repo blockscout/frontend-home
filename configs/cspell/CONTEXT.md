@@ -23,7 +23,7 @@ home is the check that the base loads.
   - An `ignorePaths` entry in the base is dropped without a warning, unless it starts with `**/`.
 - **Each consumer sets `gitignoreRoot` to its own root.** Without it a child in a task worktree checks no
   files and passes: cspell climbs to home's `.gitignore`, which ignores the worktree.
-- **A full run that checks no files fails.** A consumer's `lint:cspell` is `cspell .` with no
+- **A full run that checks no files fails.** A consumer's `lint:cspell` is `cspell . --no-progress` with no
   `--no-must-find-files`. Only a pre-commit run takes the flag, because every staged file may be an ignored
   one.
 - **`files` in home's `package.json` ships this directory.** Without the entry the consumer's import

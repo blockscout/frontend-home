@@ -34,7 +34,7 @@
   "scripts": {
     "prepare": "tsc -p tools/doc-links/tsconfig.json && tsc -p tools/cli/tsconfig.json && tsc -p tools/code-complexity/tsconfig.json && tsc -p tools/mutation-testing/tsconfig.json",
     "lint:tsc": "tsc -p tsconfig.json",
-    "lint:cspell": "cspell .",
+    "lint:cspell": "cspell . --no-progress",
     "lint:doc-links": "./scripts/doc-links.sh",
     "lint:children": "./scripts/check-children.sh",
     "lint:skill-links": "./scripts/skill-links.sh --check",

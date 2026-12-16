@@ -24,7 +24,7 @@ jobs:
       - run: pnpm lint:children
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint:tsc
-      - run: pnpm lint:cspell --no-progress
+      - run: pnpm lint:cspell
       # The coverage report feeds the CRAP half of the code-complexity gate
       - id: coverage
         run: pnpm test --coverage --coverage.provider=v8 --coverage.reporter=json
