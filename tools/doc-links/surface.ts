@@ -69,8 +69,8 @@ export async function collectMarkdown(
   return acc;
 }
 
-export const contextDirs = (tracked: ReadonlyArray<string>): Set<string> =>
-  new Set(tracked.filter((file) => path.basename(file) === 'CONTEXT.md').map((file) => path.dirname(file)));
+export const contextDirs = (files: ReadonlyArray<string>): Set<string> =>
+  new Set(files.filter((file) => path.basename(file) === 'CONTEXT.md').map((file) => path.dirname(file)));
 
 // Walking the ancestors rather than matching one level down is what makes a nested `adr/` or `docs/` count.
 const isBelowContextDir = (file: string, dirs: ReadonlySet<string>): boolean => {
@@ -81,11 +81,11 @@ const isBelowContextDir = (file: string, dirs: ReadonlySet<string>): boolean => 
   return false;
 };
 
-// Every markdown file in and below a `CONTEXT.md` directory, taken from the tracked-file list the caller
-// already has — an untracked or generated file is not part of the instruction surface.
-export const contextSurface = (tracked: ReadonlyArray<string>, exclude: ReadonlyArray<string> = []): Array<string> => {
-  const dirs = contextDirs(tracked);
-  return tracked.filter((file) =>
+// Every markdown file in and below a `CONTEXT.md` directory, taken from the file list the caller already
+// has — a generated file, which git ignores, is not part of the instruction surface.
+export const contextSurface = (files: ReadonlyArray<string>, exclude: ReadonlyArray<string> = []): Array<string> => {
+  const dirs = contextDirs(files);
+  return files.filter((file) =>
     MARKDOWN.test(file) && !isExcluded(file, exclude) && isBelowContextDir(file, dirs));
 };
 
@@ -103,9 +103,9 @@ export async function dedupeByRealPath(root: string, relativePaths: ReadonlyArra
 
 export async function collectSurface(
   root: string,
-  tracked: ReadonlyArray<string>,
+  files: ReadonlyArray<string>,
   exclude: ReadonlyArray<string> = [],
 ): Promise<Array<string>> {
   const walked = (await Promise.all(ROOTS.map((dir) => collectMarkdown(root, dir, [], exclude)))).flat();
-  return dedupeByRealPath(root, [ ...walked, ...contextSurface(tracked, exclude) ]);
+  return dedupeByRealPath(root, [ ...walked, ...contextSurface(files, exclude) ]);
 }

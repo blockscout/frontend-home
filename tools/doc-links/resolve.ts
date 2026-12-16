@@ -5,12 +5,12 @@ import path from 'node:path';
 // A repository cloned inside the one being checked: one of home's children.
 export interface Child {
   readonly root: string;
-  readonly tracked: ReadonlyArray<string>;
+  readonly files: ReadonlyArray<string>;
 }
 
 export interface RepoIndex {
   readonly root: string;
-  readonly tracked: ReadonlyArray<string>;
+  readonly files: ReadonlyArray<string>;
   // Derived rather than listed, so a new top-level directory needs no edit here. A path is only expected to
   // resolve when its first segment is one of these: `types/api.ts` names a kind of file, `src/api/types.ts`
   // a location. A child's directories count too, so a broken path into a child is still reported.
@@ -22,16 +22,16 @@ export interface RepoIndex {
   readonly children: ReadonlyArray<RepoIndex>;
 }
 
-const topLevelOf = (tracked: ReadonlyArray<string>): Array<string> =>
-  tracked.filter((file) => file.includes('/')).map((file) => file.split('/')[0]);
+const topLevelOf = (files: ReadonlyArray<string>): Array<string> =>
+  files.filter((file) => file.includes('/')).map((file) => file.split('/')[0]);
 
-export function buildRepoIndex(root: string, tracked: ReadonlyArray<string>, children: ReadonlyArray<Child> = []): RepoIndex {
+export function buildRepoIndex(root: string, files: ReadonlyArray<string>, children: ReadonlyArray<Child> = []): RepoIndex {
   return {
     root,
-    tracked,
-    topLevel: new Set([ tracked, ...children.map((child) => child.tracked) ].flatMap(topLevelOf)),
+    files,
+    topLevel: new Set([ files, ...children.map((child) => child.files) ].flatMap(topLevelOf)),
     childRoots: children.map((child) => child.root),
-    children: children.map((child) => buildRepoIndex(child.root, child.tracked)),
+    children: children.map((child) => buildRepoIndex(child.root, child.files)),
   };
 }
 
@@ -55,12 +55,12 @@ export function resolves(repo: RepoIndex, realDir: string, target: string): stri
 }
 
 // A path that resolves nowhere may still name a real file written short — `toolkit/theme/theme.ts` for
-// `src/toolkit/theme/theme.ts`. Reported only when exactly one tracked file ends with it, which makes the
+// `src/toolkit/theme/theme.ts`. Reported only when exactly one file of the repository ends with it, which makes the
 // intended file certain; `types/api.ts` matches thirty of them and so asserts no single location to check.
 // Files only: a bare directory such as `hooks/` names a convention every slice follows, not one location,
 // and nothing distinguishes that from shorthand.
 export function shorthandFor(repo: RepoIndex, target: string): string | undefined {
-  const matches = repo.tracked.filter((file) => file.endsWith(`/${ target }`));
+  const matches = repo.files.filter((file) => file.endsWith(`/${ target }`));
   return matches.length === 1 ? matches[0] : undefined;
 }
 

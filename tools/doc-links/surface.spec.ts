@@ -100,9 +100,9 @@ describe('collectMarkdown', () => {
 
 describe('contextDirs', () => {
   it('takes the directory of every file named exactly CONTEXT.md, wherever it lives', () => {
-    const tracked = [ 'src/api/CONTEXT.md', 'tools/profiling/CONTEXT.md', 'docs/README.md', 'src/api/index.ts' ];
+    const files = [ 'src/api/CONTEXT.md', 'tools/profiling/CONTEXT.md', 'docs/README.md', 'src/api/index.ts' ];
 
-    expect([ ...contextDirs(tracked) ]).toEqual([ 'src/api', 'tools/profiling' ]);
+    expect([ ...contextDirs(files) ]).toEqual([ 'src/api', 'tools/profiling' ]);
   });
 
   it('does not take a directory off a file whose name merely contains CONTEXT.md', () => {
@@ -112,20 +112,20 @@ describe('contextDirs', () => {
 
 describe('contextSurface', () => {
   it('takes every markdown file beside a CONTEXT.md, not only the CONTEXT.md itself', () => {
-    const tracked = [ 'tools/thing/CONTEXT.md', 'tools/thing/NOTES.md', 'tools/thing/index.ts' ];
+    const files = [ 'tools/thing/CONTEXT.md', 'tools/thing/NOTES.md', 'tools/thing/index.ts' ];
 
-    expect(contextSurface(tracked)).toEqual([ 'tools/thing/CONTEXT.md', 'tools/thing/NOTES.md' ]);
+    expect(contextSurface(files)).toEqual([ 'tools/thing/CONTEXT.md', 'tools/thing/NOTES.md' ]);
   });
 
   it('recurses: a markdown file in a nested subdirectory of a CONTEXT.md directory is in the surface', () => {
-    const tracked = [
+    const files = [
       'tools/thing/CONTEXT.md',
       'tools/thing/docs/RUNNING.md',
       'tools/thing/adr/0001-why.md',
       'tools/thing/adr/deeper/0002-why.md',
     ];
 
-    expect(contextSurface(tracked)).toEqual(tracked);
+    expect(contextSurface(files)).toEqual(files);
   });
 
   it('takes nothing from a directory with no CONTEXT.md, however much markdown it holds', () => {
@@ -137,27 +137,27 @@ describe('contextSurface', () => {
   });
 
   it('exempts a path the repository excludes — a published readme addressing npm consumers, not agents', () => {
-    const tracked = [ 'src/toolkit/CONTEXT.md', 'src/toolkit/package/README.md' ];
+    const files = [ 'src/toolkit/CONTEXT.md', 'src/toolkit/package/README.md' ];
 
-    expect(contextSurface(tracked, [ 'src/toolkit/package' ])).toEqual([ 'src/toolkit/CONTEXT.md' ]);
+    expect(contextSurface(files, [ 'src/toolkit/package' ])).toEqual([ 'src/toolkit/CONTEXT.md' ]);
   });
 
   it('keeps the exemption a path, so a module README.md elsewhere stays checked', () => {
-    const tracked = [ 'tools/thing/CONTEXT.md', 'tools/thing/README.md' ];
+    const files = [ 'tools/thing/CONTEXT.md', 'tools/thing/README.md' ];
 
-    expect(contextSurface(tracked)).toEqual([ 'tools/thing/CONTEXT.md', 'tools/thing/README.md' ]);
+    expect(contextSurface(files)).toEqual([ 'tools/thing/CONTEXT.md', 'tools/thing/README.md' ]);
   });
 
   it('still excludes the task specs, which describe files that do not exist yet by design', () => {
-    const tracked = [ '.agents/CONTEXT.md', '.agents/tasks/1234-thing/spec.md' ];
+    const files = [ '.agents/CONTEXT.md', '.agents/tasks/1234-thing/spec.md' ];
 
-    expect(contextSurface(tracked)).toEqual([ '.agents/CONTEXT.md' ]);
+    expect(contextSurface(files)).toEqual([ '.agents/CONTEXT.md' ]);
   });
 
   it('skips a generated directory below a CONTEXT.md directory', () => {
-    const tracked = [ 'tools/thing/CONTEXT.md', 'tools/thing/node_modules/pkg/README.md' ];
+    const files = [ 'tools/thing/CONTEXT.md', 'tools/thing/node_modules/pkg/README.md' ];
 
-    expect(contextSurface(tracked)).toEqual([ 'tools/thing/CONTEXT.md' ]);
+    expect(contextSurface(files)).toEqual([ 'tools/thing/CONTEXT.md' ]);
   });
 });
 
@@ -178,7 +178,7 @@ describe('dedupeByRealPath', () => {
 });
 
 describe('collectSurface', () => {
-  it('walks the config roots in order, then appends the markdown around the tracked CONTEXT.md files', async() => {
+  it('walks the config roots in order, then appends the markdown around the listed CONTEXT.md files', async() => {
     write('.agents/AGENTS.md');
     write('.claude/CLAUDE.md');
     write('src/api/CONTEXT.md');
