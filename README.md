@@ -37,7 +37,8 @@ claude                         # sessions start here, at the home root
   elsewhere, with its own worktrees, stays where it is and is not moved in.
 - **A child's local files** (`frontend/.env.local` and whatever else its `.worktreeinclude` lists) are
   created once in the main clone's child. Every task worktree gets a copy from there.
-- **The first session asks to approve the `playwright` MCP server** from `.mcp.json`.
+- **The first session asks to approve the `playwright` MCP server** from `.mcp.json`. Cursor asks for the
+  three servers in `.cursor/mcp.json`: `chakra-ui`, `next-devtools` and `playwright`.
 - **The children's skills are already there**: the links in `.agents/skills/` are committed and resolve
   once the child is cloned ([Children](#children)). A child's own instructions and rules load when a file
   inside it is read.

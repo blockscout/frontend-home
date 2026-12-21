@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Install node_modules on demand inside a task worktree: in the home worktree and in every child
-# worktree inside it. `frontend` has its own copy of this hook for sessions started inside it; this is
-# that hook with one change, the set of checkouts it looks at.
+# worktree inside it.
 #
 # A worktree is a bare `git checkout`: gitignored paths like node_modules are never
 # carried over, so anything that shells out to the local toolchain fails there. Copying

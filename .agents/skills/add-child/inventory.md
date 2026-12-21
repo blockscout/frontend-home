@@ -10,9 +10,8 @@ beside home's copy. The inventory turns each of those into a decision the person
 One row per file the command of step 3 in `./SKILL.md` prints. A skill directory is one row.
 
 Leave out what is already where `./agent-setup.md` puts it: the child's `.agents/AGENTS.md`, its links, a
-`-local.md` file. Leave out `frontend`'s frozen copies too. They are deliberate (`.agents/README.md`,
-"Frozen rules in a child"). Leave out task folders, `.agents/adr/` and `.agents/GLOSSARY.md`: home's
-skills and rules read them in the child, where they already are.
+`-local.md` file. Leave out task folders, `.agents/adr/` and `.agents/GLOSSARY.md`: home's skills and
+rules read them in the child, where they already are.
 
 With no row left, section 3 is not applicable.
 

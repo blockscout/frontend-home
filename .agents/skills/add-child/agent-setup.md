@@ -7,7 +7,7 @@ agent skips this section.
 skills. Read it first. This file holds each item's condition and done test, and defines the two documents
 no other file owns.
 
-What a new child may hold is in `.agents/README.md`, "Frozen rules in a child".
+What a child may hold is in `.agents/README.md`, "Local rules in a child".
 
 ## Items
 
