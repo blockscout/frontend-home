@@ -36,43 +36,23 @@ Keep `paths` and `globs` in step by hand. Nothing warns when they drift.
 - **A rule with no `paths` loads at launch, in every session.** A document meant to be read on demand sits
   outside `rules/`, with a pointer to it from `AGENTS.md` or a skill.
 
-## Frozen rules in a child
-
-A **frozen rule** is a rule that moved to home and is still in the child, for sessions started inside the
-child. In a home session the frozen rule and its home original match the same files, so both would load.
-Home's `.claude/settings.json` skips each frozen rule with one `claudeMdExcludes` entry:
-
-```json
-"claudeMdExcludes": [ "**/<child>/.agents/rules/<name>.md" ]
-```
-
-The `**/` prefix covers the main clone and every task worktree. A session started inside the child reads
-the child's settings only, so it still loads the frozen rule.
-
-- **Keep the entries in step with the children by hand.** Nothing checks them. When a child freezes a
-  rule, add its entry. When a frozen rule is removed or becomes the child's own again, delete its entry.
-- **A stale entry hides a rule.** A child rule under an excluded name never loads in a home session.
-- **Cursor ignores the setting**, so a frozen rule loads twice there.
-- **Only `frontend` has frozen rules.** A child added later holds no copy of a home rule or skill, and
-  sessions started inside it are not supported. What it did differently becomes a local rule or a local
-  part (`skills/add-child/inventory.md`).
-
 ## Local rules in a child
 
 A **local rule** holds what one child adds to a home rule or does differently: its commands, its file
 names, its exceptions. For home rule `<name>` it is the child's `.agents/rules/<name>-local.md`, with the
-same `paths` and `globs`. On a matching read a home session loads the home rule and the local rule. A
-session started inside the child loads the local rule and the child's frozen rule, never the home rule.
+same `paths` and `globs`. On a matching read a home session loads the home rule and the local rule.
 
 - **The home rule names the local rule in its opening lines**, and says the child's rule wins where the two
   disagree. A home rule names no other file of a child.
-- **A local rule is the child's own.** Edit it in the child. It is never frozen and gets no
-  `claudeMdExcludes` entry.
+- **A local rule is the child's own.** Edit it in the child.
 - **The child links its own rules.** A local rule loads only through the child's `.claude/rules` link to
   its `.agents/rules`. Without the link nothing loads and nothing warns. Cursor needs one
   `.cursor/rules/<name>.mdc` link in the child per rule.
-- **A frozen rule cannot carry local content.** The exclusion hides the whole file from a home session, so
-  what is local sits in the local rule, never in the frozen copy.
+- **A child holds no copy of a home rule or skill.** A copy of a rule loads beside home's on every matching
+  read. What the child did differently becomes a local rule or a local part
+  (`skills/add-child/inventory.md`).
+- **A session started inside a child loads the local rule without the home rule**, and has none of home's
+  skills. Sessions start in home.
 
 ## Local parts of a skill in a child
 
@@ -104,8 +84,6 @@ because the home file sends the reader to it.
 - **Home has no local part.** It would sit beside the home files it adds to. A skill that takes home as
   the repository under review treats it as a child with none.
 - **A local part is the child's own.** Edit it in the child.
-- **A frozen skill in the child is not kept in step with the local part.** A session started inside the
-  child reads the frozen copy and never the local part.
 
 ## Child skills
 
