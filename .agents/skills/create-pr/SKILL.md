@@ -55,8 +55,8 @@ If the signals conflict or are ambiguous, ask the user which mode they mean.
 The title must stand on its own — a reader who has never heard of the parent task should understand what
 the PR does from the title alone:
 
-- Describe the change in plain language, scoped **accurately** — derive it from the spec's **Context &
-  goal**, not from a breakdown shorthand.
+- Describe the change in plain language, scoped **accurately** — with a spec, derive it from the spec's
+  **Context & goal**, not from a breakdown shorthand; with none, from the change itself.
 - **No** issue numbers, "step N", or internal codenames/jargon (`lever 3`) in the title — those are
   abstract to an outside reader. The parent-task relationship lives in the **description** (`Resolves #N` +
   the spec link).
@@ -75,7 +75,8 @@ describe changes or write checklists, and skip the child's template: it describe
    - A link to the spec file on this branch: `.agents/tasks/<dir>/spec.md`.
    - A note that this is a **spec-first draft**: the branch will receive the task's work ticket by ticket,
      and the final description will be written when the PR is marked ready for review.
-3. **Create as draft**: `gh pr create --draft --title "..." --body-file ...`.
+3. **Create as draft**: write the body to a temp file with the Write tool, so that shell escaping cannot
+   mangle it, then `gh pr create --draft --title "..." --body-file <path>`.
    Title per "PR title" above (not "spec for..."; the PR becomes the task's PR, describing the whole task).
 4. **Labels** — see [Labels and check](#labels-and-check).
 5. **Finish** — see [Finish](#finish-all-modes).
@@ -84,7 +85,7 @@ describe changes or write checklists, and skip the child's template: it describe
 
 1. **Prepare the branch** — see [Prepare the branch](#prepare-the-branch-modes-b-and-c).
 2. **Rewrite the description** following [Write the description](#write-the-description-modes-b-and-c).
-   It replaces the placeholder body wholesale: `gh pr edit <N> --body-file ...`.
+   It replaces the placeholder body wholesale: `gh pr edit <N> --body-file <path>`.
 3. **Labels and check** — see [Labels and check](#labels-and-check).
 4. **Flip to ready**: `gh pr ready <N>`.
 5. **Finish** — see [Finish](#finish-all-modes).
@@ -93,7 +94,7 @@ describe changes or write checklists, and skip the child's template: it describe
 
 1. **Prepare the branch** — see [Prepare the branch](#prepare-the-branch-modes-b-and-c).
 2. **Write the description** — see [Write the description](#write-the-description-modes-b-and-c).
-3. **Create**: `gh pr create --title "..." --body-file ...`. Add `--draft` only if the user asked for it.
+3. **Create**: `gh pr create --title "..." --body-file <path>`. Add `--draft` only if the user asked for it.
 4. **Labels and check** — see [Labels and check](#labels-and-check).
 5. **Finish** — see [Finish](#finish-all-modes).
 
@@ -105,7 +106,7 @@ describe changes or write checklists, and skip the child's template: it describe
 2. **Compare with `main`**: `git fetch origin main`, then
    `git rev-list --left-right --count origin/main...HEAD`. Merge `main` if the user wants, and resolve
    conflicts before continuing.
-3. **Push** what the remote does not have yet.
+3. **Push** what the remote does not have yet, with `-u` when the branch has no upstream.
 
 ## Labels and check
 
@@ -134,6 +135,8 @@ describe changes or write checklists, and skip the child's template: it describe
   - **The diff and the surrounding code**, otherwise. Infer the intent and write it plainly; the user
     corrects it on the open PR. Where the reasoning genuinely cannot be recovered, ask the user for it
     rather than inventing a rationale.
+- **Body file.** Write the finished body to a temp file with the Write tool, so that shell escaping
+  cannot mangle it. Its path is the `<path>` of `--body-file`.
 
 ## Finish (all modes)
 
