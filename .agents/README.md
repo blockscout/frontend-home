@@ -8,6 +8,7 @@ Every agent document in home has one source here. Claude Code and Cursor reach i
 | `rules/*.md` | Rules, scoped to file patterns | `.claude/rules/`, and one `.cursor/rules/<name>.mdc` per rule |
 | `skills/*/SKILL.md` | Workflows loaded on invocation | `.claude/skills/` |
 | `skills/<name>` symlinks | The children's skills, one link per skill | `.claude/skills/`, as home's own |
+| `reference/*.md` | Documents read on demand: the team roster, the Slack rules, the contract for a run by Honk | A pointer from `AGENTS.md` or a skill |
 
 ## The rules contract
 
@@ -34,7 +35,7 @@ Keep `paths` and `globs` in step by hand. Nothing warns when they drift.
   ```
 
 - **A rule with no `paths` loads at launch, in every session.** A document meant to be read on demand sits
-  outside `rules/`, with a pointer to it from `AGENTS.md` or a skill.
+  in `reference/`, with a pointer to it from `AGENTS.md` or a skill.
 
 ## Local rules in a child
 
@@ -84,6 +85,16 @@ because the home file sends the reader to it.
 - **Home has no local part.** It would sit beside the home files it adds to. A skill that takes home as
   the repository under review treats it as a child with none.
 - **A local part is the child's own.** Edit it in the child.
+
+## Reference documents
+
+A document in `reference/` holds what every child shares and no skill owns. Nothing loads it: a pointer
+sends the reader there.
+
+- **A home skill or rule names it by relative path**, as `create-issue` links `honk.md`.
+- **A child's file names it by name**, as "home's `TEAM.md`". A path out of the child fails the child's
+  `doc-links` run, and home's run judges a child's file against the child's files only. Nothing checks the
+  name, so a rename here takes a search of every child.
 
 ## Child skills
 
