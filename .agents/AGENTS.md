@@ -57,6 +57,18 @@ See `./rules/adr.md` when proposing or adding a new record.
 - `adr/0004-honk-orchestrator-starts-inside-the-child.md` — why Honk's orchestrator is the one session that
   starts inside a child, and why `honk-start` is not linked into home.
 
+## Reference documents
+
+`./reference/` holds the documents read on demand. A child's file names one by name, as "home's
+`honk.md`": open `./reference/honk.md`.
+
+## Slack: messages, people and channels
+
+Text that will be read on Slack, whether you send it, draft it or return it for another agent
+to post: read `./reference/slack-message.md` first (language, addressing, links, content, attribution).
+Slack IDs come from `./reference/TEAM.md`. Draft and get approval before sending anything, unless the
+skill you are running names an explicit exception.
+
 ## Editing this instruction set
 
 Before changing anything under `.agents/`, read `./README.md`. It owns the provider symlinks and the rules

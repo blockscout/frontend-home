@@ -4,7 +4,8 @@
     "gitignoreRoot": ".",
     "ignorePaths": [
         ".git",
-        "pnpm-lock.yaml"
+        "pnpm-lock.yaml",
+        ".agents/reference/TEAM.md"
     ],
     "words": [
         "cksum",
