@@ -34,7 +34,7 @@ Done when repository, type, labels, title and body are all decided.
 
 Follow the `check-github-cli` skill before any `gh` command below. Do not proceed with `gh` until `gh auth status` succeeds.
 
-**Repository.** Pick one: the active child's `origin`, or home's when the work is on home, when it is a `blockscout/*` repo and the topic fits; otherwise a best-guess `blockscout/*` repo from the topic. Skip fork remotes. If the user later says it is the wrong place, move the issue with `gh issue transfer <url> <owner/name>` — list `blockscout` source repos (`gh repo list blockscout --source --no-archived --limit 100 --json name,description`) when they need to pick.
+**Repository.** Pick one. Start from the active child's `origin`, or home's when the work is on home. Use it when it is a `blockscout/*` repo and the topic fits; otherwise use a best-guess `blockscout/*` repo from the topic. Skip fork remotes. If the user later says it is the wrong place, move the issue with `gh issue transfer <url> <owner/name>` — list `blockscout` source repos (`gh repo list blockscout --source --no-archived --limit 100 --json name,description`) when they need to pick.
 
 **Type.** Infer one of `Bug`, `Task`, or `Feature` from the topic: unexpected broken behavior → `Bug`; new user-facing capability → `Feature`; otherwise `Task`.
 
