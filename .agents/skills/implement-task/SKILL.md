@@ -45,8 +45,9 @@ not hold, hand it to the ticket's worker or stop the run (step 5).
 3. If `inbox.md` has a section whose status is `pending`, tell the developer to run `process-task-inbox`
    and stop. This is the inbox gate `concepts.md` defines, applied before any worker is spawned.
 4. List the child's local files for `implement-ticket` and for `finalize-task`, with the command in
-   [`project.md`](../../reference/tasks/project.md). Read `project-local.md` when it is listed. Every brief
-   carries the list, so a worker never takes a file it did not look for as a file that is not there.
+   [`project.md`](../../reference/tasks/project.md). For a task on home itself the list is
+   [`project-home.md`](../../reference/tasks/project-home.md). Every brief carries the list, so a worker never
+   takes a file it did not look for as a file that is not there.
 
 **Done when**: the task folder, every ticket's blockers and the child's local files are known, and no inbox
 section is pending.
@@ -89,7 +90,8 @@ Repeat until no ticket is runnable.
    - the **skill's `SKILL.md`**, which is in home;
    - the **child's root**, where the code, the task folder and the branch are (`git rev-parse --show-toplevel`
      in the child's directory). The worker runs every command from there;
-   - the **child's local files** for that skill from step 1, or that the child has none.
+   - the **child's local files** for that skill from step 1, or that the child has none. For a task on home, say
+     that it is one and give `project-home.md`.
 
    One worker at a time: a ticket's uncommitted work fills the tree until its commit.
 3. **Wait** for the worker and read the `STATUS:` line that opens its report.

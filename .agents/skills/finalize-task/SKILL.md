@@ -16,8 +16,9 @@ and deployed, with the review history on its threads.
 
 ## Read first
 
-[`project.md`](../../reference/tasks/project.md), and the child's local files as it says. Step 4 takes `## Demo`
-from `project-local.md`.
+- [`structure.md`](../../reference/tasks/structure.md) — how the branch gives the task folder and its repository.
+- [`project.md`](../../reference/tasks/project.md), and the child's local files as it says. Step 4 takes `## Demo`
+  from `project-local.md`.
 
 ## Step 1 — Prune
 

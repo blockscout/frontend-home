@@ -11,7 +11,11 @@ Your dispatch names two places. They are in different repositories, unless the t
 - **The child's root** is the repository you work in. Run every `git`, `gh` and package-manager command from
   there, and resolve a path written from the root, such as `.agents/tasks/`, there.
 
-It also lists the child's local files. Read those, and skip the skill's own step that lists them.
+It also lists the child's local files for the skill you run, or `project-home.md` for a task on home. Read those,
+and skip the skill's own step that lists them. The list covers that skill alone:
+
+- A rule the skill names, such as `.agents/rules/code-quality-local.md`, is read where the skill names it.
+- A skill you hand off to, such as `create-pr` or `review-loop`, looks up its own local files.
 
 ## Reaching the developer
 
@@ -24,7 +28,7 @@ skill from where you stopped, with everything you had in context.
   where, and what to say when done.
 - **Say how to open the app.** Your dev server is stopped before the report (below), so a hand-off that
   asks the developer to verify in the app says so and gives the command and the route from the ticket's **How to
-  verify** line.
+  verify** line, or the command from `## Running the app` of `project-local.md` when the ticket has no such line.
 - **Read the reply as the developer's own words.** "Continue", a bug to fix and a
   confirmation of the criteria all mean what the skill says they mean.
 - **Leave notifications to the orchestrator.** Where the skill fires a `PushNotification`, put its line in

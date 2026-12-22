@@ -5,7 +5,7 @@ A few facts that several task skills need differ per repository. Each child give
 
 | Section | Gives | Read by | Without it |
 | --- | --- | --- | --- |
-| `## Running the app` | the command that starts the app, for a ticket's **How to verify** line | `to-tickets`, `implement-ticket`, `implement-task` | nobody opens the app: the ticket has no **How to verify** command, the agent's own visual check is skipped, and a hand-off says so |
+| `## Running the app` | the command that starts the app, for a ticket's **How to verify** line and for a hand-off on a ticket without one | `to-tickets`, `implement-ticket` | nobody opens the app: the ticket has no **How to verify** command, the agent's own visual check is skipped, and a hand-off says so |
 | `## Demo` | the demo question, the `Demo` row of the spec header, and the deploy | `grill-the-task`, `to-spec`, `finalize-task` | there is no demo: no question, no row, no deploy |
 | `## Visual assets` | where an icon or an image goes | `grill-the-task`, `implement-ticket` | the run asks the developer where the asset goes |
 

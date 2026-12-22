@@ -30,7 +30,7 @@ contract. Write each one so its truth can be judged from the shipped behaviour. 
 
 <!-- Endpoints, which API resources exist in the code vs. must be added, pagination/sorting/filtering params,
 env vars / feature flags, API readiness (deployed vs. staging-only) and the backend release version that ships
-the changes. Delete the section when the task touches no data. -->
+the changes. Write "None" when the task touches no data. -->
 
 ## UI inventory
 
@@ -39,7 +39,7 @@ pages. One Figma node link per screen and state. State behavioral facts and plac
 to the mockups and the style leaves. When you must lean on existing code, point to it by component or
 symbol name ("match the component `<Name>`") — never transcribe its values, class names, or line
 numbers; those rot and the code owns them. Capture only a deliberate deviation and its reason. See "What
-the spec holds" in home's `concepts.md`. Delete the section when the task has no UI. -->
+the spec holds" in home's `concepts.md`. Write "None" when the task has no UI. -->
 
 ## Implementation decisions
 

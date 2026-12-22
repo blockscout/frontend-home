@@ -64,7 +64,7 @@ done, cite the source that says so.
 
 ## Step 4 — Verify
 
-Run both kinds of checks, with the commands from the child's own rules:
+Run both kinds of checks, with the commands from the child's own rules (`project-home.md` for a task on home):
 
 - **Code quality** — every check `.agents/rules/code-quality-local.md` defines.
 - **Unit tests** — the ones your change affects, as `.agents/rules/tests-unit-local.md` says.
@@ -130,7 +130,8 @@ deviation.
     - No touchpoint is open → commit (Step 6).
 
   When Step 4 stopped the dev server, say so and give the developer the command and the route to open, from the
-  ticket's **How to verify** line.
+  ticket's **How to verify** line. When the ticket has no such line, take the command from `## Running the app` of
+  `project-local.md`.
 
   The stopping turn ends at its bullet, followed by the local part line that `project.md` gives.
 

@@ -145,11 +145,11 @@ Where the table says to run the checks, run them yourself rather than taking "ch
 verifying that claim is most of what a review is worth. There are two kinds, each in the child's own rule and each
 narrowed to what changed since the base:
 
-- **Code quality** — the commands under `## Checks` of `.agents/rules/code-quality-local.md`. The gates in its other
-  sections are CI's.
+- **Code quality** — the commands under `## Checks` of `.agents/rules/code-quality-local.md`, without a flag that
+  rewrites files, such as `--fix`. The gates in its other sections are CI's.
 - **Unit tests** — the ones the change affects, as `.agents/rules/tests-unit-local.md` says.
 
-A missing rule skips its kind.
+A missing rule or section skips its kind.
 
 **Done when**: the base, the touched-file list, the list of local files, and (where run) the check results
 are in hand, and the diff is known non-empty.

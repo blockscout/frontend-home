@@ -14,7 +14,7 @@ Work through a change's review findings and close them out. The hard part is not
 **verdict**, reached skeptically, by checking the claim against the real code and the project's intent
 rather than by trusting how confidently it was worded.
 
-In the product-task workflow this runs at **land**, against the whole-task PR, and mid-ticket against the
+In the task workflow this runs at **land**, against the whole-task PR, and mid-ticket against the
 review file `review-changes` wrote for uncommitted work. The `review-loop` skill dispatches it per round
 with `--auto`, as a fresh subagent.
 
