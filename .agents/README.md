@@ -8,7 +8,8 @@ Every agent document in home has one source here. Claude Code and Cursor reach i
 | `rules/*.md` | Rules, scoped to file patterns | `.claude/rules/`, and one `.cursor/rules/<name>.mdc` per rule |
 | `skills/*/SKILL.md` | Workflows loaded on invocation | `.claude/skills/` |
 | `skills/<name>` symlinks | The children's skills, one link per skill | `.claude/skills/`, as home's own |
-| `reference/*.md` | Documents read on demand: the team roster, the Slack rules, the contract for a run by Honk | A pointer from `AGENTS.md` or a skill |
+| `reference/*.md` | Documents read on demand: the team roster, the Slack rules, the contract for a run by Honk, the delegation boundary | A pointer from `AGENTS.md` or a skill |
+| `reference/tasks/*.md` | The task workflow: its lifecycle, its concepts, the layout of a task folder, the facts a child gives | The task skills |
 
 ## The rules contract
 
@@ -92,6 +93,9 @@ A document in `reference/` holds what every child shares and no skill owns. Noth
 sends the reader there.
 
 - **A home skill or rule names it by relative path**, as `create-issue` links `honk.md`.
+- **A child adds to one in a local part at the same path**, `.agents/reference/<path>/<file>-local.md`. It follows
+  the rules for a local part of a skill: it adds and never replaces, the home document or the skill that needs it
+  names it, and a child without one never stops a run.
 - **A child's file names it by name**, as "home's `TEAM.md`". A path out of the child fails the child's
   `doc-links` run, and home's run judges a child's file against the child's files only. Nothing checks the
   name, so a rename here takes a search of every child.

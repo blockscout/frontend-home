@@ -39,13 +39,15 @@ What a child may hold is in `.agents/README.md`, "Local rules in a child".
 
 - **Rule links.** The child's `.claude/rules` is a link to `../.agents/rules`. Each rule file has its
   `.cursor/rules/<name>.mdc` link.
-- **The local part of `review-changes`.** The child's `.agents/skills/review-changes/SKILL-local.md` has a
-  `## Checks` section with the commands of the child's own checks. Without it a review of the child runs
-  no check.
+- **The checks.** The child's `.agents/rules/code-quality-local.md` has a `## Checks` section with its lint
+  commands, and its `.agents/rules/tests-unit-local.md` has the commands of its unit tests. `review-changes` and
+  `implement-ticket` read both, and skip the kind whose rule is missing.
+- **The project facts.** The child's `.agents/reference/tasks/project-local.md` has the sections of
+  `../../reference/tasks/project.md` that apply to it. The table there says what a run does without each.
 - **Other local parts.** The person decides each. Find the home files that name one:
 
   ```bash
-  grep -rl -e '-local\.md' .agents/skills --exclude-dir=add-child
+  grep -rl -e '-local\.md' .agents/skills .agents/reference --exclude-dir=add-child
   ```
 
   Each says what a run does without the part. `grep -r` does not follow the links to the children's

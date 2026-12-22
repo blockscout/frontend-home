@@ -124,23 +124,31 @@ Collect, in the review's own context:
 - `git diff --stat <base>` and `git diff --name-only <base>`, plus untracked files
   (`git ls-files --others --exclude-standard`) — a new file is the most review-worthy thing in a change and
   `git diff` alone misses it. Under `--scope uncommitted` the new files are usually most of the change.
-- The local files, which hold what the child adds to the files of this skill. List them with the command
-  below and read `SKILL-local.md` when it is listed. No output, or only a warning that the directory is
-  missing, means the child has none. A child without `SKILL-local.md` has none of its sections. A missing
-  section skips only the step that needs it: with no `## Documents` no document of the child is read, with
-  no `## Checks` no check is run, with no `## Task documents` no spec is looked for. Only the `md` output
-  stops, and only for want of `## Task documents`.
+- The local files, which hold what the child adds to the files of this skill and to the delegation boundary.
+  List them with the command below and read `SKILL-local.md` when it is listed. No output, or only a warning
+  that the directory is missing, means the child has none. A child without `SKILL-local.md` has none of its
+  sections. A missing section skips only the step that needs it: with no `## Documents` no further document of
+  the child is read.
 
   ```bash
-  git ls-files --cached --others --exclude-standard -- '.agents/skills/review-changes/*-local.md'
+  git ls-files --cached --others --exclude-standard -- '.agents/skills/review-changes/*-local.md' '.agents/reference/delegation-local.md'
   ```
-- The documents under `## Documents` of `SKILL-local.md`, when it has that section.
-- The task's spec, found as `## Task documents` of `SKILL-local.md` says, when it has that section and this
-  is a task PR.
+- The documents: home's [`delegation.md`](../../reference/delegation.md) with the child's
+  `delegation-local.md`, and those under `## Documents` of `SKILL-local.md`, when it has that section.
+- The task folder and its spec, when this is a task PR. The folder comes off the branch name:
+  `issue-<number>` → `.agents/tasks/<number>-<slug>/`, and the spec is `spec.md` in it. A task with no folder is
+  normal: see "Not every task needs a spec" in [`README.md`](../../reference/tasks/README.md). Only the `md`
+  output stops without one.
 
 Where the table says to run the checks, run them yourself rather than taking "checks pass" on trust —
-verifying that claim is most of what a review is worth. The commands are under `## Checks` of
-`SKILL-local.md`, when it has that section.
+verifying that claim is most of what a review is worth. There are two kinds, each in the child's own rule and each
+narrowed to what changed since the base:
+
+- **Code quality** — the commands under `## Checks` of `.agents/rules/code-quality-local.md`. The gates in its other
+  sections are CI's.
+- **Unit tests** — the ones the change affects, as `.agents/rules/tests-unit-local.md` says.
+
+A missing rule skips its kind.
 
 **Done when**: the base, the touched-file list, the list of local files, and (where run) the check results
 are in hand, and the diff is known non-empty.
@@ -149,13 +157,12 @@ are in hand, and the diff is known non-empty.
 
 Send **one** message with the `general-purpose` subagents the change actually has axes for. Each gets: the
 child's name and absolute path, the scope, the base ref, the touched-file list plus untracked files, the spec
-path when one resolved and the ticket when the run has one, the paths of the child's local files and of its
-`## Documents` (or that it has none), the check output as established fact, and [`axes.md`](axes.md) — its
+path when one resolved and the ticket when the run has one, the paths of the child's local files (or that it has
+none) and of the documents, the check output as established fact, and [`axes.md`](axes.md) — its
 own brief, the finding shape and the per-finding cap all live there.
 
 **The spec axis is gated on a spec existing.** Plenty of changes have none — work done outside the task
-workflow, a task finished inside its own grilling session, and every change in a child with no
-`## Task documents`. Confirm the spec file is there before dispatching. With no spec, run the **two** other
+workflow, and a task finished inside its own grilling session. Confirm the spec file is there before dispatching. With no spec, run the **two** other
 axes and say so in the report.
 
 **Done when**: every dispatched axis has returned, or one has failed and you have noted which.
@@ -166,8 +173,8 @@ Re-reviewing everything keeps surfacing unrelated findings, so the round never c
 on what is already open and nothing else.
 
 Spawn **one** fresh `general-purpose` agent — fresh, so it rules on the evidence rather than defending a
-claim it made itself. Give it the child's name and absolute path, the paths of the child's local files and
-of its `## Documents` (or that it has none), your own tag's open findings with their full reply history,
+claim it made itself. Give it the child's name and absolute path, the paths of the child's local files (or
+that it has none) and of the documents, your own tag's open findings with their full reply history,
 and the current code. It does exactly three things:
 
 1. Verify each claimed fix actually addresses its finding, rather than cosmetically silencing it.
@@ -226,8 +233,8 @@ the published review. It names the local files that were read, or says the child
 was left out for want of a file or of a section:
 
 ```
-Local part: SKILL-local.md, smells-local.md
-Local part: none. Spec axis skipped, no child documents read.
+Local part: SKILL-local.md, smells-local.md, delegation-local.md
+Local part: none. No unit tests run.
 ```
 
 **Done when**: the review is published, and the counts and the local part line reported.

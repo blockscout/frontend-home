@@ -1,0 +1,37 @@
+# Project facts
+
+A few facts that several task skills need differ per repository. Each child gives its own in
+`.agents/reference/tasks/project-local.md`, the local part of this file. A skill names the section it needs.
+
+| Section | Gives | Read by | Without it |
+| --- | --- | --- | --- |
+| `## Running the app` | the command that starts the app, for a ticket's **How to verify** line | `to-tickets`, `implement-ticket`, `implement-task` | nobody opens the app: the ticket has no **How to verify** command, the agent's own visual check is skipped, and a hand-off says so |
+| `## Demo` | the demo question, the `Demo` row of the spec header, and the deploy | `grill-the-task`, `to-spec`, `finalize-task` | there is no demo: no question, no row, no deploy |
+| `## Visual assets` | where an icon or an image goes | `grill-the-task`, `implement-ticket` | the run asks the developer where the asset goes |
+
+A fact only one skill needs is in that skill's own local part, and what stays with a developer is in the
+local part of [`../delegation.md`](../delegation.md). A child needs none of these files to use the workflow.
+
+## Read the child's local files
+
+Each task skill does this once, at its start. `process-task-inbox` takes nothing from the child and skips it. In
+the child's directory, list its local files, with the skill's name in the first pattern:
+
+```bash
+git ls-files --cached --others --exclude-standard -- '.agents/skills/<skill>/*-local.md' '.agents/reference/*-local.md'
+```
+
+Read each file it lists. No output, or a warning that a directory is missing, means the child has none. A
+local file adds to the home file of the same name and never replaces it. A missing file or section skips only
+the step that needs it, and never stops the run.
+
+## The local part line
+
+Each of those skills ends its last message with this line. It is in the terminal only, never in a file, a pull
+request or a message to a colleague. It names the local files that were read, or says the child has none, and
+lists what was skipped for want of a file or a section:
+
+```
+Local part: SKILL-local.md, project-local.md, delegation-local.md
+Local part: none. No demo question asked, no visual check.
+```

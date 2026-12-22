@@ -56,11 +56,19 @@ See `./rules/adr.md` when proposing or adding a new record.
   `type-fest` and home exports no types.
 - `adr/0004-honk-orchestrator-starts-inside-the-child.md` — why Honk's orchestrator is the one session that
   starts inside a child, and why `honk-start` is not linked into home.
+- `adr/0005-layer-shaped-ticket-leaves.md` — why a task's tickets cut vertically while the leaves inside them run
+  along layers.
 
 ## Reference documents
 
 `./reference/` holds the documents read on demand. A child's file names one by name, as "home's
 `honk.md`": open `./reference/honk.md`.
+
+## Task workflow
+
+A GitHub issue of any child goes through one spec-driven workflow: interview, spec, tickets, implementation, land.
+See `./reference/tasks/README.md` for the lifecycle and the skills that run it, and `./reference/delegation.md`
+for what an agent may do and what stays with a developer. The task folders are in the child, in `.agents/tasks/`.
 
 ## Slack: messages, people and channels
 
