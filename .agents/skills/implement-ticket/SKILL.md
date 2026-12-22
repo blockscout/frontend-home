@@ -36,15 +36,17 @@ only a `brief.md`, it isn't scoped — tell the developer to scope it with a `to
 ## Step 2 — Check runnable
 
 Read the ticket's `Blocked by` list — the whole runnable test lives there, so check nothing else. Resolve
-each entry by kind: a `T<NN>` entry must be checked in `progress.md`; a `Q<NN>` entry must be `resolved` or
-`waived` in `questions.md`. If every entry clears, proceed; otherwise report exactly which blockers are open
-and stop.
+each entry by kind: a `T<NN>` entry must be checked in `progress.md`; a `Q<NN>` entry must be `resolved` in
+`questions.md`. If every entry clears, proceed; otherwise report exactly which blockers are open and stop.
 
 ## Step 3 — Execute
 
 Start at the **first unchecked** leaf and work in order, checking each box as it completes — resuming
 after a human touchpoint skips the leaves already checked. Stop at the first **unchecked** `[human]` leaf
 and hand off (Step 5).
+
+**An `[agent]` leaf that names a skill** is done by that skill: open it and follow it, taking the answers to its
+questions from the ticket's **Skill inputs**, under the skill's name.
 
 **A style leaf** (the one linking a Figma node) takes the component to the mockup. Work from the mockup through the Figma MCP: `get_design_context` on the
 linked node for structure, values and names, plus `get_screenshot`. Map what you see to the repo's

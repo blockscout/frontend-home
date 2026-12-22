@@ -33,8 +33,7 @@ spec lists that PR under Implementation decisions, and it is made outside the ti
 
 ## Lifecycle
 
-Each step names the skill that runs it; the session model — what runs where, and why — is in
-[`concepts.md`](concepts.md).
+Each step names the skill that runs it.
 
 1. **Grill** — run `grill-the-task` with the issue URL.
 2. **Spec** — `to-spec` writes `spec.md` and `questions.md`, then opens the draft PR.

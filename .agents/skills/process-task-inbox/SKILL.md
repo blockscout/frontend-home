@@ -35,7 +35,7 @@ For every decision in every pending section, propose exactly one **disposition**
 - **add Q<NN>** when the decision needs something nobody in the task holds yet (a mockup, a backend
   field). Next free id, owner from the spec header, status `pending`, Slack `—`. Posting it is the
   developer's own step, if they post it at all.
-- **edit spec** when a Functional Requirement, the UI inventory or Out of scope now says something else.
+- **edit spec** when a Functional Requirement, Data & API, the UI inventory or Out of scope now says something else.
   This is the rare in-place requirement change [`concepts.md`](../../reference/tasks/concepts.md) allows; show the
   exact sentence before and after.
 - **edit ticket** when an unfrozen ticket's What to build, acceptance criteria or leaves change. A frozen

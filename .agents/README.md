@@ -66,7 +66,8 @@ Nothing loads a local part. A local rule loads when a matching file is read; a l
 because the home file sends the reader to it.
 
 - **The home file names its local part where it is read**, with "when the child has one", and says what
-  happens without it.
+  happens without it. A skill may say both once for all its reads, before the first one. The task skills do it by
+  reading `reference/tasks/project.md` at their start.
 - **A local part adds and never replaces.** It has no "the child wins" clause. Three shapes:
 
   | Shape | The home file | The local part |

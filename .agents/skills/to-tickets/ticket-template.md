@@ -6,7 +6,7 @@
 | Blocked by | <blockers that must clear first, or "none": `T<NN>` for a ticket, `Q<NN>` for a question> |
 
 <!-- `Blocked by` is the ticket's whole runnable test — `implement-ticket` reads it and nothing else. A
-`T<NN>` clears when its box is checked in `progress.md`; a `Q<NN>` clears when it is `resolved`/`waived` in
+`T<NN>` clears when its box is checked in `progress.md`; a `Q<NN>` clears when it is `resolved` in
 `questions.md`. People rows are inherited from the parent spec; add one here only to override it. A ticket
 that hasn't been scoped yet has NO `spec.md` — only a `brief.md` in its folder, which a just-in-time
 `to-tickets` run turns into this file. Open questions themselves live in the task's

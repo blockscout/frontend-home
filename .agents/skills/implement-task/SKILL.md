@@ -65,7 +65,7 @@ list as it stands.
 ```
 
 - `👨‍💻 touchpoint` — the ticket's `spec.md` holds an unchecked `[human]` leaf or a `(human)` criterion.
-- `⛔ blocked by <ids>` — a `Q<NN>` entry that is not `resolved` or `waived` in `questions.md`. A `T<NN>`
+- `⛔ blocked by <ids>` — a `Q<NN>` entry that is not `resolved` in `questions.md`. A `T<NN>`
   entry gets no marker: it clears inside the run, when that ticket commits.
 - `⛔ not scoped` — the folder holds a `brief.md` and no `spec.md`.
 
@@ -76,11 +76,12 @@ report that the list opens.
 
 ## Step 3 — Run the tickets
 
-Repeat until no ticket is runnable.
+Repeat until no ticket is runnable. The first pass starts at item 3, with the worker the pre-flight spawned.
+Pick and spawn only when no worker is in play.
 
 1. **Pick the ticket.** A ticket is **runnable** when its box is unchecked, it has a `spec.md`, and every
    `Blocked by` entry has cleared: a `T<NN>` entry when that ticket's box is checked in `progress.md`, a
-   `Q<NN>` entry when it is `resolved` or `waived` in `questions.md`. Re-read both files for each pick. A
+   `Q<NN>` entry when it is `resolved` in `questions.md`. Re-read both files for each pick. A
    runnable ticket with a leaf box already checked is half-done from an earlier run and goes first.
    Otherwise take the lowest `NN`.
 2. **Spawn one fresh `general-purpose` worker**, in this tree, with this brief: read

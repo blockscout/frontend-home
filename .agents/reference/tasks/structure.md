@@ -1,8 +1,7 @@
 # Task layout
 
 Where every file of a task lives, who writes it, and how mutable it is. Follow the naming convention and any
-file's location is derivable — which is why the skills carry no location instructions of their own. What the
-files *mean* is in [`concepts.md`](concepts.md).
+file's location is derivable. What the files *mean* is in [`concepts.md`](concepts.md).
 
 ## The tree
 

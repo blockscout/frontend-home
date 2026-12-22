@@ -14,8 +14,8 @@
 home's `structure.md`). Drop a row that has nothing to say (no designer, no backend owner, no feature
 channel) instead of filling it with "—"; readers treat an absent row as "none". In a child that has demos,
 `Demo` is the one row that always stays, because its value drives the land step's deploys. People default
-from home's `TEAM.md`; override here per task. The spec body below is immutable once written; only `progress.md` and
-`questions.md` change as work proceeds. -->
+from home's `TEAM.md`; override here per task. The spec body below is immutable once written; what
+changes as work proceeds, and who changes it, is in "File ownership" in home's `structure.md`. -->
 
 ## Context & goal
 

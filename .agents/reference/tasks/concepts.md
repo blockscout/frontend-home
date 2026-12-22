@@ -79,7 +79,7 @@ missing one lets an autonomous run commit something nobody looked at.
 
 Every ticket declares `Blocked by` — the blockers that must clear before it can start, or `none`. Each entry
 is prefixed by kind: a **ticket** blocker `T<NN>` (cleared when its box is checked in `progress.md`) or a
-**question** blocker `Q<NN>` (cleared when it is `resolved` or `waived` in `questions.md`). This one list is
+**question** blocker `Q<NN>` (cleared when it is `resolved` in `questions.md`). This one list is
 the whole runnable test — the ticket spec states its own blocked status, so `implement-ticket` reads
 `Blocked by` and nothing else to decide whether it can start. **Numbers are identity, not order**: the edges
 carry the order, which is what lets a ticket be appended without renumbering anything. `implement-ticket`

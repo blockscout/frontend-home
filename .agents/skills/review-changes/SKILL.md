@@ -149,7 +149,8 @@ narrowed to what changed since the base:
   rewrites files, such as `--fix`. The gates in its other sections are CI's.
 - **Unit tests** — the ones the change affects, as `.agents/rules/tests-unit-local.md` says.
 
-A missing rule or section skips its kind.
+A missing rule or section skips its kind. Home is the exception: it has neither rule, and the commands of both
+kinds come from [`project-home.md`](../../reference/tasks/project-home.md).
 
 **Done when**: the base, the touched-file list, the list of local files, and (where run) the check results
 are in hand, and the diff is known non-empty.
