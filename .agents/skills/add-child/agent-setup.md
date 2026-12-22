@@ -16,7 +16,8 @@ What a child may hold is in `.agents/README.md`, "Local rules in a child".
 | Always-loaded instructions | always | this file |
 | Local rules | a home rule names a local rule, and the rule's `paths` match files of the child | `.agents/README.md`, "Local rules in a child" |
 | Rule links | the child has any rule | `.agents/README.md`, "The rules contract" and "Local rules in a child" |
-| The local part of `review-changes` | always | `.agents/skills/review-changes/SKILL.md` |
+| The checks | the child has lint commands or unit tests | `.agents/skills/review-changes/SKILL.md`, step 1 |
+| The project facts | a section of `project.md` applies to the child | `.agents/reference/tasks/project.md` |
 | Other local parts | the child needs a step that a home skill skips without one | the home skill file that names the part |
 | Test documentation | the child has unit tests | the opening lines of `.agents/rules/tests-unit.md` |
 | The registry | section 4 applies | [below](#the-registry) |
@@ -39,13 +40,15 @@ What a child may hold is in `.agents/README.md`, "Local rules in a child".
 
 - **Rule links.** The child's `.claude/rules` is a link to `../.agents/rules`. Each rule file has its
   `.cursor/rules/<name>.mdc` link.
-- **The local part of `review-changes`.** The child's `.agents/skills/review-changes/SKILL-local.md` has a
-  `## Checks` section with the commands of the child's own checks. Without it a review of the child runs
-  no check.
+- **The checks.** The child's `.agents/rules/code-quality-local.md` has a `## Checks` section with its lint
+  commands, and its `.agents/rules/tests-unit-local.md` has the commands of its unit tests. `review-changes` and
+  `implement-ticket` read both, and skip the kind whose rule is missing.
+- **The project facts.** The child's `.agents/reference/tasks/project-local.md` has the sections of
+  `../../reference/tasks/project.md` that apply to it. The table there says what a run does without each.
 - **Other local parts.** The person decides each. Find the home files that name one:
 
   ```bash
-  grep -rl -e '-local\.md' .agents/skills --exclude-dir=add-child
+  grep -rl -e '-local\.md' .agents/skills .agents/reference --exclude-dir=add-child
   ```
 
   Each says what a run does without the part. `grep -r` does not follow the links to the children's

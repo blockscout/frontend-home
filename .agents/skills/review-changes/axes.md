@@ -38,8 +38,8 @@ not a finding.
 ## Standards axis
 
 Read the rules matching the touched file types, the child's `.agents/rules/*.md` and home's in
-[`../../rules/`](../../rules/), every `CONTEXT.md` for directories the diff touches, the child's documents
-the orchestrator gave you, and **one** smell baseline with its local file, picked by what the diff touches:
+[`../../rules/`](../../rules/), every `CONTEXT.md` for directories the diff touches, the documents the
+orchestrator gave you, and **one** smell baseline with its local file, picked by what the diff touches:
 
 | The diff touches | Baseline |
 | --- | --- |

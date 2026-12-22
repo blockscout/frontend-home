@@ -15,14 +15,15 @@ A root-relative path in a skill, a rule or a request names a file in the active 
 path resolves to `<child>/.agents/GLOSSARY.md`. A path meant for home itself says so. Run `git`, `gh` and
 package-manager commands from the active child's directory.
 
-"The branch" in a skill is the active child's branch. A task worktree's home branch only names the worktree
-and never identifies a task.
+"The branch" in a skill is the active child's branch. A task worktree's home branch only names the worktree. It
+identifies a task only when the task is on home itself.
 
 In a task worktree, keep each Bash call plain: one command, no loop, script or heredoc. The harness refuses a
 command it cannot verify stays inside the worktree. Write and change files with the Write and Edit tools.
 
 Work on home's own files has no active child. There a rule's paths, such as where a new record or
-`CONTEXT.md` is listed, name home's files, and commands run at the home root.
+`CONTEXT.md` is listed, name home's files, and commands run at the home root. A task on home goes through the
+task workflow too: `./reference/tasks/project-home.md` has its branch, its folder and its checks.
 
 The active child sets the default, not a boundary. When a skill names another child or a folder outside
 home, as `resolve-config-request` does with the `frontend-configs` checkout, use it as named.
@@ -56,11 +57,20 @@ See `./rules/adr.md` when proposing or adding a new record.
   `type-fest` and home exports no types.
 - `adr/0004-honk-orchestrator-starts-inside-the-child.md` — why Honk's orchestrator is the one session that
   starts inside a child, and why `honk-start` is not linked into home.
+- `adr/0005-layer-shaped-ticket-leaves.md` — why a task's tickets cut vertically while the leaves inside them run
+  along layers.
 
 ## Reference documents
 
 `./reference/` holds the documents read on demand. A child's file names one by name, as "home's
 `honk.md`": open `./reference/honk.md`.
+
+## Task workflow
+
+A GitHub issue of home or of any child goes through one spec-driven workflow: interview, spec, tickets, implementation, land.
+See `./reference/tasks/README.md` for the lifecycle and the skills that run it, and `./reference/delegation.md`
+for what an agent may do and what stays with a developer. The task folders are in the repository the task is
+for, in `.agents/tasks/`.
 
 ## Slack: messages, people and channels
 

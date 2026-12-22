@@ -17,7 +17,7 @@ Checks run for the current `HEAD` is green. Otherwise it stops with a report. Th
 makes alone is a `needs-human` finding, from the review or from a CI fix: that pauses the round for the
 developer.
 
-In the product-task workflow `finalize-task` hands off here after the PR is flipped to ready. The skill
+In the task workflow `finalize-task` hands off here after the PR is flipped to ready. The skill
 also runs by hand on any open PR; `create-pr` never offers it.
 
 ## Inputs
