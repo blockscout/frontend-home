@@ -83,8 +83,9 @@ because the home file sends the reader to it.
   for as a file that is not there.
 - **A child with no local part never stops a run.** The step that needs one is skipped and the closing
   report names it. The home file states the exception when a mode cannot run without a section.
-- **Home has no local part.** It would sit beside the home files it adds to. A skill that takes home as
-  the repository under review treats it as a child with none.
+- **Home has no local part.** It would sit beside the home files it adds to, and a file missing in a child would
+  resolve to it from the home root. A skill that takes home as its repository treats it as a child with none.
+  What the task and review skills need to know about home is in `reference/tasks/project-home.md`.
 - **A local part is the child's own.** Edit it in the child.
 
 ## Reference documents

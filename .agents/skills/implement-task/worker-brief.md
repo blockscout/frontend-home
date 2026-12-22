@@ -5,7 +5,7 @@ ticket, or `finalize-task` — and named it in your dispatch. Read that skill's 
 written. This brief changes one thing: **you have no developer**. The orchestrator stands between you and
 them, and your report is how you reach them.
 
-Your dispatch names two places, and they are in different repositories:
+Your dispatch names two places. They are in different repositories, unless the task is on home itself:
 
 - **The skill** is in home. Resolve each relative link in it from the file that holds the link.
 - **The child's root** is the repository you work in. Run every `git`, `gh` and package-manager command from

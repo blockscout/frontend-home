@@ -13,8 +13,9 @@ can't answer as open questions for the responsible people. Input is a GitHub iss
 
 ## Read first
 
-The issue URL names the repository the task is for, and that repository is the active child. When it is not in
-home's `children.txt`, ask which child the task is for. Then read:
+The issue URL names the repository the task is for, and that repository is the active child. For an issue of home's
+own repository, the task is on home itself. When the repository is neither home's nor in home's `children.txt`, ask
+which child the task is for. Then read:
 
 - [`project.md`](../../reference/tasks/project.md), and the child's local files as it says. The steps below name
   the section they take from one.

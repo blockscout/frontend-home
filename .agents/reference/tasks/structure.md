@@ -30,6 +30,10 @@ kebab-case slug. Each ticket folder is `tickets/NN-<slug>/`, where `NN` is a zer
 not a position. The feature branch is `issue-<number>` (e.g. `issue-3219`); that mechanical match is what
 lets a skill infer the task from the branch with no arguments.
 
+**The repository is the one whose branch matches.** In a task worktree with one child inside, that is the child.
+When home's own branch is `issue-<number>` and home's `.agents/tasks/` has that task's folder, the task is on home,
+whatever branches the children inside are on.
+
 ## File ownership
 
 | File | Mutability | Holds | Written / mutated by |

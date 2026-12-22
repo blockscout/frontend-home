@@ -75,7 +75,8 @@ processes (a reviewer CLI, subagents) and every one of them has to land in the s
 repository is home and its directory is the session's root. Wherever the review skills and their supporting
 files say "the child", read home. Three things differ:
 
-- **Home has no local files**, so the list step 1 makes is empty.
+- **Home has no local files**, so the list step 1 makes is empty. The commands of both kinds of checks are in
+  [`project-home.md`](../../reference/tasks/project-home.md).
 - **The rules are home's own**, in `.agents/rules/`. Read them once.
 - **Every child cloned inside home is such another repository.** It is gitignored.
 

@@ -25,6 +25,12 @@ Read each file it lists. No output, or a warning that a directory is missing, me
 local file adds to the home file of the same name and never replaces it. A missing file or section skips only
 the step that needs it, and never stops the run.
 
+## A task on home itself
+
+The workflow serves home's own issues too. Wherever a task skill says "the child", read home. Home has no local
+files, so skip the listing and read [`project-home.md`](project-home.md) in its place: it has the branch, the task
+folder and the commands of both kinds of checks.
+
 ## The local part line
 
 Each of those skills ends its last message with this line. It is in the terminal only, never in a file, a pull
@@ -34,4 +40,5 @@ lists what was skipped for want of a file or a section:
 ```
 Local part: SKILL-local.md, project-local.md, delegation-local.md
 Local part: none. No demo question asked, no visual check.
+Local part: project-home.md
 ```

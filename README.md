@@ -90,6 +90,8 @@ subagent's generated name has no child prefix, so it gets the children of its pa
 
 - **A task worktree is two branches**: the task branch in the child and a branch named as the worktree in
   home. The home branch only holds the worktree and never gets a pull request.
+- **A task on home itself is the exception.** Its worktree is named `issue-<n>`, with no child prefix. Home's
+  branch is then the task branch, and it gets the pull request.
 - **A session in a task worktree runs that worktree's copy of the settings and hooks**, as of the home
   commit it was cut from. A hook fix reaches an existing worktree only by merging it into the worktree's
   home branch.
