@@ -14,12 +14,15 @@ local part of [`../delegation.md`](../delegation.md). A child needs none of thes
 
 ## Read the child's local files
 
-Each task skill does this once, at its start. `process-task-inbox` takes nothing from the child and skips it. In
-the child's directory, list its local files, with the skill's name in the first pattern:
+Each task skill does this once, at its start. `process-task-inbox` takes nothing from the child and skips it. List
+the child's local files, with the child's directory and the skill's name filled in:
 
 ```bash
-git ls-files --cached --others --exclude-standard -- '.agents/skills/<skill>/*-local.md' '.agents/reference/*-local.md'
+git -C <child> ls-files --cached --others --exclude-standard -- '.agents/skills/<skill>/*-local.md' '.agents/reference/*-local.md'
 ```
+
+Keep the `-C <child>`. Without it the command lists home, which never has a local file, and its empty output says
+nothing about the child.
 
 Read each file it lists. No output, or a warning that a directory is missing, means the child has none. A
 local file adds to the home file of the same name and never replaces it. A missing file or section skips only

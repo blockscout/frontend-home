@@ -8,7 +8,7 @@ Every agent document in home has one source here. Claude Code and Cursor reach i
 | `rules/*.md` | Rules, scoped to file patterns | `.claude/rules/`, and one `.cursor/rules/<name>.mdc` per rule |
 | `skills/*/SKILL.md` | Workflows loaded on invocation | `.claude/skills/` |
 | `skills/<name>` symlinks | The children's skills, one link per skill | `.claude/skills/`, as home's own |
-| `reference/*.md` | Documents read on demand: the team roster, the Slack rules, the contract for a run by Honk, the delegation boundary | A pointer from `AGENTS.md` or a skill |
+| `reference/*.md` | Documents read on demand: the team roster, the Slack rules, the contract for a run by Honk, the delegation boundary | A pointer from `AGENTS.md` or a skill. `.claude/reference` links here, so that a relative link in a skill resolves from `.claude/skills/` too |
 | `reference/tasks/*.md` | The task workflow: its lifecycle, its concepts, the layout of a task folder, the facts a child gives | The task skills |
 
 ## The rules contract
