@@ -12,8 +12,7 @@ is then home's, and the commands run at the home root.
 ## Prerequisites: GitHub CLI
 
 This workflow uses `gh` to check for existing PRs, fetch issue details, and create the PR. **Follow the
-`check-github-cli` skill** first: `gh auth status` must succeed before any step below. The account needs
-read access to the repo and write access to create PRs and manage labels.
+`check-github-cli` skill** first.
 
 ## Read the local part first
 
