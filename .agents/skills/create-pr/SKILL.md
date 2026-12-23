@@ -72,6 +72,9 @@ describe changes or write checklists, and skip the child's template: it describe
    - `Resolves #<ISSUE_NUMBER>` — the branch is `issue-<number>`, so extract the number from it.
    - One short paragraph: the task's goal, taken from the spec's **Context & goal**.
    - A link to the spec file on this branch: `.agents/tasks/<dir>/spec.md`.
+   - When the spec has the `Task repositories` table, the branches of the other task repositories: one line
+     per row that is not this repository, as `<owner>/<repository>` and its branch. The `origin` URL of that
+     repository's checkout gives the first. Without the table, leave this item out.
    - A note that this is a **spec-first draft**: the branch will receive the task's work ticket by ticket,
      and the final description will be written when the PR is marked ready for review.
 3. **Create as draft**: write the body to a temp file with the Write tool, so that shell escaping cannot

@@ -27,6 +27,10 @@ this file carries the meaning they act on. Layout and file ownership live in
 - **Brief** — the marker of a **deferred** ticket: a ticket folder with a `brief.md` and no `spec.md`,
   because the ticket can't be scoped until something happens first (a prototype, a spike, an answer nobody
   has yet).
+- **Spanning task** — a task whose work is in more than one repository, among home and its children.
+- **Lead** — the repository of the task's issue. It holds the task folder.
+- **Task repository** — the lead, or any other repository the task changes.
+- **Land order** — the order in which the pull requests of a spanning task merge.
 
 ## The ticket model
 

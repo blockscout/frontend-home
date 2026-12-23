@@ -17,6 +17,18 @@ channel) instead of filling it with "—"; readers treat an absent row as "none"
 from home's `TEAM.md`; override here per task. The spec body below is immutable once written; what
 changes as work proceeds, and who changes it, is in "File ownership" in home's `structure.md`. -->
 
+## Task repositories
+
+<!-- ONLY in a spanning task. A task in one repository has no such section: delete the heading and the table.
+One row per task repository, the lead included, in the land order. `Feature branch` in the header stays the
+lead's branch. The terms are in "Vocabulary" in home's `concepts.md`, and the branch names in "Branches" in
+home's `structure.md`. -->
+
+| Land order | Repository | Branch |
+| --- | --- | --- |
+| 1 | <repository name> | `<lead>-issue-<number>` |
+| 2 | <the lead's name> | `issue-<number>` |
+
 ## Context & goal
 
 <!-- The problem that the user is facing and solution to it, from the user's perspective. -->
@@ -49,7 +61,6 @@ the spec holds" in home's `concepts.md`. Write "None" when the task has no UI. -
 - Technical clarifications from the developer
 - Architectural decisions
 - Specific interactions
-- The pull requests the task needs in other repositories, which are made outside its tickets
 
 Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
 

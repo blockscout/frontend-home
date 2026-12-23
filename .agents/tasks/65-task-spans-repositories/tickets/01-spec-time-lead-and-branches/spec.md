@@ -14,24 +14,24 @@ decision record says why a spanning task has one lead and why its branches are n
 
 ## Acceptance criteria
 
-- [ ] The vocabulary of `concepts.md` defines **spanning task**, **lead**, **task repository** and **land
+- [x] The vocabulary of `concepts.md` defines **spanning task**, **lead**, **task repository** and **land
   order**, each with the meaning the spec gives it.
-- [ ] `structure.md` says that the task folder is in the lead, and gives both branch forms (FR 8).
-- [ ] `structure.md` holds the branch procedure, and no other file repeats it (FR 9). It cuts each branch from
+- [x] `structure.md` says that the task folder is in the lead, and gives both branch forms (FR 8).
+- [x] `structure.md` holds the branch procedure, and no other file repeats it (FR 9). It cuts each branch from
   the repository's remote main branch, and stops when a branch that already exists is not based on it.
-- [ ] `structure.md` says how a task is found from either branch form, and that a branch outside the lead
+- [x] `structure.md` says how a task is found from either branch form, and that a branch outside the lead
   leads to the task folder in the lead (FR 10).
-- [ ] The tasks `README.md` has no section "One repository per task". No task document or template says that
+- [x] The tasks `README.md` has no section "One repository per task". No task document or template says that
   a pull request in another repository is made outside the tickets.
-- [ ] `project.md` and `project-home.md` hold when home is the lead and when home is another task repository.
-- [ ] The spec template has the table of FR 2, marked as present only in a spanning task.
-- [ ] `to-spec` cuts the branch in every task repository by the procedure and writes the table. For a task in
+- [x] `project.md` and `project-home.md` hold when home is the lead and when home is another task repository.
+- [x] The spec template has the table of FR 2, marked as present only in a spanning task.
+- [x] `to-spec` cuts the branch in every task repository by the procedure and writes the table. For a task in
   one repository it writes the same files and makes the same branch as today (FR 21).
-- [ ] The placeholder body of `create-pr` Mode A lists the branches in the other task repositories, when the
+- [x] The placeholder body of `create-pr` Mode A lists the branches in the other task repositories, when the
   spec has the table (FR 11).
-- [ ] A new record in `.agents/adr/` follows `rules/adr.md` and explains the one lead and the branch names
+- [x] A new record in `.agents/adr/` follows `rules/adr.md` and explains the one lead and the branch names
   (FR 27). `.agents/AGENTS.md` lists it.
-- [ ] `pnpm lint:doc-links`, `pnpm lint:skill-links` and `pnpm lint:cspell` pass.
+- [x] `pnpm lint:doc-links`, `pnpm lint:skill-links` and `pnpm lint:cspell` pass.
 
 ## Details
 
@@ -45,11 +45,11 @@ decision record says why a spanning task has one lead and why its branches are n
 
 ## Leaf worklist
 
-- [ ] 1 `[agent]` Add the four terms to `concepts.md`
-- [ ] 2 `[agent]` Write the lead, the branch forms, the branch procedure and the task lookup into
+- [x] 1 `[agent]` Add the four terms to `concepts.md`
+- [x] 2 `[agent]` Write the lead, the branch forms, the branch procedure and the task lookup into
   `structure.md`, and bring the tasks `README.md`, `project.md` and `project-home.md` in line
-- [ ] 3 `[agent]` Add the task repositories table to the spec template, and drop the line on pull requests
+- [x] 3 `[agent]` Add the task repositories table to the spec template, and drop the line on pull requests
   made outside the tickets
-- [ ] 4 `[agent]` Change Step 2 of `to-spec` to the procedure and the table
-- [ ] 5 `[agent]` List the other branches in the placeholder body of `create-pr` Mode A
-- [ ] 6 `[agent]` Write the decision record and list it in `.agents/AGENTS.md`
+- [x] 4 `[agent]` Change Step 2 of `to-spec` to the procedure and the table
+- [x] 5 `[agent]` List the other branches in the placeholder body of `create-pr` Mode A
+- [x] 6 `[agent]` Write the decision record and list it in `.agents/AGENTS.md`

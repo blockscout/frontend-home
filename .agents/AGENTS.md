@@ -59,6 +59,8 @@ See `./rules/adr.md` when proposing or adding a new record.
   starts inside a child, and why `honk-start` is not linked into home.
 - `adr/0005-layer-shaped-ticket-leaves.md` — why a task's tickets cut vertically while the leaves inside them run
   along layers.
+- `adr/0006-one-lead-for-a-spanning-task.md` — why a task that spans repositories has one lead, and its other 
+  branches carry the lead's name.
 
 ## Reference documents
 
