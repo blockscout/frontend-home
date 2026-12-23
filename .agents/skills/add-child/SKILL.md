@@ -1,7 +1,7 @@
 ---
 name: add-child
 description: Onboard a repository to home as a child, or report what an onboarded child still lacks.
-argument-hint: <name> [<url>]
+argument-hint: <name> [<url> <category>]
 disable-model-invocation: true
 ---
 
@@ -21,6 +21,7 @@ You execute. The person decides which sections apply and every choice the invent
 |---|---|
 | `<name>` | The directory the child is cloned into, as home's `children.txt` names it |
 | `<url>` | The repository's SSH URL. Required when `children.txt` does not list `<name>` yet |
+| `<category>` | `product` or `tooling`, as `.agents/AGENTS.md` defines them. Needed with `<url>`. When it is missing, ask the person |
 
 ## Where it runs
 
@@ -85,6 +86,10 @@ Otherwise do the first three items of [the home side](#section-2-home-side) on a
 
 **Done when**: every item of every section has a state, and each state comes from a check run in this run.
 Section 7 is the exception: it stays `missing` until the pull requests merge.
+
+**A frozen child gets the table and nothing else.** When `./scripts/children.sh --frozen` prints a line whose
+first field is `<name>`, end the run here with [the report](#8-report), and say that the child is frozen
+(`.agents/AGENTS.md`, "A frozen child").
 
 ### 3. Take the inventory
 
@@ -178,7 +183,7 @@ The README's "Children" section owns the layout. `.agents/README.md` owns the sk
 
 | Item | Done when |
 |---|---|
-| A `<name> <url>` line in `children.txt` | `./scripts/children.sh` prints it |
+| A `<name> <url> <category>` line in `children.txt` | `./scripts/children.sh --category <category>` prints `<name> <url>` |
 | A `/<name>/` line in `.gitignore` and a `!/<name>/` line in `.ignore`, in the order of `children.txt` | `pnpm lint:children` passes |
 | The clone | `./scripts/bootstrap.sh` has run and `<name>/.git` exists |
 | The README sentence that names the children | it names `<name>` |
