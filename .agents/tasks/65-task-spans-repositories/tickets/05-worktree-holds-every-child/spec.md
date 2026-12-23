@@ -14,21 +14,21 @@ script.
 
 ## Acceptance criteria
 
-- [ ] The worktree-creation hook gives a worktree of any name every child that is cloned in the checkout the
+- [x] The worktree-creation hook gives a worktree of any name every child that is cloned in the checkout the
   session runs in, each detached (FR 22).
-- [ ] From the main clone each child is at its remote main branch, fetched when the worktree is made. A fetch
+- [x] From the main clone each child is at its remote main branch, fetched when the worktree is made. A fetch
   that fails is not an error. From a task worktree each child is at the commit its copy there is on (FR 23).
-- [ ] No part of the name picks a child or a branch. The hook has no prefix rule, and the script has no check
+- [x] No part of the name picks a child or a branch. The hook has no prefix rule, and the script has no check
   of the name against the children given.
-- [ ] An existing worktree is reopened as it is, with its branches untouched.
-- [ ] The child specs of the script work as before, so Honk's call needs no change.
-- [ ] `worktree-create.test.sh` and `task-worktree.test.sh` cover the criteria above.
-- [ ] Every case of `worktree-cleanup.test.sh` still proves what its title says, with its worktrees built
+- [x] An existing worktree is reopened as it is, with its branches untouched.
+- [x] The child specs of the script work as before, so Honk's call needs no change.
+- [x] `worktree-create.test.sh` and `task-worktree.test.sh` cover the criteria above.
+- [x] Every case of `worktree-cleanup.test.sh` still proves what its title says, with its worktrees built
   for the new rule.
-- [ ] `pnpm test:hooks` passes.
-- [ ] The headers of the hook and of the script, the README's "Task worktrees" and "From a script" sections,
+- [x] `pnpm test:hooks` passes.
+- [x] The headers of the hook and of the script, the README's "Task worktrees" and "From a script" sections,
   and its table of hooks describe the new behaviour.
-- [ ] `pnpm lint:doc-links` and `pnpm lint:cspell` pass.
+- [x] `pnpm lint:doc-links` and `pnpm lint:cspell` pass.
 
 ## Details
 
@@ -42,8 +42,8 @@ script.
 
 ## Leaf worklist
 
-- [ ] 1 `[agent]` Remove the name check from `scripts/task-worktree.sh`
-- [ ] 2 `[agent]` Change `.claude/hooks/worktree-create.sh` to decide by where the session runs
-- [ ] 3 `[agent]` Bring `worktree-create.test.sh` and `task-worktree.test.sh` in line
-- [ ] 4 `[agent]` Rebuild the worktrees of `worktree-cleanup.test.sh` for the new rule
-- [ ] 5 `[agent]` Update the README sections and the two script headers
+- [x] 1 `[agent]` Remove the name check from `scripts/task-worktree.sh`
+- [x] 2 `[agent]` Change `.claude/hooks/worktree-create.sh` to decide by where the session runs
+- [x] 3 `[agent]` Bring `worktree-create.test.sh` and `task-worktree.test.sh` in line
+- [x] 4 `[agent]` Rebuild the worktrees of `worktree-cleanup.test.sh` for the new rule
+- [x] 5 `[agent]` Update the README sections and the two script headers

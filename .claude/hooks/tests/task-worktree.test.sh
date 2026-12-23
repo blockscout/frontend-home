@@ -1,8 +1,8 @@
 #!/bin/sh
 
 # Runs scripts/task-worktree.sh against the scratch repositories of fixture.sh. The hook tests cover what
-# the hooks ask of it: the branch rules of a name, a mirror with --from, the .worktreeinclude copies and
-# the removal of a proven worktree.
+# the hooks ask of it: every child detached, a worktree made in another with --from, the .worktreeinclude
+# copies and the removal of a proven worktree.
 
 set -eu
 
@@ -137,15 +137,34 @@ refused 'a base the child does not have' task kid:feature:nowhere
 refused 'a branch that is checked out' task kid:local-work
 refused 'a second child that is refused' task kid:feature kid-extra:local-work
 refused 'a home base that home does not have' task --home-base nowhere kid@origin/main
-refused 'a name for another child' kid-task kid-extra@origin/main
-refused 'a name for a child, with no child given' kid-task
-refused 'a name for the longer child' kid-extra-task kid@origin/main
 refused 'an unknown option' task --nope kid@origin/main
 refused 'an option with no value' task kid@origin/main --lock
 refused 'a --from that is not a checkout of this home' task --from "$home/kid" kid@origin/main
 assert_eq "$(git -C "$home/kid" branch --list feature)" '' 'no branch in a child'
-tw create kid-extra-task kid@origin/main kid-extra:task
-assert_eq "$status" 0 'exit status for a name whose child is among the children given'
+
+setup 'create: a name that starts with the name of a child picks no child and no branch' kid kid-extra
+tw create kid-task kid-extra@origin/main
+assert_eq "$status" 0 'exit status with another child given'
+assert_absent "$wts/kid-task/kid"
+assert_eq "$(branch_of "$wts/kid-task/kid-extra")" '' 'the child given is as its spec says'
+tw create kid-extra-task kid@origin/main
+assert_eq "$status" 0 'exit status with the shorter child given'
+assert_absent "$wts/kid-extra-task/kid-extra"
+tw create kid-alone
+assert_eq "$status" 0 'exit status with no child given'
+assert_absent "$wts/kid-alone/kid"
+for child in kid kid-extra; do
+  assert_eq "$(git -C "$home/$child" branch --list task alone)" '' "no branch in $child"
+done
+
+setup 'create: a branch the child already has is checked out, local or remote, not cut again' kid kid-extra
+git -C "$home/kid" branch existing local-work
+git -C "$home/kid" push --quiet origin local-work:pushed
+tw create local kid:existing
+assert_eq "$(head_of "$wts/local/kid")" "$(head_of "$home/kid")" 'local branch tip'
+tw create remote kid:pushed
+assert_eq "$(head_of "$wts/remote/kid")" "$(git -C "$home/kid" rev-parse origin/pushed)" 'remote branch tip'
+assert_eq "$(upstream_of "$home/kid" pushed)" origin/pushed 'remote branch is tracked'
 
 setup 'create: a branch the child or its remote has needs no remote main' kid kid-extra
 git -C "$home/kid" branch --quiet solo main

@@ -18,9 +18,10 @@
 #     Pull requests are squash-merged, so the second is the one that fires. An open pull request on the
 #     branch keeps it.
 #
-# One proof is home's own. A mirrored worktree is cut from its parent's HEAD, which is rarely on main,
-# and a subagent's mirror never gets a pull request. Such a child branch is proven when GitHub knows no
-# open pull request for it and its tip is on another branch of the child: deleting it loses a name.
+# One proof is home's own. A worktree made inside a task worktree starts at that worktree's commits,
+# which are rarely on main, and a subagent's worktree never gets a pull request. A child branch cut there
+# is proven when GitHub knows no open pull request for it and its tip is on another branch of the child:
+# deleting it loses a name.
 #
 # Anything unproven is reported and left whole, and every GitHub failure (no gh, offline, rate limit)
 # resolves to keep. A worktree with several children goes only when every one of them is proven. A locked

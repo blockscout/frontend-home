@@ -20,8 +20,7 @@
 #   <child>:<branch>:<base>   on the branch: the local one when the child has it, else a new one cut from
 #                             the base, with no upstream
 #
-# The home worktree is on a branch <name>. A name that starts with `<child>-` must have that child among
-# the specs, so that a name never points at a child the worktree does not hold.
+# The home worktree is on a branch <name>. The name picks no child and no branch of a child.
 #
 #   --lock <reason>     locks the home worktree and every child in it. A locked worktree is kept by the
 #                       cleanup hook, however long it sits idle.
@@ -288,20 +287,6 @@ create() {
     [ -e "$from/$child/.git" ] || die "the child $child is not cloned in $from (scripts/bootstrap.sh)"
     [ -z "$branch" ] || is_branch_name "$branch" || die "not usable as a branch name in $child: $branch"
   done
-
-  # The longest child name that prefixes the name, as the WorktreeCreate hook reads it.
-  picked=''
-  for child in $children; do
-    case $name in
-      "$child"-?*) [ "${#child}" -le "${#picked}" ] || picked=$child ;;
-    esac
-  done
-  if [ -n "$picked" ]; then
-    case " $given " in
-      *" $picked "*) ;;
-      *) die "the name $name is for a worktree with the child $picked in it, and $picked is not among the children given" ;;
-    esac
-  fi
 
   if [ "$fetch" = true ]; then
     if [ -n "$home_base" ] && [ ! -e "$wt/.git" ]; then

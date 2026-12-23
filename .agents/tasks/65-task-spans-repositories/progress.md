@@ -10,7 +10,7 @@ commit time. Task status is derived from these boxes — see home's `structure.m
 - [x] 02 → `tickets/02-tickets-name-their-repository/`
 - [x] 03 → `tickets/03-implement-ticket-outside-lead/`
 - [x] 04 → `tickets/04-one-pull-request-per-repository/`
-- [ ] 05 → `tickets/05-worktree-holds-every-child/`
+- [x] 05 → `tickets/05-worktree-holds-every-child/`
 - [ ] 06 → `tickets/06-instructions-and-review-skills/`
 - [ ] 07 → `tickets/07-retire-worktree-named-home-branch/`
 - [ ] 08 → `tickets/08-land-in-order/`

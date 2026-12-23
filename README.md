@@ -48,9 +48,9 @@ The hooks in `.claude/settings.json` then do the rest:
 | When | What happens |
 |---|---|
 | Session start | Every child is fetched; proven task worktrees idle for three days are removed and the others reported ([Cleanup](#cleanup)) |
-| A worktree is asked for (`--worktree`, mid-session, an isolated subagent) | A [task worktree](#task-worktrees) is made or reopened |
+| A worktree is asked for (`--worktree`, mid-session, an isolated subagent) | A [task worktree](#task-worktrees) is made with every child inside, each detached, or reopened as it is |
 | First command in a task worktree that needs dependencies | They are installed in the home worktree and in each child inside it |
-| A worktree-isolated subagent starts | It is told to read the child's always-loaded instructions |
+| A worktree-isolated subagent starts | It is told to read the always-loaded instructions of each child inside |
 | A worktree is removed at exit or left mid-session | The whole task worktree is retired, when proven |
 
 Phase 1 runs with a log of every miss: a missing skill, a command run in the wrong directory, a stale
@@ -74,24 +74,33 @@ To add a child, or see what an added child lacks, run `/add-child <name> <url>`
 
 ## Task worktrees
 
-A **task worktree** is a home worktree with a child worktree inside it, at `.claude/worktrees/<name>`. It
-mirrors the home layout, so every relative path, skill and rule works in it unchanged. The name decides
-what is inside:
+A **task worktree** is a home worktree with a worktree of every child inside it, at
+`.claude/worktrees/<name>`. It mirrors the home layout, so every relative path, skill and rule works in it
+unchanged. The name is the developer's label for the session. It picks no child and no branch:
 
 ```bash
-claude --worktree frontend-issue-1234   # `frontend` only, on branch `issue-1234`
-claude --worktree scratch               # every child present, each on a branch `scratch` cut from its HEAD
+claude --worktree sidebar-fix   # every cloned child inside, each detached
 ```
 
-With a `<child>-` prefix the branch is the child's own when it has one, the remote's when only the remote
-has it, and otherwise a new one cut from the child's remote main branch. The same name reopens the
-worktree. A worktree entered mid-session and a worktree-isolated subagent go through the same hook; a
-subagent's generated name has no child prefix, so it gets the children of its parent session.
+The worktree holds every child that is cloned in the checkout the session runs in, each detached. That
+checkout decides the commit a child is at:
 
-- **A task worktree is two branches**: the task branch in the child and a branch named as the worktree in
-  home. The home branch only holds the worktree and never gets a pull request.
-- **A task on home itself is the exception.** Its worktree is named `issue-<n>`, with no child prefix. Home's
-  branch is then the task branch, and it gets the pull request.
+| The session runs in | Each child is at |
+|---|---|
+| The main clone | its remote main branch, fetched when the worktree is made. A fetch that fails is not an error |
+| A task worktree | the commit its copy in that worktree is on |
+
+A worktree entered mid-session and a worktree-isolated subagent go through the same hook. A subagent's
+worktree is made from inside its session's worktree, so it gets the commits of that session.
+
+- **The same name reopens the worktree as it is**, with its branches untouched. A child it lost comes back
+  detached, and its branch is still in the child's repository.
+- **A child gets a branch when work starts in it.** For a task, the skills cut it:
+  [`structure.md`](.agents/reference/tasks/structure.md#cut-the-branches) has the steps.
+- **The home worktree is on a branch named as the worktree**, cut from the home commit the session is on.
+  That branch only holds the worktree and never gets a pull request.
+- **A task on home itself** moves the home worktree to its own branch, `issue-<n>`, and that one gets the
+  pull request.
 - **A session in a task worktree runs that worktree's copy of the settings and hooks**, as of the home
   commit it was cut from. A hook fix reaches an existing worktree only by merging it into the worktree's
   home branch.
@@ -104,8 +113,8 @@ subagent's generated name has no child prefix, so it gets the children of its pa
 ### From a script
 
 `scripts/task-worktree.sh` makes and discards a task worktree, and the hooks go through it. A caller that
-owns the lifecycle of its worktrees calls it too, as Honk does for its workers. There the children are
-given as a list and the name decides nothing:
+owns the lifecycle of its worktrees calls it too, as Honk does for its workers. The worktree holds exactly
+the children given, each as its spec says. The name picks nothing here either:
 
 ```bash
 ./scripts/task-worktree.sh create frontend-run-42 --lock 'run 42' --fetch --home-base origin/main \
@@ -116,11 +125,10 @@ given as a list and the name decides nothing:
 | Child spec | The child is |
 |---|---|
 | `<child>@<ref>` | detached at the ref |
-| `<child>:<branch>` | on the branch, by the rule of a `<child>-` prefix above |
+| `<child>:<branch>` | on the branch: the child's own when it has one, the remote's when only the remote has it, otherwise a new one cut from the child's remote main branch |
 | `<child>:<branch>:<base>` | on the branch: the child's own when it has one, otherwise a new one cut from the base, with no upstream |
 
 - **`create` prints the worktree path** as the last line of stdout. A child is at `<path>/<child>`.
-- **A name that starts with `<child>-` must have that child among the specs.** Any other name is free.
 - **`--lock <reason>`** locks the home worktree and every child in it. [Cleanup](#cleanup) keeps a locked
   worktree, however long it is idle. Without a lock, a worktree whose children are detached at a landed
   commit is proven, and goes after three idle days.
