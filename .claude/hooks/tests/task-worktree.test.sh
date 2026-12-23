@@ -232,6 +232,40 @@ assert_eq "$out" 'home branch mainline' 'stdout'
 assert_absent "$wts/mainline"
 assert_eq "$(git -C "$home/kid" branch --list main | tr -d ' ')" main 'kid branch main'
 
+setup 'discard: the home branch named after the worktree goes with a home worktree that left it' kid kid-extra
+tw create moved
+git -C "$wts/moved" switch --quiet -c issue-9
+tw discard moved
+assert_eq "$status" 0 'exit status'
+assert_eq "$out" "$(printf 'home branch issue-9\nhome branch moved')" 'stdout lists both home branches'
+assert_says "home branch moved was at $(head_of "$home")"
+assert_eq "$(git -C "$home" branch --list issue-9 moved)" '' 'home branches'
+
+setup 'discard: a home branch named after the worktree stays when no other branch holds its commit' kid kid-extra
+tw create left
+echo work > "$wts/left/work.txt"
+commit "$wts/left" 'Work on the branch named after the worktree'
+own=$(head_of "$wts/left")
+# The only other branch with that commit is the one the worktree is on, and it goes first.
+git -C "$wts/left" switch --quiet -c issue-9
+tw discard left
+assert_eq "$status" 0 'exit status'
+assert_eq "$out" 'home branch issue-9' 'stdout'
+assert_eq "$(git -C "$home" rev-parse --verify -q refs/heads/left)" "$own" 'home branch left'
+git -C "$home" push --quiet . left:refs/remotes/origin/left
+tw create left
+git -C "$wts/left" switch --quiet -c issue-10 main
+tw discard left
+assert_eq "$(git -C "$home" rev-parse --verify -q refs/heads/left)" "$own" 'its own remote copy does not vouch for it'
+
+setup 'discard: the home branch named after a detached home worktree stays' kid kid-extra
+tw create adrift
+git -C "$wts/adrift" switch --quiet --detach
+tw discard adrift
+assert_eq "$status" 0 'exit status'
+assert_eq "$out" '' 'no branch went'
+assert_eq "$(git -C "$home" branch --list adrift | tr -d ' ')" adrift 'home branch adrift'
+
 setup 'discard: run from inside the worktree, by the copy inside it' kid kid-extra
 tw create within kid@origin/main
 status=0

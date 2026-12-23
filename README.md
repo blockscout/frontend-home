@@ -102,7 +102,7 @@ worktree is made from inside its session's worktree, so it gets the commits of t
 - **The home worktree is on a branch named as the worktree**, cut from the home commit the session is on.
   That branch only holds the worktree and never gets a pull request.
 - **A task on home itself** moves the home worktree to its own branch, `issue-<n>`, and that one gets the
-  pull request.
+  pull request. The branch named as the worktree is left behind until [Cleanup](#cleanup).
 - **A session in a task worktree runs that worktree's copy of the settings and hooks**, as of the home
   commit it was cut from. A hook fix reaches an existing worktree only by merging it into the worktree's
   home branch.
@@ -142,7 +142,8 @@ the children given, each as its spec says. The name picks nothing here either:
   leaves what was made: run `create` again to complete it, or `discard` to remove it.
 - **`discard` asks nothing.** Locks, uncommitted changes and commits that have not landed go with the
   worktree, and so does each branch it was on, except a repository's main branch. stderr names the commit
-  each one was at. A name with no worktree is not an error.
+  each one was at. A name with no worktree is not an error. The home branch named as the worktree is the
+  one exception to asking nothing: [Cleanup](#cleanup) says when it goes.
 
 The header of the script has the rest.
 
@@ -153,6 +154,10 @@ branch. `.claude/hooks/worktree-cleanup.sh` decides it, and only for a worktree 
 uncommitted in home or in a child, the home worktree's commit on another home branch or the head of a
 merged home pull request, and every child branch landed. The hook's header has the proofs. Anything
 unproven is left whole, and so is a locked worktree.
+
+A task on home leaves the home branch named as the worktree behind, with nothing on it. That branch goes
+with the worktree, in every case below, when another home branch holds its commit. One that alone holds a
+commit stays, and the worktree is retired all the same.
 
 - **At session start** every proven worktree that has been idle for three days is removed, and the rest
   are listed with the reason each one stays. This runs in sessions started in the main home clone, not in

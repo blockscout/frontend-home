@@ -13,15 +13,15 @@ too, so no empty home branch outlives its worktree.
 
 ## Acceptance criteria
 
-- [ ] When a worktree is retired and its home worktree is on another branch, home's branch named after the
+- [x] When a worktree is retired and its home worktree is on another branch, home's branch named after the
   worktree is deleted, provided it holds no commit of its own (FR 26).
-- [ ] A worktree-named branch that holds a commit of its own stays. Whether the worktree is retired is decided
+- [x] A worktree-named branch that holds a commit of its own stays. Whether the worktree is retired is decided
   as today.
-- [ ] A worktree whose home is still on the worktree-named branch is retired as today.
-- [ ] Both paths of the cleanup hook apply the rule: the session-start pass and the removal of one worktree.
-- [ ] The hook tests cover the three cases above, and `pnpm test:hooks` passes.
-- [ ] The README's "Cleanup" section and the headers of the scripts that changed describe the rule.
-- [ ] `pnpm lint:doc-links` and `pnpm lint:cspell` pass.
+- [x] A worktree whose home is still on the worktree-named branch is retired as today.
+- [x] Both paths of the cleanup hook apply the rule: the session-start pass and the removal of one worktree.
+- [x] The hook tests cover the three cases above, and `pnpm test:hooks` passes.
+- [x] The README's "Cleanup" section and the headers of the scripts that changed describe the rule.
+- [x] `pnpm lint:doc-links` and `pnpm lint:cspell` pass.
 
 ## Details
 
@@ -30,6 +30,6 @@ implementer's choice. A `discard` called by another owner, as Honk does, must no
 
 ## Leaf worklist
 
-- [ ] 1 `[agent]` Delete the worktree-named home branch at retirement, under the condition of FR 26
-- [ ] 2 `[agent]` Add the three cases to the hook tests
-- [ ] 3 `[agent]` Update the README's "Cleanup" section and the script headers
+- [x] 1 `[agent]` Delete the worktree-named home branch at retirement, under the condition of FR 26
+- [x] 2 `[agent]` Add the three cases to the hook tests
+- [x] 3 `[agent]` Update the README's "Cleanup" section and the script headers

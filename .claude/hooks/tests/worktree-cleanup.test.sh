@@ -351,6 +351,28 @@ remove "$wts/kid-task"
 assert_eq "$status" 0 'exit status of remove'
 assert_gone kid-task kid task
 
+fresh 'prune: a home worktree that moved to a task branch takes the branch named after the worktree with it' kid kid-extra
+create kid-task
+git -C "$wts/kid-task" switch --quiet -c issue-9
+work "$wts/kid-task"
+pr home MERGED issue-9 "$(head_of "$wts/kid-task")"
+prune
+assert_gone kid-task
+assert_eq "$(git -C "$home" branch --list issue-9)" '' 'home branch issue-9'
+assert_reports 'removed kid-task (home branch issue-9, home branch kid-task)'
+
+fresh 'prune: a branch named after the worktree that holds a commit of its own outlives the worktree' kid kid-extra
+create kid-task
+work "$wts/kid-task"
+own=$(head_of "$wts/kid-task")
+git -C "$wts/kid-task" switch --quiet -c issue-9 main
+prune
+assert_absent "$wts/kid-task"
+assert_eq "$(worktrees_at "$home" "$wts/kid-task")" 0 'home worktree kid-task'
+assert_eq "$(git -C "$home" branch --list issue-9)" '' 'home branch issue-9'
+assert_eq "$(git -C "$home" rev-parse --verify -q refs/heads/kid-task)" "$own" 'home branch kid-task'
+assert_reports 'removed kid-task (home branch issue-9)'
+
 fresh 'prune: a detached home checkout with commits of its own is kept, and GitHub is not asked' kid kid-extra
 create kid-task
 cut kid-task kid task
@@ -461,6 +483,24 @@ assert_eq "$(cat "$scratch/stdout")" '' 'nothing on stdout'
 remove "$wts/kid-task"
 assert_eq "$status" 0 'exit status when the worktree is already gone'
 export CLAUDE_WORKTREE_IDLE_DAYS=0
+
+fresh 'remove: the branch named after the worktree goes with a home worktree that left it, unless it holds a commit of its own' kid kid-extra
+create kid-task
+git -C "$wts/kid-task" switch --quiet -c issue-9
+remove "$wts/kid-task"
+assert_eq "$status" 0 'exit status'
+assert_gone kid-task
+assert_eq "$(git -C "$home" branch --list issue-9)" '' 'home branch issue-9'
+assert_reports "removed $wts/kid-task (home branch issue-9, home branch kid-task)"
+create kid-other
+work "$wts/kid-other"
+own=$(head_of "$wts/kid-other")
+git -C "$wts/kid-other" switch --quiet -c issue-10 main
+remove "$wts/kid-other"
+assert_eq "$status" 0 'exit status with a commit on the branch left behind'
+assert_absent "$wts/kid-other"
+assert_eq "$(git -C "$home" rev-parse --verify -q refs/heads/kid-other)" "$own" 'home branch kid-other'
+assert_reports "removed $wts/kid-other (home branch issue-10)"
 
 fresh 'remove: run from the copy inside the worktree, as a session in it does' kid kid-extra
 create scratchpad

@@ -1,7 +1,8 @@
 #!/bin/sh
 
 # Retires a task worktree once its work has landed: the child worktrees inside it, their branches, the
-# home worktree and the home worktree's branch. One decision, two hooks:
+# home worktree and the home worktree's branch. When the home worktree has moved to a task branch, the
+# home branch named after the worktree goes too, unless it alone holds its commit. One decision, two hooks:
 #
 #   prune    SessionStart. Every task worktree that is proven and idle is removed, the rest are reported.
 #            `prune --report` lists what would go and removes nothing.
@@ -28,7 +29,8 @@
 # worktree is kept whatever is proven.
 #
 # This hook only decides. `scripts/task-worktree.sh discard` removes, and removes without the proof for
-# a caller that owns the lifecycle of its worktrees.
+# a caller that owns the lifecycle of its worktrees. The branch named after the worktree is its own to
+# judge, in both modes: the proof here is about the branch the home worktree is on.
 #
 # `remove` applies the proof because Claude Code can run the hook unprompted: it looks for changes in
 # the home worktree only, so at the exit of an unnamed session a child's unpushed work is invisible to
