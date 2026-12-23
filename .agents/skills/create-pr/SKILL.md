@@ -6,8 +6,10 @@ description: >-
 ---
 # Create PR
 
-The PR is opened in the active child's repository. Work on home's own files has no active child: the PR
-is then home's, and the commands run at the home root.
+The PR is opened in **this repository**: the active child, or home for work on home's own files. A skill that
+hands off here says which repository that is. Invoked by hand, it is the active child that home's instructions
+give. Run every `git` and `gh` command of this skill in this repository's checkout: `<root>/<child>` for a
+child, the home root for home.
 
 ## Prerequisites: GitHub CLI
 
@@ -32,8 +34,8 @@ has no local part. The run goes on either way, and the [report](#finish-all-mode
 
 ## Find the issue from the branch
 
-The branch name (`git branch --show-current`) gives the issue and the **lead**, the repository of the issue.
-Match the whole name:
+The branch of this repository (`git branch --show-current` in its checkout) gives the issue and the **lead**,
+the repository of the issue. Match the whole name:
 
 | Branch | The issue | The lead |
 |---|---|---|
@@ -68,8 +70,6 @@ Check the branch's open PR (`gh pr list --head <BRANCH> --state open`), then:
   summary for the user (per [Write the description](#write-the-description-modes-b-and-c)), tell them the
   PR is already open, and link to it.
 
-A `<lead>-issue-<number>` branch whose work is still to come gets no PR yet. Say so and stop.
-
 If the signals conflict or are ambiguous, ask the user which mode they mean.
 
 ## The issue line (all modes)
@@ -89,7 +89,7 @@ of it. A branch that names no issue gets no line.
 2. **The spec has no table** → the task is in one repository, and the PR closes the issue. A
    `<lead>-issue-<number>` branch contradicts such a spec: stop and report the branch and the spec.
 3. **No spec, and the caller gives the closing fact** → the task is spanning, and the PR closes the issue or
-   is part of it as the caller says. `grill-the-task` gives the fact for each PR of a spanning task.
+   is part of it as the caller says.
 4. **No spec and no closing fact** → on an `issue-<number>` branch the task is in one repository, and the PR
    closes the issue. On a `<lead>-issue-<number>` branch, ask the user whether this PR closes the issue.
 
