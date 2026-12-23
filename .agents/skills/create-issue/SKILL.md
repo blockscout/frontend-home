@@ -85,13 +85,13 @@ Omit `--label` when there are none. Repeat `--label` for each label. Pass `--typ
 
 If the repo has a row in the table, add the new issue to that project board. Before `item-add`, check that `gh auth status` lists a `project` scope; if it does not, tell the user to run `gh auth refresh -s project` and wait until it does:
 
-| Repo | Owner | Project number |
-|---|---|---|
-| The repository of a `product` child: its `<owner>/<name>` is the GitHub path in the URL, the second field of a line that home's `scripts/children.sh --category product` prints. `blockscout/frontend` matches the line `frontend git@github.com:blockscout/frontend.git` | `blockscout` | 6 |
-| `blockscout/blockscout` | `blockscout` | 8 |
+| Repo name | Project number |
+|---|---|
+| A `product` child name (see output of home's `scripts/children.sh --category product`) | 6 |
+| `blockscout` | 8 |
 
 ```bash
-gh project item-add <number> --owner <owner> --url <issue-url>
+gh project item-add <number> --owner blockscout --url <issue-url>
 ```
 
 Any other repo skips the board. Home's own repository and the repository of a `tooling` child are among them. A board failure does not undo the issue — report it and still show the issue link.
