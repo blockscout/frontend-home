@@ -13,20 +13,20 @@ with no spec gets its branches and its pull requests from the grilling session.
 
 ## Acceptance criteria
 
-- [ ] On a branch `<lead repository name>-issue-<n>`, `create-pr` never writes `Resolves #<n>` for its own
+- [x] On a branch `<lead repository name>-issue-<n>`, `create-pr` never writes `Resolves #<n>` for its own
   repository and never fetches issue `<n>` there (FR 12).
-- [ ] With a spec, the last pull request in the land order closes the issue and names it with its repository.
+- [x] With a spec, the last pull request in the land order closes the issue and names it with its repository.
   Every other one, the lead's included, says it is part of that issue and does not close it (FR 12).
-- [ ] A pull request outside the lead is opened ready for review, never as a spec-time draft, and links the
+- [x] A pull request outside the lead is opened ready for review, never as a spec-time draft, and links the
   spec in the lead (FR 11).
-- [ ] Without a spec, `create-pr` takes from its caller whether its pull request closes the issue.
-- [ ] `grill-the-task` treats the repository of the issue as the lead. For a task with no spec it cuts the
+- [x] Without a spec, `create-pr` takes from its caller whether its pull request closes the issue.
+- [x] `grill-the-task` treats the repository of the issue as the lead. For a task with no spec it cuts the
   branches by the procedure in `structure.md` before the first edit (FR 9).
-- [ ] `grill-the-task` implements a spanning task with no spec in the session. It agrees the order of the pull
+- [x] `grill-the-task` implements a spanning task with no spec in the session. It agrees the order of the pull
   requests with the developer and hands each to `create-pr` with the closing fact (FR 13).
-- [ ] For a task in one repository, `create-pr` picks the same mode and writes the same `Resolves #<n>` as
+- [x] For a task in one repository, `create-pr` picks the same mode and writes the same `Resolves #<n>` as
   today, and `grill-the-task` asks the same questions (FR 21).
-- [ ] `pnpm lint:doc-links`, `pnpm lint:skill-links` and `pnpm lint:cspell` pass.
+- [x] `pnpm lint:doc-links`, `pnpm lint:skill-links` and `pnpm lint:cspell` pass.
 
 ## Details
 
@@ -36,7 +36,7 @@ with no spec gets its branches and its pull requests from the grilling session.
 
 ## Leaf worklist
 
-- [ ] 1 `[agent]` Change `create-pr`: the mode pick, the issue line of each mode, and the caller's closing
+- [x] 1 `[agent]` Change `create-pr`: the mode pick, the issue line of each mode, and the caller's closing
   fact
-- [ ] 2 `[agent]` Change `grill-the-task`: the lead, the branches of a task with no spec, and its pull
+- [x] 2 `[agent]` Change `grill-the-task`: the lead, the branches of a task with no spec, and its pull
   requests

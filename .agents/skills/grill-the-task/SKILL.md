@@ -13,9 +13,9 @@ can't answer as open questions for the responsible people. Input is a GitHub iss
 
 ## Read first
 
-The issue URL names the repository the task is for, and that repository is the active child. For an issue of home's
-own repository, the task is on home itself. When the repository is neither home's nor in home's `children.txt`, ask
-which child the task is for. Then read:
+The issue URL names the repository of the issue. That repository is the task's **lead** and the active child,
+whichever other repositories the task changes. For an issue of home's own repository, the lead is home itself.
+When the repository is neither home's nor in home's `children.txt`, ask which child the task is for. Then read:
 
 - [`project.md`](../../reference/tasks/project.md), and the child's local files as it says. The steps below name
   the section they take from one.
@@ -160,8 +160,23 @@ Decide, by a rough sizing judgment, whether the task needs a spec — one sessio
 breakdown is needed for this call ("Not every task needs a spec" in
 [`README.md`](../../reference/tasks/README.md)).
 
-- **Small task** — implement it in this same session, then hand off to the `create-pr` skill. If a `pending` question blocks the work, wait for the
-  reply and pick the implementation back up here.
+- **Small task** — implement it in this same session, as [A small task](#a-small-task) says.
 - **Larger task** — suggest proceeding with the `to-spec` skill **in this same session**.
 
 End the message with the local part line that `project.md` gives.
+
+### A small task
+
+A small task has no spec, so the session holds what a spec would: the repositories the work is in. A small
+task with work outside the lead is a spanning task, and is still implemented here.
+
+1. **Cut the branches before the first edit**, by "Cut the branches" in
+   [`structure.md`](../../reference/tasks/structure.md): `issue-<number>` in the lead, and
+   `<lead>-issue-<number>` in every other repository the work is in.
+2. **Implement** the work, each change in its repository and on that repository's branch. If a `pending`
+   question blocks the work, wait for the reply and pick the implementation back up here.
+3. **Open the pull requests**:
+   - **Work in the lead only** → hand off to the `create-pr` skill.
+   - **A spanning task** → agree the order of the pull requests with the developer, recommending one. Then
+     hand each repository to `create-pr` in that order, with the repository as the active child and its
+     closing fact: the last pull request closes the issue, and every other one is part of it.
