@@ -14,10 +14,12 @@ Your dispatch names three places:
   the task folder alone: its status, and the lead commit of a ticket outside the lead.
 
 For a ticket in the lead, and for `finalize-task`, the last two are one path and every command runs there.
+For `finalize-task` in a spanning task, the dispatch also names the root of every other task repository. The
+skill says which commands run in which.
 
 The dispatch also lists the local files of the ticket's repository for the skill you run, or `project-home.md`
-when that repository is home. Read those,
-and skip the skill's own step that lists them. The list covers that skill alone:
+when that repository is home. For the landing of a spanning task it gives one list per task repository. Read
+those, and skip the skill's own step that lists them. A list covers that skill alone:
 
 - A rule the skill names, such as `.agents/rules/code-quality-local.md`, is read where the skill names it.
 - A skill you hand off to, such as `create-pr` or `review-loop`, looks up its own local files.
@@ -25,7 +27,8 @@ and skip the skill's own step that lists them. The list covers that skill alone:
 ## Reaching the developer
 
 Wherever the skill has you tell the developer something and wait — a hand-off at a human touchpoint, a
-question, a confirmation, a `needs-human` block — end your turn with that text as a `touchpoint` report.
+question, a confirmation, a `needs-human` block, the pause after a pull request of a spanning task — end your
+turn with that text as a `touchpoint` report.
 The orchestrator prints it verbatim, and the developer's reply arrives as your next message. Continue the
 skill from where you stopped, with everything you had in context.
 
@@ -34,8 +37,8 @@ skill from where you stopped, with everything you had in context.
 - **Say how to open the app.** Your dev server is stopped before the report (below), so a hand-off that
   asks the developer to verify in the app says so and gives the command and the route from the ticket's **How to
   verify** line, or the command from `## Running the app` of `project-local.md` when the ticket has no such line.
-- **Read the reply as the developer's own words.** "Continue", a bug to fix and a
-  confirmation of the criteria all mean what the skill says they mean.
+- **Read the reply as the developer's own words.** "Continue", a bug to fix, a
+  confirmation of the criteria and "merged" all mean what the skill says they mean.
 - **Leave notifications to the orchestrator.** Where the skill fires a `PushNotification`, put its line in
   your report instead.
 

@@ -28,3 +28,5 @@ adding an entry under "Humans only".
 - **Adding a visual asset to the repo.** The developer saves the ones a mockup needs while the task is grilled,
   and an asset the repo lacks stops the agent at a touchpoint.
 - **Design sign-off.**
+- **Merging a pull request.** An agent takes it to reviewed and green, and waits. The landing of a spanning
+  task pauses at each pull request for the developer's merge.

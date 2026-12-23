@@ -48,8 +48,9 @@ not hold, hand it to the ticket's worker or stop the run (step 5).
 3. If `inbox.md` has a section whose status is `pending`, tell the developer to run `process-task-inbox`
    and stop. This is the inbox gate `concepts.md` defines, applied before any worker is spawned.
 4. List the local files for `implement-ticket` of every repository a ticket is in, and the lead's for
-   `finalize-task`, with the command in [`project.md`](../../reference/tasks/project.md). Run it once for each
-   repository and keep the lists apart. For home the list is
+   `finalize-task`, with the command in [`project.md`](../../reference/tasks/project.md). In a spanning task,
+   list them for `finalize-task` in every row of the spec's `Task repositories` table. Run the command once
+   for each repository and keep the lists apart. For home the list is
    [`project-home.md`](../../reference/tasks/project-home.md). Every brief carries the list of its repository, so
    a worker never takes a file it did not look for as a file that is not there.
 
@@ -132,7 +133,8 @@ Pick and spawn only when no worker is in play.
 ## Step 4 — Relay a touchpoint
 
 1. Print the worker's report **verbatim**, minus its `STATUS:` line.
-2. Fire a `PushNotification`: the ticket and what the developer is asked to do, in one line.
+2. Fire a `PushNotification`: the ticket, or the pull request of a land pause, and what the developer is
+   asked to do, in one line.
 3. End the turn and wait.
 4. Send the developer's reply **verbatim** to the **same** worker with `SendMessage`. The worker holds the
    ticket's context, so a hand-fix report and a bug to fix both go to it unread.
@@ -169,14 +171,22 @@ Skip this step under `--no-finalize`, and report that every ticket is committed.
 
 Spawn one fresh `general-purpose` worker with the same [`worker-brief.md`](worker-brief.md), running
 [`finalize-task`](../finalize-task/SKILL.md). Give it the skill's `SKILL.md`, the lead's root as both roots, and
-the lead's local files for that skill. It needs no
-confirmation: running this skill is the developer's go-ahead for the push, the ready PR and the demo
-deploys.
+the lead's local files for that skill. In a spanning task, give it also the root of every other task
+repository and that repository's local files for the skill. It needs no
+confirmation: running this skill is the developer's go-ahead for every push, ready PR and demo deploy of the
+landing. Merging stays the developer's.
 
-Read its report as in step 3. A `touchpoint` here is a `needs-human` block from the review loop, and step 4
-relays it the same way. On `done`, print the worker's report verbatim and fire the `PushNotification`
-`finalize-task` step 5 describes: the worker has no notification of its own. On `failed`, stop the run
-(step 5).
+Read its report as in step 3. A `touchpoint` here is one of two, and step 4 relays both the same way:
+
+- **A `needs-human` block** from the review loop.
+- **The pause after a pull request of a spanning task**, which
+  [`land-in-order.md`](../finalize-task/land-in-order.md) defines. The developer merges the pull request or
+  asks for a fix. Send the reply verbatim: the worker confirms the merge on GitHub and decides whether the
+  next pull request starts.
+
+One worker holds the whole landing, across every pause. On `done`, print the worker's report verbatim and
+fire the `PushNotification` the report step of `finalize-task` describes: the worker has no notification of
+its own. On `failed`, stop the run (step 5).
 
 **Done when**: the land report is printed and the notification is sent.
 

@@ -61,6 +61,11 @@ Each step names the skill that runs it.
      review is cleared and CI is green, pausing only on a `needs-human` finding;
    - the demos of the spec header's `Demo` row are deployed, in a child that has demos.
 
+   A spanning task lands one pull request at a time, in the land order. `finalize-task` prunes the folder in
+   the lead and runs home's link checks when home is a task repository. Then each task repository gets the
+   last three handoffs: its pull request is opened or made ready, reviewed and deployed. The run pauses there
+   until the developer has merged it, and the last pull request ends with the report.
+
 ## Supporting files
 
 - [`../delegation.md`](../delegation.md) — the living capability boundary: what agents are trusted to do
