@@ -7,7 +7,7 @@ what `finalize-task` acts on. `to-tickets` appends a line per ticket; `implement
 commit time. Task status is derived from these boxes — see home's `structure.md`. -->
 
 - [x] 01 → `tickets/01-spec-time-lead-and-branches/`
-- [ ] 02 → `tickets/02-tickets-name-their-repository/`
+- [x] 02 → `tickets/02-tickets-name-their-repository/`
 - [ ] 03 → `tickets/03-implement-ticket-outside-lead/`
 - [ ] 04 → `tickets/04-one-pull-request-per-repository/`
 - [ ] 05 → `tickets/05-worktree-holds-every-child/`

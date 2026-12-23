@@ -14,8 +14,9 @@ local part of [`../delegation.md`](../delegation.md). A child needs none of thes
 
 ## Read the child's local files
 
-Each task skill does this once, at its start. `process-task-inbox` takes nothing from the child and skips it. List
-the child's local files, with the child's directory and the skill's name filled in:
+Each task skill does this at its start, once for each repository whose local files it needs.
+`process-task-inbox` takes nothing from the child and skips it. List the child's local files, with the child's
+directory and the skill's name filled in:
 
 ```bash
 git -C <child> ls-files --cached --others --exclude-standard -- '.agents/skills/<skill>/*-local.md' '.agents/reference/*-local.md'
@@ -49,4 +50,13 @@ lists what was skipped for want of a file or a section:
 Local part: SKILL-local.md, project-local.md, delegation-local.md
 Local part: none. No demo question asked, no visual check.
 Local part: project-home.md
+```
+
+A run that read the local files of several task repositories names each repository before its files:
+
+```
+Local part: 
+    - frontend-home: project-home.md. 
+    - app-sdk: none. 
+No visual check in app-sdk.
 ```
