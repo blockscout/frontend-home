@@ -87,7 +87,7 @@ If the repo has a row in the table, add the new issue to that project board. Bef
 
 | Repo | Owner | Project number |
 |---|---|---|
-| The repository of a `product` child: one that home's `scripts/children.sh --category product` prints | `blockscout` | 6 |
+| The repository of a `product` child: one whose URL home's `scripts/children.sh --category product` prints | `blockscout` | 6 |
 | `blockscout/blockscout` | `blockscout` | 8 |
 
 ```bash

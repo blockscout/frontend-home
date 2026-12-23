@@ -43,8 +43,8 @@ child is the tooling around one. Home itself is `tooling`. At the home root,
 ## A frozen child
 
 A child marked `frozen` in `children.txt` has no further development planned, and home brings nothing new
-into it. `scripts/children.sh --frozen` prints the frozen children. Before the first change in a child, check
-whether it is one. In a frozen child:
+into it. At the home root, `scripts/children.sh --frozen` prints the frozen children. Before the first change
+in a child, check whether it is one. In a frozen child:
 
 - **The pin of home stays at its commit.** Leave `pnpm home:bump` alone. The child takes no new tool, config
   or gate from home.
@@ -88,6 +88,7 @@ See `./rules/adr.md` when proposing or adding a new record.
 ## Task workflow
 
 A GitHub issue of home or of any child goes through one spec-driven workflow: interview, spec, tickets, implementation, land.
+For a frozen child, read [A frozen child](#a-frozen-child) first.
 See `./reference/tasks/README.md` for the lifecycle and the skills that run it, and `./reference/delegation.md`
 for what an agent may do and what stays with a developer. The task folders are in the repository the task is
 for, in `.agents/tasks/`.

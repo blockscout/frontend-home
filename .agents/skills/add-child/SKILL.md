@@ -87,9 +87,9 @@ Otherwise do the first three items of [the home side](#section-2-home-side) on a
 **Done when**: every item of every section has a state, and each state comes from a check run in this run.
 Section 7 is the exception: it stays `missing` until the pull requests merge.
 
-**A frozen child gets the table and nothing else.** When `./scripts/children.sh --frozen` prints `<name>`,
-end the run here with [the report](#8-report), and say that the child is frozen. The steps that follow bring
-home's tools and setup into the child, and a frozen child takes none (`.agents/AGENTS.md`, "A frozen child").
+**A frozen child gets the table and nothing else.** When `./scripts/children.sh --frozen` prints a line whose
+first field is `<name>`, end the run here with [the report](#8-report), and say that the child is frozen
+(`.agents/AGENTS.md`, "A frozen child").
 
 ### 3. Take the inventory
 
@@ -183,7 +183,7 @@ The README's "Children" section owns the layout. `.agents/README.md` owns the sk
 
 | Item | Done when |
 |---|---|
-| A `<name> <url> <category>` line in `children.txt` | `./scripts/children.sh --category <category>` prints it |
+| A `<name> <url> <category>` line in `children.txt` | `./scripts/children.sh --category <category>` prints `<name> <url>` |
 | A `/<name>/` line in `.gitignore` and a `!/<name>/` line in `.ignore`, in the order of `children.txt` | `pnpm lint:children` passes |
 | The clone | `./scripts/bootstrap.sh` has run and `<name>/.git` exists |
 | The README sentence that names the children | it names `<name>` |
