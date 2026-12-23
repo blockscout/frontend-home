@@ -56,8 +56,9 @@ product has no child, the child has no task workflow, or no row matches.
 - A topic that touches the products of two targets becomes one topic per child, each with its own part.
 
 Per kept topic, note the child, the **decision** as a phrase, the timestamp of the sentence that settles it,
-and a quote of a few words from that sentence. Note its **action points** too: what the meeting asked
-someone to do for the topic, each with its owner, whatever team the owner is on.
+and a quote of a few words from that sentence. For an ask or a bug report, the decision is the ask or the
+bug itself, and the sentence is the one that states it. Note the topic's **action points** too: what the
+meeting asked someone to do for the topic, each with its owner, whatever team the owner is on.
 
 **Done when:** every topic in the transcript is either kept with a child, a decision, a timestamp and its
 action points, or excluded with its product and the reason.
@@ -124,11 +125,11 @@ In this order, so the Slack message can link what the earlier writes produced:
    the session that resumes the task commits it with its folding. A checkout with uncommitted changes is
    mid-ticket; write anyway and name it in the report.
 2. **Issue comments and body edits.** `gh issue comment <n> --repo <owner>/<name> --body-file <path>`. For
-   an approved body edit, `gh issue edit` replaces the whole body: read the current one
-   (`gh issue view <n> --repo <owner>/<name> --json body`), change only the sentences the decision
-   contradicts, and pass the full text to `--body-file`. English, with the Public-safe rule from the
-   `create-issue` skill in force. A comment opens with "Decisions from the team sync on <date>:" followed
-   by the decisions as bullets.
+   an approved body edit, `gh issue edit <n> --repo <owner>/<name> --body-file <path>` replaces the whole
+   body: read the current one (`gh issue view <n> --repo <owner>/<name> --json body`), change only the
+   sentences the decision contradicts, and pass the full text in that file. English, with the Public-safe
+   rule from the `create-issue` skill in force. A comment opens with "Decisions from the team sync on
+   <date>:" followed by the decisions as bullets.
 3. **New issues.** Run the `create-issue` skill once per approved `create issue` row, in sequence. Its
    source is the row alone, the title and opening sentences. It is told that the topic is picked, the title
    is given and the repository is the row's child's, so its Step 2 round, its own title draft and its

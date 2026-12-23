@@ -19,5 +19,9 @@ code, or `—` when no child does.
 
 "Фронт" names the web app of whichever product the talk is about, so the word alone picks no row.
 
+"Автоскаут" names the whole product, so the word alone picks no row either. What the topic is about decides:
+a screen, a form or a control of the web app is the web app's row; the deployer, billing or the API is the
+backend's row. A topic that gives no way to tell is kept for `autoscout-frontend`.
+
 A product gets its child here when the child joins home. Whether that child is a target is not written
 here: step 2 reads it from the child's checkout.
