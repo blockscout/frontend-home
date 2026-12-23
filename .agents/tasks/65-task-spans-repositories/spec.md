@@ -70,11 +70,10 @@ Terms used below:
     ready. A failure stops the landing.
 15. The pull requests land one at a time, in the land order. For each: it is opened or made ready, the review
     loop runs, the repository's demos are deployed where it has them, and the run pauses for the developer.
-16. At the pause the developer reviews the pull request and answers one of two ways:
-    - A request for a fix. It is fixed, pushed and waited for until the checks are green, and the run pauses
-      again. No new review round runs, except for a promoted nit, which keeps the round it has today.
-    - That the pull request is merged. The run confirms the merge on GitHub, brings the next repository's
-      branch up to date with its remote main branch, and starts the next pull request.
+16. At the pause the developer reviews the pull request and merges it. When they say it is merged, the run
+    confirms the merge on GitHub, brings the next repository's branch up to date with its remote main branch,
+    and starts the next pull request. Anything else they ask is done at that pull request, and the run pauses
+    again.
 17. The run starts the next pull request while the current one is not merged only when the developer says so
     in as many words.
 18. The last pull request ends with the report and no pause. A review loop that stops short ends the landing

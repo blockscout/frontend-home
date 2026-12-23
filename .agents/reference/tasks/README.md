@@ -63,8 +63,8 @@ Each step names the skill that runs it.
 
    A spanning task lands one pull request at a time, in the land order. `finalize-task` prunes the folder in
    the lead and runs home's link checks when home is a task repository. Then each task repository gets the
-   last three handoffs: its pull request is opened or made ready, reviewed and deployed. The run pauses there
-   until the developer has merged it, and the last pull request ends with the report.
+   last three handoffs: its pull request is opened or made ready, reviewed and deployed. The run reports it
+   and pauses until the developer has merged it. The last pull request ends at its report.
 
 ## Supporting files
 

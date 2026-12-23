@@ -180,13 +180,11 @@ Read its report as in step 3. A `touchpoint` here is one of two, and step 4 rela
 
 - **A `needs-human` block** from the review loop.
 - **The pause after a pull request of a spanning task**, which
-  [`land-in-order.md`](../finalize-task/land-in-order.md) defines. The developer merges the pull request or
-  asks for a fix. Send the reply verbatim: the worker confirms the merge on GitHub and decides whether the
-  next pull request starts.
+  [`land-in-order.md`](../finalize-task/land-in-order.md) defines.
 
 One worker holds the whole landing, across every pause. On `done`, print the worker's report verbatim and
-fire the `PushNotification` the report step of `finalize-task` describes: the worker has no notification of
-its own. On `failed`, stop the run (step 5).
+fire the `PushNotification` `finalize-task` step 5 describes: the worker has no notification of its own. On
+`failed`, stop the run (step 5).
 
 **Done when**: the land report is printed and the notification is sent.
 
