@@ -29,7 +29,8 @@ none of its own.
 
 The orchestrator **reads state, spawns, relays and notifies**. Its whole toolset for a run:
 
-- **Read** the task folder's files, `git status`, `git log` and the list of the child's local files.
+- **Read** the task folder's files, the list of a repository's local files, and `git status` and `git log`
+  in the lead and in a ticket's repository.
 - **Spawn** a worker, and **resume** one with `SendMessage`.
 - **Print** a worker's text, and fire `PushNotification`.
 
@@ -40,17 +41,20 @@ not hold, hand it to the ticket's worker or stop the run (step 5).
 
 1. Confirm the Agent tool and `SendMessage` are available. Outside Claude Code they are not: say so, point
    the developer at `implement-ticket <NN>` run by hand, and stop.
-2. Resolve the task folder from the branch: `issue-<number>` is `.agents/tasks/<number>-*/`. Read
-   `progress.md`, `questions.md`, `inbox.md` if present, and each ticket's `Blocked by` row.
+2. Find the task from the branch, by "Find the task from a branch" in `structure.md`: the task folder is in
+   the lead. Read `progress.md`, `questions.md`, `inbox.md` if present, and each ticket's `Blocked by` and
+   `Repository` rows. A ticket is in the repository its `Repository` row names, or in the lead when it has no
+   such row.
 3. If `inbox.md` has a section whose status is `pending`, tell the developer to run `process-task-inbox`
    and stop. This is the inbox gate `concepts.md` defines, applied before any worker is spawned.
-4. List the child's local files for `implement-ticket` and for `finalize-task`, with the command in
-   [`project.md`](../../reference/tasks/project.md). For a task on home itself the list is
-   [`project-home.md`](../../reference/tasks/project-home.md). Every brief carries the list, so a worker never
-   takes a file it did not look for as a file that is not there.
+4. List the local files for `implement-ticket` of every repository a ticket is in, and the lead's for
+   `finalize-task`, with the command in [`project.md`](../../reference/tasks/project.md). Run it once for each
+   repository and keep the lists apart. For home the list is
+   [`project-home.md`](../../reference/tasks/project-home.md). Every brief carries the list of its repository, so
+   a worker never takes a file it did not look for as a file that is not there.
 
-**Done when**: the task folder, every ticket's blockers and the child's local files are known, and no inbox
-section is pending.
+**Done when**: the task folder, every ticket's blockers and repository, and the local files of each of those
+repositories are known, and no inbox section is pending.
 
 ## Step 2 — Pre-flight
 
@@ -89,10 +93,12 @@ Pick and spawn only when no worker is in play.
    [`implement-ticket`](../implement-ticket/SKILL.md) for ticket `<NN>`. The brief gives, each as an absolute
    path:
    - the **skill's `SKILL.md`**, which is in home;
-   - the **child's root**, where the code, the task folder and the branch are (`git rev-parse --show-toplevel`
-     in the child's directory). The worker runs every command from there;
-   - the **child's local files** for that skill from step 1, or that the child has none. For a task on home, say
-     that it is one and give `project-home.md`.
+   - the **root of the ticket's repository**, where the code and its branch are (`git rev-parse
+     --show-toplevel` in that repository's directory). The worker runs every command of the work from there;
+   - the **lead's root**, where the task folder is. For a ticket in the lead it is the same path as the one
+     above, and the brief still gives both;
+   - the **local files of the ticket's repository** for that skill from step 1, or that the repository has
+     none. For a ticket in home, say that it is one and give `project-home.md`.
 
    One worker at a time: a ticket's uncommitted work fills the tree until its commit.
 3. **Wait** for the worker and read the `STATUS:` line that opens its report.
@@ -103,8 +109,20 @@ Pick and spawn only when no worker is in play.
    | `touchpoint` | Relay (step 4), then read the next report from this table. |
    | `not-runnable`, `failed` | Stop the run (step 5). |
 
-**Verify a `done`** with reads only: the ticket's box is checked in `progress.md`, `git log` shows one new
-commit, and `git status` is clean apart from an `inbox.md`. Any mismatch stops the run (step 5).
+**Verify a `done`** with reads only. Any mismatch stops the run (step 5).
+
+- **A ticket in the lead**: the ticket's box is checked in `progress.md`, `git log` shows one new commit, and
+  `git status` is clean apart from an `inbox.md`.
+- **A ticket outside the lead**, in both repositories:
+  - `git log` in the ticket's repository shows one new commit, the work commit. The line printed for the
+    ticket gives its subject.
+  - `git log` in the lead shows one new commit, made after the work commit. In it the ticket's box in
+    `progress.md` is checked.
+  - `git status` is clean in both, apart from an `inbox.md` in the lead.
+
+  A worker that found the work commit already made says so in its report, and makes the lead commit alone.
+  The ticket's repository then shows no new commit, and the work commit the report names is the last one on
+  its branch.
 
 **Done when**: every box in `progress.md` is checked, or no unchecked ticket is runnable.
 
@@ -139,7 +157,8 @@ leaf boxes are what the next run resumes from.
 2. Stop a worker only when it is still running and that message cannot reach it. A worker that could not
    be messaged is named in the report instead.
 3. Print the reason for the stop, the worker's report verbatim when it gave one, and the state: the open
-   ticket, its checked leaf boxes, and whether the working tree holds uncommitted work.
+   ticket, its checked leaf boxes, and whether the working tree holds uncommitted work. For a ticket outside
+   the lead, say it of both trees, and name a work commit that has no lead commit yet.
 4. Fire a `PushNotification` with the reason in one line, unless the developer asked for the stop.
 
 **Done when**: the report is printed and no worker is running.
@@ -149,7 +168,8 @@ leaf boxes are what the next run resumes from.
 Skip this step under `--no-finalize`, and report that every ticket is committed.
 
 Spawn one fresh `general-purpose` worker with the same [`worker-brief.md`](worker-brief.md), running
-[`finalize-task`](../finalize-task/SKILL.md). Give it the same three things as in step 3. It needs no
+[`finalize-task`](../finalize-task/SKILL.md). Give it the skill's `SKILL.md`, the lead's root as both roots, and
+the lead's local files for that skill. It needs no
 confirmation: running this skill is the developer's go-ahead for the push, the ready PR and the demo
 deploys.
 
@@ -164,3 +184,4 @@ relays it the same way. On `done`, print the worker's report verbatim and fire t
 
 Each worker's report ends with its local part line. Print one line for the whole run at the end of its last
 message, whether the run landed or stopped: the local files the workers read, and everything they skipped.
+When the workers read in several repositories, name each repository before its files, as `project.md` shows.

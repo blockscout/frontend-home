@@ -9,12 +9,12 @@ disable-model-invocation: true
 
 Execute a single **ticket** of a task, on the already-checked-out feature branch. It runs **once per
 session, for one ticket**: a fresh session picks up the ticket, does it, and either commits it or hands off
-at a human touchpoint. The ticket is the unit of a run and of a commit.
+at a human touchpoint.
 
 ## Invocation
 
 `/implement-ticket <NN>` — the ticket number is **always required**, and the feature branch is assumed
-checked out.
+checked out. In a spanning task that is the branch of the lead and of the ticket's repository.
 
 ## Read first
 
@@ -23,15 +23,40 @@ checked out.
   this skill relies on.
 - [`delegation.md`](../../reference/delegation.md) — what is yours to do, with the child's
   `delegation-local.md`.
-- [`project.md`](../../reference/tasks/project.md), and the child's local files as it says.
+- [`project.md`](../../reference/tasks/project.md) — how to read a repository's local files. Step 1 says
+  which repository's.
+
+**The child is the ticket's repository**, which Step 1 finds. Where a step names the child, its local files,
+its rules or its checks, take them from that repository. **The task folder is in the lead**: `spec.md`,
+`progress.md`, `questions.md`, `inbox.md` and the ticket file are read and edited there. In a task in one
+repository the two are the same repository.
 
 ## Step 1 — Load
 
-Resolve the task folder from the branch: `issue-<number>` is `.agents/tasks/<number>-*/`. Read the main `spec.md`, the target ticket's
+Find the task from the branch, by "Find the task from a branch" in `structure.md`: the task folder is in the
+lead. Read the main `spec.md`, the target ticket's
 `tickets/NN-<slug>/spec.md`, `progress.md` and `questions.md`. If ticket `NN` has
 only a `brief.md`, it isn't scoped — tell the developer to scope it with a `to-tickets` run, and stop. An
 `inbox.md` with a section whose status is `pending` is a stop too: tell the developer to run
 `process-task-inbox` first.
+
+**Find the ticket's repository**: the `Repository` row of the ticket's header, or the lead when the header has
+no such row. It is the active child until the run ends. Run every command of the work there, and read its
+local files as `project.md` says.
+
+In a spanning task, run `git -C <checkout> branch --show-current` in the lead and in the ticket's repository.
+Each must be on the branch the spec's `Task repositories` table gives it. A repository on another branch, or
+on none, is a stop: report the repository, the branch it is on and the branch the table gives.
+
+**A work commit with no lead commit** is what an earlier run leaves when it ends between the two commits of a
+ticket outside the lead (Step 6). Three signs together show it:
+
+- the ticket's box in `progress.md` is unchecked;
+- every leaf box and every criteria box in the ticket file is checked;
+- `git status` in the ticket's repository is clean.
+
+The work is then the last commit on the branch of the ticket's repository. Make the lead commit of Step 6
+and nothing else, and name both commits in the report.
 
 ## Step 2 — Check runnable
 
@@ -66,7 +91,7 @@ done, cite the source that says so.
 
 ## Step 4 — Verify
 
-Run both kinds of checks, with the commands from the child's own rules (`project-home.md` for a task on home):
+Run both kinds of checks, with the commands from the child's own rules (`project-home.md` for a ticket in home):
 
 - **Code quality** — every check `.agents/rules/code-quality-local.md` defines.
 - **Unit tests** — the ones your change affects, as `.agents/rules/tests-unit-local.md` says.
@@ -102,7 +127,8 @@ deviation.
 - **An open touchpoint** → stop and hand off. Stop at the first **unchecked** `[human]` leaf or at a style
   leaf waiting on an asset; or, when neither remains but an unconfirmed `(human)` criterion or an unruled spec deviation
   does, after implementing the leaves and **before** committing. Leave the work in the working tree and stop — nothing is
-  committed, staged or stashed.
+  committed, staged or stashed. For a ticket outside the lead that holds in both repositories: the work
+  stays in the tree of the ticket's repository, and the checked boxes in the tree of the lead.
 
   A bug the developer reports during a hand-off is fixed in the working tree, on top of their own edits,
   which stay as they are. Then Step 4 runs again and the close is keyed again from the top of this step.
@@ -120,7 +146,8 @@ deviation.
   - **With a spec deviation**, at any of the stops above or as the only touchpoint → **rule** on the
     proposed amendment. For each deviation the hand-off quotes the `spec.md` line as it stands and as you
     would write it, or the new line and where it goes.
-    - **Confirmed** → edit `spec.md` with the confirmed wording. The edit lands in the ticket's commit.
+    - **Confirmed** → edit `spec.md` with the confirmed wording. The edit lands in the ticket's commit. For
+      a ticket outside the lead, it lands in the lead commit (Step 6).
     - **Rejected** → the spec stands. Rework the code to it the way a reported bug is fixed (above),
       keeping the developer's edits. When Step 4 has already run, run it again.
 
@@ -139,10 +166,23 @@ deviation.
 
 ## Step 6 — Commit
 
-Tick the box of each `(human)` criterion the developer confirmed. Check the ticket's box in `progress.md`, then **commit** the entire body of work — the box tick folded
+Tick the box of each `(human)` criterion the developer confirmed.
+
+**A ticket in the lead takes one commit.** Check the ticket's box in `progress.md`, then **commit** the entire body of work — the box tick folded
 into the commit so the worktree is clean after, except an `inbox.md` written mid-run, which stays
 uncommitted for `process-task-inbox`. A plain descriptive subject, the repo's `Co-Authored-By`
 trailer, and **no** `#issue` reference (the PR's `Resolves #N` already links it; a commit that names the
 issue spams its timeline).
+
+**A ticket outside the lead takes two commits**, in this order. Each has a subject, a trailer and no issue
+reference as above, with the trailer of its own repository.
+
+1. **The work commit**, in the ticket's repository: everything the ticket changed there. Its tree is clean
+   after.
+2. **The lead commit**, in the lead. Check the ticket's box in `progress.md`, then commit the task folder's
+   changes: that box, the boxes of the ticket file, a confirmed spec deviation and the ticket's notes. Its
+   subject names the ticket. The lead's tree is clean after, except an `inbox.md`.
+
+The box in `progress.md` says that the work commit exists. Check it only after that commit.
 
 End the run's last message with the local part line that `project.md` gives.
