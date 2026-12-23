@@ -41,8 +41,9 @@ A task has one branch in each task repository, named after the issue:
 
 ### Find the task from a branch
 
-The match is mechanical, so a skill infers the task from the branch with no arguments. Read the branch of the
-active child, or home's own branch for work on home:
+The match is mechanical, so a skill infers the task from the branch with no arguments. Read home's own branch,
+then the branch of each child that is on one: `git -C <child> branch --show-current`. A branch of either form
+names the task. When the branches name several tasks, the request says which one:
 
 | Branch | The lead | The task folder |
 | --- | --- | --- |
@@ -71,8 +72,9 @@ repository, with `<branch>` from the first table:
    The child is then on the branch: the one it already had, or a new one cut from its remote main branch.
 2. **Fetch**: `git -C <checkout> fetch origin`.
 3. **Name the remote main branch**: `git -C <checkout> symbolic-ref --short refs/remotes/origin/HEAD`.
-4. **Check a branch that already exists**, in the repository or only on its remote. It must hold no commit
-   that the remote main branch lacks, because the task has made none yet:
+4. **Check a branch that already exists**, in the repository or only on its remote.
+   `git -C <checkout> branch --all --list <branch> origin/<branch>` prints each one that does. It must hold no
+   commit that the remote main branch lacks, because the task has made none yet:
 
    ```bash
    git -C <checkout> rev-list --count <remote main>..<branch>   # origin/<branch> when only the remote has it

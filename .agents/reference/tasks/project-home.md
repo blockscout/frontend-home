@@ -12,7 +12,8 @@ no `-local.md` file: from the home root, a file missing in a child would resolve
 - **A child is part of the task only as a task repository**, a row of the spec's table. Every other child
   inside the worktree is another repository, and its files are not part of the task.
 
-Home has no app, no demo and no mockups, so none of the sections of [`project.md`](project.md) applies.
+Home has no app, no demo and no mockups, so none of the sections of [`project.md`](project.md) applies. It has
+no `SKILL-local.md` either: no leaf skill, no visual test, and no check beyond the two lists below.
 
 ## Code quality
 

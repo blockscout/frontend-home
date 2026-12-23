@@ -22,7 +22,8 @@ needs a spec" in [`README.md`](../../reference/tasks/README.md).
 - [`structure.md`](../../reference/tasks/structure.md) — the task folder, its files and the task's branches.
 - [`project.md`](../../reference/tasks/project.md), and the child's local files as it says.
 
-The child of this skill is the lead, the repository of the issue.
+The child of this skill is the lead, the repository of the issue. In a spanning task too, read the local files
+of the lead alone.
 
 ## Step 1 — Write the spec and questions
 
@@ -31,6 +32,10 @@ Derive the task folder from the issue: `.agents/tasks/<issue-number>-<slug>/` in
 - **`spec.md`** from [`spec-template.md`](spec-template.md), with the header rows and the notes the child's
   `spec-template-local.md` adds.
 - **`questions.md`** from [`questions-template.md`](questions-template.md).
+
+Write them in the lead as it is checked out, detached or on another branch. Step 2 cuts the branch after the
+gate, and the two untracked files move onto it. The header's `Feature branch` row is the lead's
+`issue-<number>`.
 
 Keep the spec an **index of decisions**, not a worklog — what to build and why, pointing at detail (its
 Slack thread, the code, the PR) rather than copying it.
@@ -53,8 +58,8 @@ The content confirmation in Step 1 is the only prompt. Once it's given, run this
 again** — it authorizes the branches, commit, push, and draft PR together:
 
 1. **Branches** — cut the branch of every task repository by "Cut the branches" in `structure.md`: the lead's
-   `issue-<number>`, and for a spanning task the branch of every other row of the table. Record the lead's
-   branch in the spec header. When the procedure stops, the sequence stops with it.
+   `issue-<number>`, and for a spanning task the branch of every other row of the table. When the procedure
+   stops, the sequence stops with it.
 2. **Commit** — in the lead, commit `spec.md` and `questions.md` as the branch's first commit.
 3. **Draft PR** — hand off to the `create-pr` skill (draft-placeholder mode, the lead's branch → `main`); it
    pushes and opens the draft. The draft opens this early so that the branch receives the work ticket by ticket

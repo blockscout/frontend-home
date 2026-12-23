@@ -10,7 +10,8 @@ children on a branch: `git -C <child> branch --show-current` prints nothing for 
 of them when its own branch is a task's: `issue-<n>` for an issue of home's own, or `<lead>-issue-<n>`. Any
 other home branch only names the worktree.
 
-The **active child** is the one child a request is about. The first case that fits decides it:
+The **active child** is the one child a request is about. The first case that fits decides it. A case that
+gives home gives no active child, and the paragraph on home's own files below applies:
 
 - **During a ticket** → the ticket's repository.
 - **In a task, outside a ticket** → the task's lead: the repository of the issue, on `issue-<n>`.

@@ -14,4 +14,4 @@ commit time. Task status is derived from these boxes — see home's `structure.m
 - [x] 06 → `tickets/06-instructions-and-review-skills/`
 - [x] 07 → `tickets/07-retire-worktree-named-home-branch/`
 - [x] 08 → `tickets/08-land-in-order/`
-- [ ] 09 → `tickets/09-dry-runs/`
+- [x] 09 → `tickets/09-dry-runs/`

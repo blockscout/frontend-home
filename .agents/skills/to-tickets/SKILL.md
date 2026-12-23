@@ -51,7 +51,8 @@ Break the work into tracer bullet tickets.
 - Each slice is sized to fit in a single fresh context window
 - Any prefactoring should be done first
 - In a spanning task, each slice is in one task repository. Work that crosses repositories is one slice per
-  repository, joined by `Blocked by` edges.
+  repository, joined by `Blocked by` edges. The land order is no edge: it orders the pull requests, and an edge
+  is for work a ticket builds on.
 
 **A repository the spec does not list.** When a slice needs a change in a repository that is not a task
 repository, home or a child, draft the slice in that repository. Step 4 asks the developer about it.

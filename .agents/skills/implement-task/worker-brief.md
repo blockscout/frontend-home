@@ -13,13 +13,16 @@ Your dispatch names three places:
 - **The lead** holds the task folder. Resolve `.agents/tasks/` at its root. Run there the `git` commands on
   the task folder alone: its status, and the lead commit of a ticket outside the lead.
 
+Each Bash call of yours starts at the session's directory, so name the root in the command: `git -C <root>`,
+`pnpm --dir <root>`.
+
 For a ticket in the lead, and for `finalize-task`, the last two are one path and every command runs there.
 For `finalize-task` in a spanning task, the dispatch also names the root of every other task repository. The
 skill says which commands run in which.
 
 The dispatch also lists the local files of the ticket's repository for the skill you run, or `project-home.md`
 when that repository is home. For the landing of a spanning task it gives one list per task repository. Read
-those, and skip the skill's own step that lists them. A list covers that skill alone:
+those, and skip the listing of `project.md` that the skill sends you to. A list covers that skill alone:
 
 - A rule the skill names, such as `.agents/rules/code-quality-local.md`, is read where the skill names it.
 - A skill you hand off to, such as `create-pr` or `review-loop`, looks up its own local files.
