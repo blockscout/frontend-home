@@ -87,7 +87,7 @@ If the repo has a row in the table, add the new issue to that project board. Bef
 
 | Repo | Owner | Project number |
 |---|---|---|
-| The repository of a `product` child: one whose URL home's `scripts/children.sh --category product` prints | `blockscout` | 6 |
+| The repository of a `product` child: its `<owner>/<name>` is the GitHub path in the URL, the second field of a line that home's `scripts/children.sh --category product` prints. `blockscout/frontend` matches the line `frontend git@github.com:blockscout/frontend.git` | `blockscout` | 6 |
 | `blockscout/blockscout` | `blockscout` | 8 |
 
 ```bash
