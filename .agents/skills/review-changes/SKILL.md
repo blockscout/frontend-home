@@ -140,16 +140,11 @@ Collect, in the review's own context:
   ```
 - The documents: home's [`delegation.md`](../../reference/delegation.md) with the child's
   `delegation-local.md`, and those under `## Documents` of `SKILL-local.md`, when it has that section.
-- The task folder and its spec, when the child's branch is a task's. The folder comes off the branch name, by
-  "Find the task from a branch" in [`structure.md`](../../reference/tasks/structure.md):
-
-  | The child's branch | The task folder |
-  | --- | --- |
-  | `issue-<number>` | the child's `.agents/tasks/<number>-<slug>/` |
-  | `<lead>-issue-<number>` | the same path in the lead's checkout at the session's root |
-
-  The spec is `spec.md` in it. A task with no folder is normal: see "Not every task needs a spec" in
-  [`README.md`](../../reference/tasks/README.md). Only the `md` output stops without one.
+- The task folder and its spec, when the child's branch is a task's. "Find the task from a branch" in
+  [`structure.md`](../../reference/tasks/structure.md) gives the lead and the folder from the child's branch.
+  The folder may be outside the child. The spec is `spec.md` in it. A task with no folder is normal: see "Not
+  every task needs a spec" in [`README.md`](../../reference/tasks/README.md). Only the `md` output stops
+  without one.
 - The other task repositories, when the spec has the `Task repositories` table. For each row that is not the
   child, note its checkout at the session's root and the command that prints its diff:
 

@@ -99,8 +99,6 @@ worktree is made from inside its session's worktree, so it gets the commits of t
   [`structure.md`](.agents/reference/tasks/structure.md#cut-the-branches) has the steps. For work with no
   issue, the agent cuts a branch named as the worktree, from the commit the child is at. The children on a
   branch are the worktree's task repositories.
-- **`<lead>-issue-<n>` is a branch name and never a worktree name.** It is the branch of a spanning task
-  outside its lead.
 - **The home worktree is on a branch named as the worktree**, cut from the home commit the session is on.
   That branch only holds the worktree and never gets a pull request.
 - **A task on home itself** moves the home worktree to its own branch, `issue-<n>`, and that one gets the

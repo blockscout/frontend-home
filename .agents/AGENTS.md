@@ -29,9 +29,6 @@ package-manager commands from the active child's directory.
 the worktree, from the commit the child is at: `git -C <child> switch -c <worktree>`, with the name of the
 worktree's directory.
 
-**A worktree's name is a label for the session.** `<lead>-issue-<n>` is a branch name and never a worktree
-name. Home's worktree branch takes the worktree's name, so home would read as a task repository of that task.
-
 In a task worktree, keep each Bash call plain: one command, no loop, script or heredoc. The harness refuses a
 command it cannot verify stays inside the worktree. Write and change files with the Write and Edit tools.
 
