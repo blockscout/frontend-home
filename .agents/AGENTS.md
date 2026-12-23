@@ -5,25 +5,40 @@ The project repositories, the **children**, are cloned inside it and gitignored.
 
 ## Work in the active child
 
-The **active child** is the child a request is about:
+A task worktree holds every child, each detached until work starts in it. Its **task repositories** are the
+children on a branch: `git -C <child> branch --show-current` prints nothing for a detached child. Home is one
+of them when its own branch is a task's: `issue-<n>` for an issue of home's own, or `<lead>-issue-<n>`. Any
+other home branch only names the worktree.
 
-- In a task worktree with one child inside, it is that child.
-- Otherwise, infer it from the request: a path, a pull request, an issue, a repository named. If the request
-  does not settle it, ask.
+The **active child** is the one child a request is about. The first case that fits decides it:
+
+- **During a ticket** → the ticket's repository.
+- **In a task, outside a ticket** → the task's lead: the repository of the issue, on `issue-<n>`.
+- **With no task and one child on a branch** → that child.
+- **Otherwise** → infer it from the request: a path, a pull request, an issue, a repository named. If the
+  request does not settle it, ask.
 
 A root-relative path in a skill, a rule or a request names a file in the active child. A skill's glossary
 path resolves to `<child>/.agents/GLOSSARY.md`. A path meant for home itself says so. Run `git`, `gh` and
 package-manager commands from the active child's directory.
 
-"The branch" in a skill is the active child's branch. A task worktree's home branch only names the worktree. It
-identifies a task only when the task is on home itself.
+"The branch" in a skill is the active child's branch.
+
+**Cut a branch before the first change in a detached child.** For a task, the task skills cut it:
+`./reference/tasks/structure.md` has the names and the steps. For work with no issue, cut a branch named after
+the worktree, from the commit the child is at: `git -C <child> switch -c <worktree>`, with the name of the
+worktree's directory.
+
+**A worktree's name is a label for the session.** `<lead>-issue-<n>` is a branch name and never a worktree
+name. Home's worktree branch takes the worktree's name, so home would read as a task repository of that task.
 
 In a task worktree, keep each Bash call plain: one command, no loop, script or heredoc. The harness refuses a
 command it cannot verify stays inside the worktree. Write and change files with the Write and Edit tools.
 
-Work on home's own files has no active child. There a rule's paths, such as where a new record or
-`CONTEXT.md` is listed, name home's files, and commands run at the home root. A task on home goes through the
-task workflow too: `./reference/tasks/project-home.md` has its branch, its folder and its checks.
+Work on home's own files has no active child. That covers a ticket in home, and a task home leads outside a
+ticket. There a rule's paths, such as where a new record or `CONTEXT.md` is listed, name home's files, and
+commands run at the home root. A task with home among its repositories goes through the task workflow too:
+`./reference/tasks/project-home.md` has its branch, its folder and its checks.
 
 The active child sets the default, not a boundary. When a skill names another child or a folder outside
 home, as `resolve-config-request` does with the `frontend-configs` checkout, use it as named.

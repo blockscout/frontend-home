@@ -45,6 +45,9 @@ below is the child's tree, and every `git` and `gh` command runs in the child's 
 the resolver each get `--child <name>`, never a default of their own to work out. A PR of home itself runs
 with `--child home`, and the tree is then the home worktree.
 
+**A spanning task gets one run of the loop per pull request**, each with its own child. Name the child or
+give the PR url there: several task repositories at the session's root do not settle the child by themselves.
+
 **The reviewer file is the provider seam.** Everything specific to one provider — binary, flags, failure
 signals — lives in `reviewers/<name>.md`, and the reviewer's **tag** is its name. What every provider
 shares — the background run, its time limit, the polling, the table that decides a run, the retry — is

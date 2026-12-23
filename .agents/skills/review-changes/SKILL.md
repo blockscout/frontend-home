@@ -54,22 +54,26 @@ processes (a reviewer CLI, subagents) and every one of them has to land in the s
   1. A PR or comment url among the inputs → the child whose repository in home's `children.txt` is the
      url's `owner/repo`, or `home` when that is home's own repository (`gh repo view` at the session's
      root). A url of any other repository stops the run.
-  2. One child directory present at the session's root, as a task worktree made for one child has → that
-     child. Home's `scripts/children.sh` prints the names to look for.
-  3. The active child, as home's `.agents/AGENTS.md` infers it from the request. A request about home's
-     own files settles on `home`.
+  2. One task repository at the session's root → that repository. The task repositories are the children on
+     a branch, and `home` when home's own branch is `issue-<number>` or `<lead>-issue-<number>`. Home's
+     `scripts/children.sh` prints the children, and `git -C <child> branch --show-current` prints nothing
+     for a detached one. Several task repositories do not settle it: go to the next probe.
+  3. The active child, as home's `.agents/AGENTS.md` gives it. A request about home's own files settles on
+     `home`.
 
   When none of them settles on one child, ask. A headless run has nobody to ask and stops.
 - **Every `git`, `gh` and `pnpm` command in this skill and its supporting files runs in the child's
   directory.** Run at the home root, the same command reads home's branch, home's tree and home's pull
   request.
-- **A path written from the root is from the child's root**: the task folder, the spec, the review file,
-  `.agents/rules/`, a finding's `path:line`. A relative link, such as [`axes.md`](axes.md), is a home file
-  beside this one.
+- **A path written from the root is from the child's root**: `.agents/rules/`, a finding's `path:line`. A
+  relative link, such as [`axes.md`](axes.md), is a home file beside this one.
+- **The task folder is in the lead**, with the spec and the review file. Step 1 finds it. In a task in one
+  repository the lead is the child.
 - **Every subagent is given the child's name and absolute path** with its brief, so it does not work out
   the repository for itself.
 - **Any other child present is another repository.** Leave its files out of the review and out of the
-  fixes, and do not cite them as precedent.
+  fixes, and do not cite them as precedent. The one exception is the diff of another task repository of a
+  spanning task, which step 1 lists for the Spec axis to read.
 
 **`--child home` reviews home itself.** `home` is a reserved name, and `children.txt` never lists it. The
 repository is home and its directory is the session's root. Wherever the review skills and their supporting
@@ -136,10 +140,26 @@ Collect, in the review's own context:
   ```
 - The documents: home's [`delegation.md`](../../reference/delegation.md) with the child's
   `delegation-local.md`, and those under `## Documents` of `SKILL-local.md`, when it has that section.
-- The task folder and its spec, when this is a task PR. The folder comes off the branch name:
-  `issue-<number>` → `.agents/tasks/<number>-<slug>/`, and the spec is `spec.md` in it. A task with no folder is
-  normal: see "Not every task needs a spec" in [`README.md`](../../reference/tasks/README.md). Only the `md`
-  output stops without one.
+- The task folder and its spec, when the child's branch is a task's. The folder comes off the branch name, by
+  "Find the task from a branch" in [`structure.md`](../../reference/tasks/structure.md):
+
+  | The child's branch | The task folder |
+  | --- | --- |
+  | `issue-<number>` | the child's `.agents/tasks/<number>-<slug>/` |
+  | `<lead>-issue-<number>` | the same path in the lead's checkout at the session's root |
+
+  The spec is `spec.md` in it. A task with no folder is normal: see "Not every task needs a spec" in
+  [`README.md`](../../reference/tasks/README.md). Only the `md` output stops without one.
+- The other task repositories, when the spec has the `Task repositories` table. For each row that is not the
+  child, note its checkout at the session's root and the command that prints its diff:
+
+  ```bash
+  git -C <checkout> symbolic-ref --short refs/remotes/origin/HEAD   # its remote main branch
+  git -C <checkout> diff <remote main>...<branch>                    # <branch> from the row
+  ```
+
+  A repository that has no such branch yet has no diff. These diffs are read to judge a requirement and
+  nothing else: every finding is on the child's own diff.
 
 Where the table says to run the checks, run them yourself rather than taking "checks pass" on trust —
 verifying that claim is most of what a review is worth. There are two kinds, each in the child's own rule and each
@@ -158,10 +178,11 @@ are in hand, and the diff is known non-empty.
 ## 2. Round `first` — spawn the axes
 
 Send **one** message with the `general-purpose` subagents the change actually has axes for. Each gets: the
-child's name and absolute path, the scope, the base ref, the touched-file list plus untracked files, the spec
-path when one resolved and the ticket when the run has one, the paths of the child's local files (or that it has
-none) and of the documents, the check output as established fact, and [`axes.md`](axes.md) — its
-own brief, the finding shape and the per-finding cap all live there.
+child's name and absolute path, the scope, the base ref, the touched-file list plus untracked files, the spec's
+absolute path when one resolved and the ticket when the run has one, the paths of the child's local files (or
+that it has none) and of the documents, the check output as established fact, and [`axes.md`](axes.md) — its
+own brief, the finding shape and the per-finding cap all live there. The Spec axis also gets the other task
+repositories step 1 listed, each with its diff command.
 
 **The spec axis is gated on a spec existing.** Plenty of changes have none — work done outside the task
 workflow, and a task finished inside its own grilling session. Confirm the spec file is there before dispatching. With no spec, run the **two** other

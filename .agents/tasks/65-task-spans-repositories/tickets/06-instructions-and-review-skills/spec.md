@@ -14,24 +14,24 @@ may read the other task repositories' diffs.
 
 ## Acceptance criteria
 
-- [ ] `.agents/AGENTS.md` says that the task repositories of a worktree are the children on a branch, and no
+- [x] `.agents/AGENTS.md` says that the task repositories of a worktree are the children on a branch, and no
   longer infers the child from the one child inside (FR 24).
-- [ ] The active child stays one: the ticket's repository during a ticket, the lead outside one.
-- [ ] `.agents/AGENTS.md` says that for work with no issue a branch named after the worktree is cut before
+- [x] The active child stays one: the ticket's repository during a ticket, the lead outside one.
+- [x] `.agents/AGENTS.md` says that for work with no issue a branch named after the worktree is cut before
   the first change in a detached child, from the commit the child is at (FR 25).
-- [ ] The instructions say that `<lead repository name>-issue-<n>` is a branch name and never a worktree name.
-- [ ] `review-changes` deduces the child from the children on a branch, where it read the one child directory
+- [x] The instructions say that `<lead repository name>-issue-<n>` is a branch name and never a worktree name.
+- [x] `review-changes` deduces the child from the children on a branch, where it read the one child directory
   present. Several children on a branch do not settle it, and the next probe or the question decides.
   `--child` stays an input (FR 24).
-- [ ] `review-changes` finds the task from either branch form, and reads the spec in the lead for a pull
+- [x] `review-changes` finds the task from either branch form, and reads the spec in the lead for a pull
   request outside it (FR 19).
-- [ ] `review-changes` may read the diffs of the other task repositories to judge a requirement, and raises
+- [x] `review-changes` may read the diffs of the other task repositories to judge a requirement, and raises
   findings only on its own pull request (FR 19).
-- [ ] `review-loop` and `resolve-review` say nothing that contradicts the two criteria above.
-- [ ] The onboarding check of `add-child` does not rely on the worktree name to get the child.
-- [ ] For a task in one repository, a review finds the same child, the same spec and the same diff as today
+- [x] `review-loop` and `resolve-review` say nothing that contradicts the two criteria above.
+- [x] The onboarding check of `add-child` does not rely on the worktree name to get the child.
+- [x] For a task in one repository, a review finds the same child, the same spec and the same diff as today
   (FR 21).
-- [ ] `pnpm lint:doc-links`, `pnpm lint:skill-links` and `pnpm lint:cspell` pass.
+- [x] `pnpm lint:doc-links`, `pnpm lint:skill-links` and `pnpm lint:cspell` pass.
 
 ## Details
 
@@ -40,8 +40,8 @@ instructions ask.
 
 ## Leaf worklist
 
-- [ ] 1 `[agent]` Rewrite "Work in the active child" in `.agents/AGENTS.md`
-- [ ] 2 `[agent]` Change the child probes of `review-changes`
-- [ ] 3 `[agent]` Change the spec lookup of `review-changes`, add the other repositories' diffs, and bring
+- [x] 1 `[agent]` Rewrite "Work in the active child" in `.agents/AGENTS.md`
+- [x] 2 `[agent]` Change the child probes of `review-changes`
+- [x] 3 `[agent]` Change the spec lookup of `review-changes`, add the other repositories' diffs, and bring
   `review-loop` and `resolve-review` in line
-- [ ] 4 `[agent]` Fix the onboarding check of `add-child`
+- [x] 4 `[agent]` Fix the onboarding check of `add-child`

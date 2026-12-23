@@ -5,7 +5,7 @@ and ignore the others. The orchestrator has already given you the child, the sco
 touched files (untracked included), the child's local files and documents, and the check results — those
 are established fact, so do not re-run them. The change is in the child: run `git` in its directory and
 read every root-relative path below from its root. Any other child present in home is another repository:
-leave its files out of the review, and do not cite them as precedent.
+leave its files out of the review, and do not cite them as precedent. The Spec axis has the one exception.
 
 A **local file** is what the child adds to one file of this skill: `<file>-local.md` in the child's
 `.agents/skills/review-changes/`. Whenever you read a file of this skill, read its local file too when
@@ -34,6 +34,14 @@ turn and report whether the diff actually satisfies it, quoting the requirement 
 report what the requirements don't cover: behaviour in the diff the spec never asked for, and requirements
 that look implemented but are implemented wrongly. Anything the spec's **Out of scope** section names is
 not a finding.
+
+The spec is in the task's lead, which may be another repository than the child. In a spanning task the
+orchestrator also lists the other task repositories, each with the command that prints its diff. A
+requirement can be met there, in part or in whole:
+
+- Before you report a requirement as missing or wrong, read the diff of each listed repository.
+- Raise a finding only on the child's diff. Every `location` is a path in the child.
+- Leave a defect in another repository's diff to that repository's own review.
 
 ## Standards axis
 
