@@ -34,6 +34,26 @@ rules load for the files they match.
 A skill that is a symlink in `.agents/skills/` is a child's skill: see
 [Child skills](./README.md#child-skills) before editing one.
 
+## A child's category
+
+Each child in `children.txt` is `product` or `tooling`. A `product` child ships a product, and a `tooling`
+child is the tooling around one. Home itself is `tooling`. At the home root,
+`scripts/children.sh --category <category>` prints the children of one.
+
+## A frozen child
+
+A child marked `frozen` in `children.txt` has no further development planned, and home brings nothing new
+into it. `scripts/children.sh --frozen` prints the frozen children. Before the first change in a child, check
+whether it is one. In a frozen child:
+
+- **The pin of home stays at its commit.** Leave `pnpm home:bump` alone. The child takes no new tool, config
+  or gate from home.
+- **The agent setup stays as it is**: its skills, its rules, its local parts and its `.agents/tasks/` folder,
+  absent ones included. `add-child` only reports there.
+- **Its own work goes on**: a bug fix, a bump of its own dependencies, a release, a new issue.
+- **A task that needs a spec stops.** The spec would add the task folder. Ask the developer whether to remove
+  `frozen` from the child's line first.
+
 ## Per-directory context
 
 - `tools/doc-links/` — the doc-link checker.

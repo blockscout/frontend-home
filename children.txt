@@ -1,7 +1,10 @@
-# The children: project repositories cloned inside home, one per line as `<name> <repository URL>`.
-# The name is the directory the child is cloned into. Read through scripts/children.sh.
-frontend git@github.com:blockscout/frontend.git
-app-sdk git@github.com:blockscout/app-sdk.git
-frontend-configs git@github.com:blockscout/frontend-configs.git
-autoscout-frontend git@github.com:blockscout/autoscout-frontend.git
-honk git@github.com:blockscout/honk.git
+# The children: project repositories cloned inside home, one per line as
+# `<name> <repository URL> <category> [frozen]`. Read through scripts/children.sh.
+# The name is the directory the child is cloned into.
+# The category is `product` for a repository that ships a product, and `tooling` for the tooling around one.
+# `frozen` marks a child that home brings nothing new into (.agents/AGENTS.md, "A frozen child").
+frontend git@github.com:blockscout/frontend.git product
+app-sdk git@github.com:blockscout/app-sdk.git product frozen
+frontend-configs git@github.com:blockscout/frontend-configs.git tooling
+autoscout-frontend git@github.com:blockscout/autoscout-frontend.git product
+honk git@github.com:blockscout/honk.git tooling

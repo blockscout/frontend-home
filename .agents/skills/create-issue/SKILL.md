@@ -87,14 +87,14 @@ If the repo has a row in the table, add the new issue to that project board. Bef
 
 | Repo | Owner | Project number |
 |---|---|---|
-| `blockscout/frontend-home`, and every repository in home's `children.txt` | `blockscout` | 6 |
+| The repository of a `product` child: one that home's `scripts/children.sh --category product` prints | `blockscout` | 6 |
 | `blockscout/blockscout` | `blockscout` | 8 |
 
 ```bash
 gh project item-add <number> --owner <owner> --url <issue-url>
 ```
 
-Any other repo skips the board. A board failure does not undo the issue — report it and still show the issue link.
+Any other repo skips the board. Home's own repository and the repository of a `tooling` child are among them. A board failure does not undo the issue — report it and still show the issue link.
 
 Show a clickable Markdown link to the new issue, with its repository, type and labels (or "None") on one line. The skill is done — no grilling, speccing, or implementing unless they ask in a follow-up.
 

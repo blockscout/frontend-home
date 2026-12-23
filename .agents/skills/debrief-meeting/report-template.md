@@ -22,7 +22,7 @@ to list is dropped. An issue is written with its child, as `frontend#3855`.
 - <child>#<issue>: inbox written into a checkout with uncommitted changes
 
 ## Excluded
-<topic> (<product>: <no child | no task workflow in <child>>); <topic> (no product matches)
+<topic> (<product>: <no child | <child> is tooling | <child> is frozen | no task workflow in <child>>); <topic> (no product matches)
 
 ## Failed
 - <write>: <error>. <what the developer does instead, the composed Slack text included when the send failed>
