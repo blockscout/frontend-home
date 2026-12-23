@@ -97,8 +97,8 @@ Terms used below:
     that worktree is on.
 24. The task repositories of a worktree are the children on a branch. Home's instructions and the review
     skills infer the child from that, where they inferred it from the one child inside.
-25. For work with no issue, a branch named after the worktree is cut from the remote main branch before the
-    first change in a detached child.
+25. For work with no issue, a branch named after the worktree is cut before the first change in a detached
+    child, from the commit the child is at.
 26. When a worktree is retired, home's branch named after the worktree goes with it, once home has moved to a
     task branch and that branch holds no commit of its own.
 
