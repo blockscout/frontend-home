@@ -45,7 +45,7 @@ requirement can be met there, in part or in whole:
 
 ## Standards axis
 
-Read the rules matching the touched file types, the child's `.agents/rules/*.md` and home's in
+Read the rules whose `paths` match a touched file, the child's `.agents/rules/*.md` and home's in
 [`../../rules/`](../../rules/), every `CONTEXT.md` for directories the diff touches, the documents the
 orchestrator gave you, and **one** smell baseline with its local file, picked by what the diff touches:
 

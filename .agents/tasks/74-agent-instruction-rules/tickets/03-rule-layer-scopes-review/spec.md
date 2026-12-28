@@ -16,22 +16,22 @@ This is requirements 1 to 6 of the spec.
 
 ## Acceptance criteria
 
-- [ ] `.agents/rules/agent-docs.md` exists. Its `paths` and `globs` match a file under a `.agents` folder at
+- [x] `.agents/rules/agent-docs.md` exists. Its `paths` and `globs` match a file under a `.agents` folder at
       any depth, so a file of home and a file of a child both match.
-- [ ] `.cursor/rules/agent-docs.mdc` links to it.
-- [ ] The rule says that it does not bind a task folder or a decision record.
-- [ ] The rule states each of the eight statements of requirement 2, and the one exception of requirement 3.
-- [ ] The rule follows its own statements.
-- [ ] `.agents/README.md` has the layer scopes: for each of the seven layers of requirement 5, what it holds
+- [x] `.cursor/rules/agent-docs.mdc` links to it.
+- [x] The rule says that it does not bind a task folder or a decision record.
+- [x] The rule states each of the eight statements of requirement 2, and the one exception of requirement 3.
+- [x] The rule follows its own statements.
+- [x] `.agents/README.md` has the layer scopes: for each of the seven layers of requirement 5, what it holds
       and what it must not hold.
-- [ ] `.agents/skills/review-changes/prose-smells.md` says that a defect the rule covers is reported as the
+- [x] `.agents/skills/review-changes/prose-smells.md` says that a defect the rule covers is reported as the
       breach, with no smell label.
-- [ ] `prose-smells.md` keeps its test for picking a file and links to the layer scopes. It has no table of
+- [x] `prose-smells.md` keeps its test for picking a file and links to the layer scopes. It has no table of
       where a fact goes.
-- [ ] The nine smells of `prose-smells.md` are otherwise unchanged.
-- [ ] The Standards axis of `.agents/skills/review-changes/axes.md` has the reviewer read the rule for a diff
+- [x] The nine smells of `prose-smells.md` are otherwise unchanged.
+- [x] The Standards axis of `.agents/skills/review-changes/axes.md` has the reviewer read the rule for a diff
       under `.agents/`, report a breach of it and cite it.
-- [ ] `pnpm lint:doc-links` and `pnpm lint:cspell` pass in home.
+- [x] `pnpm lint:doc-links` and `pnpm lint:cspell` pass in home.
 
 ## Details
 
@@ -49,6 +49,6 @@ This is requirements 1 to 6 of the spec.
 
 ## Leaf worklist
 
-- [ ] 1 `[agent]` Write the rule and its Cursor link
-- [ ] 2 `[agent]` Write the layer scopes in the README
-- [ ] 3 `[agent]` Point the prose smell baseline and the Standards axis at the rule and the layer scopes
+- [x] 1 `[agent]` Write the rule and its Cursor link
+- [x] 2 `[agent]` Write the layer scopes in the README
+- [x] 3 `[agent]` Point the prose smell baseline and the Standards axis at the rule and the layer scopes

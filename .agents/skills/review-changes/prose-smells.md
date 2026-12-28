@@ -19,6 +19,9 @@ Three rules bind the baseline, mirroring `smells.md`:
   reference, and flagged every path written short; cspell already ran. Their findings are facts, not smells —
   neither a dead reference nor a shorthand path is ever a finding here.
 
+**The rule for agent documents comes before the smells.** A defect that
+[`agent-docs.md`](../../rules/agent-docs.md) covers is reported as a breach of that rule, with no smell label.
+
 One defect, one label. Duplication and Shotgun Surgery describe the same mess from two directions — pick
 the sharper one.
 
@@ -56,23 +59,11 @@ the sharper one.
 ## Picking the file
 
 Divergent Change is the smell this repo gets wrong most, because two files can each plausibly hold a fact.
-Resolve it by matching **invalidation triggers** — what would make someone edit this file at all:
+Resolve it by matching **invalidation triggers** — what would make someone edit this file at all. Then
+check the file you picked against the [layer scopes](../../README.md#layer-scopes).
 
-| File | Edited when | Answers |
-| --- | --- | --- |
-| `.agents/AGENTS.md` | the repo gains something worth knowing about | *what exists, where do I read it?* |
-| `.agents/rules/*.md` | a coding convention changes | *how do I write the code?* |
-| a skill's `SKILL.md` | that workflow's steps change | *what do I do, in what order?* |
-| `delegation.md`, or a child's `delegation-local.md` | agent capability or trust changes | *may an agent do this?* |
-| home's `reference/tasks/*.md` | the task workflow changes | *how does a task reach a merged PR?* |
+A consequence worth flagging as a finding:
 
-The child's local file adds the rows for its own documents, and its own consequences.
-
-Consequences worth flagging as a finding:
-
-- **`AGENTS.md` carries pointers, never mechanics.** It is always-loaded, so every session pays for it —
-  including the majority that never touch the thing being explained. A *how* there is misfiled by
-  construction.
 - **A statement naming a spec artefact** — ticket, leaf, tag, checkbox, breakdown — belongs to the workflow
   documents, not to `delegation.md`, whose lists must read correctly in a repository that never adopted the
   workflow.

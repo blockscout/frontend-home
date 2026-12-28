@@ -11,6 +11,22 @@ Every agent document in home has one source here. Claude Code and Cursor reach i
 | `reference/*.md` | Documents read on demand: the team roster, the Slack rules, the contract for a run by Honk, the delegation boundary | A pointer from `AGENTS.md` or a skill. `.claude/reference` links here, so that a relative link in a skill resolves from `.claude/skills/` too |
 | `reference/tasks/*.md` | The task workflow: its lifecycle, its concepts, the layout of a task folder, its branches, the facts a child gives | The task skills |
 
+## Layer scopes
+
+Each layer holds one kind of fact. A fact goes in the layer that holds its kind.
+
+| Layer | Holds | Must not hold |
+|---|---|---|
+| The always-loaded instructions, `AGENTS.md` | What a session needs before it knows its work: which repository a request is about, and one pointer per document that only some sessions open | A procedure, a definition, or a fact that only some sessions need. Every session pays for each line |
+| The glossary, `rules/glossary.md` | One sentence per term that more than one file uses, with a link to the section that holds the rules for the term | A rule for a term. A term that one file uses, which that file defines |
+| A rule, `rules/*.md` | How the files that match its patterns are written | A step of a workflow. A fact that a session needs while it reads no matching file |
+| The concept document, `reference/tasks/concepts.md` | What the parts of the task workflow mean, and the rules that follow from that model | Where a file is and who writes it. A step of a skill |
+| The layout document, `reference/tasks/structure.md` | Where each file of a task is, who writes it and how mutable it is | What a file means. A step of a skill |
+| A shared procedure or script, in `reference/` or in home's `scripts/` | The steps or the contract that more than one skill uses, written once | A step that one skill takes. What one caller adds to the procedure |
+| A skill, `skills/<name>/` | Its own steps in order, and the facts that it alone needs | A fact that another file needs too: a definition, a contract, a procedure that another skill also runs |
+
+A local rule or a local part is in the layer of the home file it adds to.
+
 ## The rules contract
 
 Claude Code and Cursor discover rules differently, so a rule file carries frontmatter for both. Each tool
@@ -99,9 +115,10 @@ sends the reader there.
 - **A child adds to one in a local part at the same path**, `.agents/reference/<path>/<file>-local.md`. It follows
   the rules for a local part of a skill: it adds and never replaces, the home document or the skill that needs it
   names it, and a child without one never stops a run.
-- **A child's file names it by name**, as "home's `TEAM.md`". A path out of the child fails the child's
-  `doc-links` run, and home's run judges a child's file against the child's files only. Nothing checks the
-  name, so a rename here takes a search of every child.
+- **A child's file names it by name**, as "home's `TEAM.md`": the
+  [one exception](rules/agent-docs.md#the-one-exception-a-childs-file-names-a-home-document) to linking. Home's
+  `doc-links` run judges a child's file against the child's files only, and nothing checks the name. A rename
+  here takes a search of every child.
 
 ## Child skills
 
