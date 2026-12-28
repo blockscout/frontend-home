@@ -17,14 +17,14 @@ then proven by `pnpm lint:doc-links`.
 
 ## Acceptance criteria
 
-- [ ] An in-page anchor link that matches a heading of its own file gives no finding.
-- [ ] An in-page anchor link that matches no heading of its own file gives one finding. Its message tells an
+- [x] An in-page anchor link that matches a heading of its own file gives no finding.
+- [x] An in-page anchor link that matches no heading of its own file gives one finding. Its message tells an
       in-page anchor from an anchor in another file.
-- [ ] A file reached through a symlink is checked against its own headings.
-- [ ] The specs of `tools/doc-links/` cover the three cases above.
-- [ ] `pnpm lint:doc-links` passes in home. An in-page anchor of home that the new check reports is fixed in
+- [x] A file reached through a symlink is checked against its own headings.
+- [x] The specs of `tools/doc-links/` cover the three cases above.
+- [x] `pnpm lint:doc-links` passes in home. An in-page anchor of home that the new check reports is fixed in
       the file that holds it.
-- [ ] `pnpm lint:tsc`, `pnpm test tools/doc-links`, `pnpm test:code-complexity` and
+- [x] `pnpm lint:tsc`, `pnpm test tools/doc-links`, `pnpm test:code-complexity` and
       `pnpm test:mutation-testing` pass.
 
 ## Details
@@ -37,6 +37,6 @@ then proven by `pnpm lint:doc-links`.
 
 ## Leaf worklist
 
-- [ ] 1 `[agent]` Check an in-page anchor link in the checker, with its specs
-- [ ] 2 `[agent]` Fix the in-page anchors of home that the check reports
-- [ ] 3 `[agent]` Run the complexity gate and the mutation gate, and strengthen the specs they fail
+- [x] 1 `[agent]` Check an in-page anchor link in the checker, with its specs
+- [x] 2 `[agent]` Fix the in-page anchors of home that the check reports
+- [x] 3 `[agent]` Run the complexity gate and the mutation gate, and strengthen the specs they fail

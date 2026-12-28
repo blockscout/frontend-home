@@ -85,6 +85,44 @@ describe('the four reported classes', () => {
   });
 });
 
+describe('an in-page anchor', () => {
+  it('accepts an anchor that matches a heading of its own file, case-insensitively', async() => {
+    expect(await messagesFor('# The pause', 'See [the pause](#The-Pause).')).toEqual([]);
+  });
+
+  it('reports an anchor that matches no heading of its own file', async() => {
+    expect(await messagesFor('# The pause', 'See [the resume](#the-resume).'))
+      .toEqual([ 'heading anchor not found in this file: #the-resume' ]);
+  });
+
+  it('is not satisfied by a heading of another file', async() => {
+    write('.agents/rules/docs.md', '# What earns a line');
+
+    expect(await messagesFor('See [docs](./rules/docs.md) and [the line](#what-earns-a-line).'))
+      .toEqual([ 'heading anchor not found in this file: #what-earns-a-line' ]);
+  });
+
+  describe('in a file reached through a symlink', () => {
+    const ENTRY = 'CLAUDE.md';
+
+    async function findingsForEntry(...lines: ReadonlyArray<string>): ReturnType<typeof checkFile> {
+      write(DOC, lines.join('\n'));
+      fs.symlinkSync(path.join(root, DOC), path.join(root, ENTRY));
+      return checkFile(repo, ENTRY);
+    }
+
+    it('accepts an anchor that matches a heading of the file', async() => {
+      expect(await findingsForEntry('# The pause', 'See [the pause](#the-pause).')).toEqual([]);
+    });
+
+    it('reports an anchor that matches no heading of the file', async() => {
+      expect(await findingsForEntry('# The pause', 'See [the resume](#the-resume).')).toEqual([
+        { file: ENTRY, line: 2, message: 'heading anchor not found in this file: #the-resume' },
+      ]);
+    });
+  });
+});
+
 describe('a child cloned inside the repository', () => {
   beforeEach(() => {
     const files = [ '.agents/GLOSSARY.md', 'docs/ENVS.md' ];
@@ -129,7 +167,9 @@ describe('what is not a reference', () => {
     [ 'a table-row arrow', [ '| Pattern | Output |', '| --- | --- |', '| `src/api/types.ts` | → `src/api/gone.ts` |' ] ],
     [ 'a backtick span that is not a path', [ 'Set `someConfigKey`, `a.b.c` and `no-slash-here`.' ] ],
     [ 'bracket text without a slash or an extension', [ 'See [just prose](notafile).' ] ],
-    [ 'a protocol or in-page link', [ '[web](https://example.com), [mail](mailto:a@b.c), [top](#heading)' ] ],
+    [ 'a protocol link', [ '[web](https://example.com), [mail](mailto:a@b.c)' ] ],
+    [ 'a link to the top of its own file', [ '[top](#)' ] ],
+    [ 'an in-page anchor with a placeholder', [ '[a section](#<slug>)' ] ],
     [ 'a backtick span containing whitespace', [ 'Run `node src/api/gone.ts --flag`.' ] ],
     [ 'a slash-bearing span with no file extension', [ 'The request runs through `src/api/resources`.' ] ],
     [ 'a path naming a shape rather than a location', [ 'Every slice has a `types/api.ts`.' ] ],

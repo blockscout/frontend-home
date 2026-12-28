@@ -15,6 +15,7 @@ export interface Finding {
 
 interface LineContext {
   readonly repo: RepoIndex;
+  readonly realPath: string;
   readonly realDir: string;
 }
 
@@ -37,8 +38,19 @@ function checkBacktickPath(ctx: LineContext, target: string): string | undefined
   return isReference ? `path reference does not exist: ${ target }` : undefined;
 }
 
+const hasHeading = async(absPath: string, anchor: string): Promise<boolean> =>
+  (await headingSlugs(absPath)).has(anchor.toLowerCase());
+
+async function checkInPageAnchor(ctx: LineContext, target: string): Promise<string | undefined> {
+  const anchor = target.slice(1);
+  if (!anchor || await hasHeading(ctx.realPath, anchor)) return undefined;
+
+  return `heading anchor not found in this file: ${ target }`;
+}
+
 async function checkLink(ctx: LineContext, target: string): Promise<string | undefined> {
-  if (/^(?:https?:|mailto:|#)/.test(target) || isPlaceholder(target)) return undefined;
+  if (/^(?:https?:|mailto:)/.test(target) || isPlaceholder(target)) return undefined;
+  if (target.startsWith('#')) return checkInPageAnchor(ctx, target);
 
   const [ filePart, anchor ] = target.split('#');
   // A link with neither a slash nor a file extension is prose in brackets, not a path.
@@ -48,8 +60,7 @@ async function checkLink(ctx: LineContext, target: string): Promise<string | und
   if (!resolved) return `link target does not exist: ${ target }`;
   if (!anchor || !resolved.endsWith('.md')) return undefined;
 
-  const slugs = await headingSlugs(resolved);
-  return slugs.has(anchor.toLowerCase()) ? undefined : `heading anchor not found in target: ${ target }`;
+  return await hasHeading(resolved, anchor) ? undefined : `heading anchor not found in target: ${ target }`;
 }
 
 async function checkLine(ctx: LineContext, rawLine: string): Promise<Array<string>> {
@@ -72,7 +83,7 @@ async function checkLine(ctx: LineContext, rawLine: string): Promise<Array<strin
 export async function checkFile(repo: RepoIndex, fileRel: string): Promise<Array<Finding>> {
   const absPath = path.join(repo.root, fileRel);
   const realPath = await realpath(absPath);
-  const ctx: LineContext = { repo: indexFor(repo, realPath), realDir: path.dirname(realPath) };
+  const ctx: LineContext = { repo: indexFor(repo, realPath), realPath, realDir: path.dirname(realPath) };
   const lines = withoutFences(await readFile(absPath, 'utf8'));
 
   const findings: Array<Finding> = [];
