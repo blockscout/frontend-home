@@ -2,17 +2,21 @@
 
 # WorktreeCreate hook. Makes a task worktree: a home worktree at .claude/worktrees/<name> with child
 # worktrees inside it, so the worktree mirrors the home layout and every relative path keeps working.
-# The name decides which children are inside, and scripts/task-worktree.sh makes the worktree.
+# scripts/task-worktree.sh makes the worktree.
 #
-#   <child>-<rest>   that child only, on branch <rest>: the local branch when the child has one, else a
-#                    new one tracking origin/<rest> when the remote has it, else a new one cut from the
-#                    child's remote main branch. The longest child name that prefixes the name wins.
-#   any other name   every child present in the home checkout the session runs in, each on a branch
-#                    <name> cut from that copy's HEAD. A subagent's generated name lands here, which
-#                    gives it the children of its parent session.
+# The worktree holds every child that is cloned in the home checkout the session runs in, each detached.
+# That checkout decides the commit:
+#
+#   the main clone    each child is at its remote main branch, fetched first. A fetch that fails is not
+#                     an error: the branch is read as it is.
+#   a task worktree   each child is at the commit its copy in that worktree is on. A subagent's worktree
+#                     lands here, which gives it the commits of its parent session.
+#
+# The name picks no child and no branch of a child. A branch is cut later, in the children the work is in.
 #
 # The home worktree is on a branch <name>, cut from the session's home HEAD. An existing worktree is
-# reopened: whatever is already there is left alone and only the missing parts are made.
+# reopened: whatever is already there is left alone, branches included, and only the missing parts are
+# made. A child it lost comes back detached, and its branch is still in the child's repository.
 #
 # Claude Code serves `--worktree`, EnterWorktree and `isolation: worktree` through this one hook, and
 # reads the last line of stdout as the worktree path. Everything else goes to stderr.
@@ -59,25 +63,38 @@ session_root() {
   printf '%s\n' "$home"
 }
 
+# The ref of a child's remote main branch.
+remote_main() {
+  if ref=$(git -C "$1" symbolic-ref --quiet refs/remotes/origin/HEAD 2>/dev/null); then
+    printf '%s\n' "$ref"
+    return
+  fi
+  for ref in refs/remotes/origin/main refs/remotes/origin/master; do
+    if git -C "$1" show-ref --verify --quiet "$ref"; then
+      printf '%s\n' "$ref"
+      return
+    fi
+  done
+  return 1
+}
+
 from=$(session_root "$cwd")
 children=$("$here/scripts/children.sh" | cut -d ' ' -f 1)
 
-picked=''
-for child in $children; do
-  case $name in
-    "$child"-?*) [ "${#child}" -le "${#picked}" ] || picked=$child ;;
-  esac
-done
-
-if [ -n "$picked" ]; then
-  # The child comes from the main clone, whichever checkout the session runs in.
-  session_head=$(git -C "$from" rev-parse --verify --quiet HEAD) || die "no commit is checked out in $from"
-  exec "$here/scripts/task-worktree.sh" create "$name" --home-base "$session_head" "$picked:${name#"$picked"-}" >&3
+set --
+# Only the main clone has its git directory as the common one.
+if [ "$(git -C "$from" rev-parse --absolute-git-dir)" = "$home_common" ]; then
+  for child in $children; do
+    [ -e "$from/$child/.git" ] || continue
+    ref=$(remote_main "$from/$child") ||
+      die "$child has no remote main branch (origin/HEAD, origin/main, origin/master)"
+    set -- "$@" "$child@$ref"
+  done
+  exec "$here/scripts/task-worktree.sh" create "$name" --fetch "$@" >&3
 fi
 
-set --
 for child in $children; do
   [ -e "$from/$child/.git" ] || continue
-  set -- "$@" "$child:$name:HEAD"
+  set -- "$@" "$child@HEAD"
 done
 exec "$here/scripts/task-worktree.sh" create "$name" --from "$from" "$@" >&3

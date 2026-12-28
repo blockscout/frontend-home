@@ -17,7 +17,7 @@ Checks run for the current `HEAD` is green. Otherwise it stops with a report. Th
 makes alone is a `needs-human` finding, from the review or from a CI fix: that pauses the round for the
 developer.
 
-In the task workflow `finalize-task` hands off here after the PR is flipped to ready. The skill
+In the task workflow `finalize-task` hands off here once the PR is ready for review. The skill
 also runs by hand on any open PR; `create-pr` never offers it.
 
 ## Inputs
@@ -44,6 +44,9 @@ probe that deduces it and the rules, and they bind this file and [`ci-fixes.md`]
 below is the child's tree, and every `git` and `gh` command runs in the child's directory. The reviewer and
 the resolver each get `--child <name>`, never a default of their own to work out. A PR of home itself runs
 with `--child home`, and the tree is then the home worktree.
+
+**A spanning task gets one run of the loop per pull request**, each with its own child. Name the child or
+give the PR url there: several task repositories at the session's root do not settle the child by themselves.
 
 **The reviewer file is the provider seam.** Everything specific to one provider — binary, flags, failure
 signals — lives in `reviewers/<name>.md`, and the reviewer's **tag** is its name. What every provider

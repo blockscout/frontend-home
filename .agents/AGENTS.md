@@ -5,25 +5,36 @@ The project repositories, the **children**, are cloned inside it and gitignored.
 
 ## Work in the active child
 
-The **active child** is the child a request is about:
+A task worktree holds every child, each detached until work starts in it. A child on a branch is one that
+work has started in. At the root, `./scripts/task.sh resolve` prints the task those branches name: its lead and
+its task repositories, home among them when it is one. `./reference/tasks/concepts.md` defines the terms.
 
-- In a task worktree with one child inside, it is that child.
-- Otherwise, infer it from the request: a path, a pull request, an issue, a repository named. If the request
-  does not settle it, ask.
+The **active child** is the one child a request is about. The first case that fits decides it. A case that
+gives home gives no active child, and the paragraph on home's own files below applies:
+
+- **During a ticket** → the ticket's repository.
+- **In a task, outside a ticket** → the task's lead.
+- **With no task and one child on a branch** → that child.
+- **Otherwise** → infer it from the request: a path, a pull request, an issue, a repository named. If the
+  request does not settle it, ask.
 
 A root-relative path in a skill, a rule or a request names a file in the active child. A skill's glossary
 path resolves to `<child>/.agents/GLOSSARY.md`. A path meant for home itself says so. Run `git`, `gh` and
 package-manager commands from the active child's directory.
 
-"The branch" in a skill is the active child's branch. A task worktree's home branch only names the worktree. It
-identifies a task only when the task is on home itself.
+"The branch" in a skill is the active child's branch.
+
+**Cut a branch before the first change in a detached child.** For a task, the task skills cut it
+(`./reference/tasks/branches.md`). For work with no issue, cut a branch named after the worktree's directory,
+from the commit the child is at.
 
 In a task worktree, keep each Bash call plain: one command, no loop, script or heredoc. The harness refuses a
 command it cannot verify stays inside the worktree. Write and change files with the Write and Edit tools.
 
-Work on home's own files has no active child. There a rule's paths, such as where a new record or
-`CONTEXT.md` is listed, name home's files, and commands run at the home root. A task on home goes through the
-task workflow too: `./reference/tasks/project-home.md` has its branch, its folder and its checks.
+Work on home's own files has no active child. That covers a ticket in home, and a task home leads outside a
+ticket. There a rule's paths, such as where a new record or `CONTEXT.md` is listed, name home's files, and
+commands run at the home root. A task with home among its repositories goes through the task workflow too:
+`./reference/tasks/project-home.md` has home's facts and its checks.
 
 The active child sets the default, not a boundary. When a skill names another child or a folder outside
 home, as `resolve-config-request` does with the `frontend-configs` checkout, use it as named.
@@ -51,8 +62,10 @@ in a child, check whether it is one. In a frozen child:
 - **The agent setup stays as it is**: its skills, its rules, its local parts and its `.agents/tasks/` folder,
   absent ones included. `add-child` only reports there.
 - **Its own work goes on**: a bug fix, a bump of its own dependencies, a release, a new issue.
-- **A task that needs a spec stops.** The spec would add the task folder. Ask the developer whether to remove
-  `frozen` from the child's line first.
+- **A task that needs a spec stops when the child is its lead.** The spec would add the task folder. Ask the
+  developer whether to remove `frozen` from the child's line first.
+- **A task led by another repository goes on.** The child is then one of its task repositories and holds no
+  file of the task.
 
 ## Per-directory context
 
@@ -79,6 +92,8 @@ See `./rules/adr.md` when proposing or adding a new record.
   starts inside a child, and why `honk-start` is not linked into home.
 - `adr/0005-layer-shaped-ticket-leaves.md` — why a task's tickets cut vertically while the leaves inside them run
   along layers.
+- `adr/0006-one-lead-for-a-spanning-task.md` — why a task that spans repositories has one lead, and its other
+  branches carry the lead's name.
 
 ## Reference documents
 

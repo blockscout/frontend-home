@@ -1,7 +1,8 @@
 #!/bin/sh
 
 # Retires a task worktree once its work has landed: the child worktrees inside it, their branches, the
-# home worktree and the home worktree's branch. One decision, two hooks:
+# home worktree and the home worktree's branch. When the home worktree has moved to a task branch, the
+# home branch named after the worktree goes too, unless it alone holds its commit. One decision, two hooks:
 #
 #   prune    SessionStart. Every task worktree that is proven and idle is removed, the rest are reported.
 #            `prune --report` lists what would go and removes nothing.
@@ -18,16 +19,18 @@
 #     Pull requests are squash-merged, so the second is the one that fires. An open pull request on the
 #     branch keeps it.
 #
-# One proof is home's own. A mirrored worktree is cut from its parent's HEAD, which is rarely on main,
-# and a subagent's mirror never gets a pull request. Such a child branch is proven when GitHub knows no
-# open pull request for it and its tip is on another branch of the child: deleting it loses a name.
+# One proof is home's own. A worktree made inside a task worktree starts at that worktree's commits,
+# which are rarely on main, and a subagent's worktree never gets a pull request. A child branch cut there
+# is proven when GitHub knows no open pull request for it and its tip is on another branch of the child:
+# deleting it loses a name.
 #
 # Anything unproven is reported and left whole, and every GitHub failure (no gh, offline, rate limit)
 # resolves to keep. A worktree with several children goes only when every one of them is proven. A locked
 # worktree is kept whatever is proven.
 #
 # This hook only decides. `scripts/task-worktree.sh discard` removes, and removes without the proof for
-# a caller that owns the lifecycle of its worktrees.
+# a caller that owns the lifecycle of its worktrees. The branch named after the worktree is its own to
+# judge, in both modes: the proof here is about the branch the home worktree is on.
 #
 # `remove` applies the proof because Claude Code can run the hook unprompted: it looks for changes in
 # the home worktree only, so at the exit of an unnamed session a child's unpushed work is invisible to

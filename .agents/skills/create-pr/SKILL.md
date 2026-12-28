@@ -6,8 +6,10 @@ description: >-
 ---
 # Create PR
 
-The PR is opened in the active child's repository. Work on home's own files has no active child: the PR
-is then home's, and the commands run at the home root.
+The PR is opened in **this repository**: the active child, or home for work on home's own files. A skill that
+hands off here says which repository that is. Invoked by hand, it is the active child that home's instructions
+give. Run every `git` and `gh` command of this skill in this repository's checkout: `<root>/<child>` for a
+child, the home root for home.
 
 ## Prerequisites: GitHub CLI
 
@@ -30,24 +32,58 @@ mode, when the child has one. Each step below names the section it takes from th
 A missing section skips only its own step. A child with no local part has none of the sections, and home
 has no local part. The run goes on either way, and the [report](#finish-all-modes) says what was skipped.
 
+## Find the issue from the branch
+
+[Find the task](../../reference/tasks/branches.md#find-the-task) with `--repository <name>`, where `<name>` is
+this repository's: the child's name, or `frontend-home` for home. The output gives the issue, the **lead**, the
+spec when the task has one, and the task repositories. Exit status 2 means that the branch names no issue.
+
+`<owner>/<repository>` below is the lead's, from its `repository:` line.
+
+**Fetch the issue from the lead**: `gh issue view <number> --repo <owner>/<repository>`. Where the local part
+fetches the issue the branch names, it is this issue, fetched with the same `--repo`.
+
+When this repository is not the lead, `#<number>` belongs to the lead. Fetch it and write it only with the
+lead's `<owner>/<repository>`, never as an issue of this repository.
+
 ## Pick the mode
 
-Check the current branch (`git branch --show-current`) and its open PR
-(`gh pr list --head <BRANCH> --state open`), then:
+Check the branch's open PR (`gh pr list --head <BRANCH> --state open`), then:
 
 - **A. Draft placeholder** — no PR exists and the work is *not done yet*: the branch holds a freshly
   written spec from the task workflow (typically invoked from the `to-spec` skill, or the branch's only
-  changes are under `.agents/tasks/`). The PR is a placeholder for work to come.
+  changes are under `.agents/tasks/`). The PR is a placeholder for work to come. Only the lead gets one.
 - **B. Finalize draft** — a **draft** PR already exists for the branch and the work is done: reached via the
   `finalize-task` handoff (which has just pruned the task folder down to `spec.md`), or the user asks to
   make it ready for review.
-- **C. Regular PR** — no PR exists and the work is already done (a task executed without the spec
-  workflow). This is the classic flow.
+- **C. Regular PR** — no PR exists and the work is already done: a task executed without the spec
+  workflow, or a task repository other than the lead, whose PR opens ready for review once its work is done.
 - A non-draft PR already exists → don't create or update anything; write the description content as a
   summary for the user (per [Write the description](#write-the-description-modes-b-and-c)), tell them the
   PR is already open, and link to it.
 
 If the signals conflict or are ambiguous, ask the user which mode they mean.
+
+## The issue line (all modes)
+
+The body starts with one line naming the issue. The line either closes the issue or says that the PR is part
+of it. A branch that names no issue gets no line.
+
+| Task | Closes | Part of |
+|---|---|---|
+| In one repository | `Resolves #<number>` | never |
+| Spanning | `Resolves <owner>/<repository>#<number>` | `Part of <owner>/<repository>#<number>` |
+
+`<owner>/<repository>` is the lead's, in the lead's own PR too. The first case that fits decides the line:
+
+1. **One `repository:` line** → the task is in one repository, and the PR closes the issue.
+2. **A spec, and lines with a land order** → the PR of the last line closes the issue. Every other PR, the
+   lead's included, is part of it.
+3. **A spec, and lines with `-` for the land order** → the spec lists no other repository, and a branch says
+   there is one. Stop and report the lines and the spec.
+4. **No spec, and the caller gives the closing fact** → the PR closes the issue or is part of it as the caller
+   says.
+5. **No spec and no closing fact** → ask the user whether this PR closes the issue.
 
 ## PR title (all modes)
 
@@ -57,7 +93,7 @@ the PR does from the title alone:
 - Describe the change in plain language, scoped **accurately** — with a spec, derive it from the spec's
   **Context & goal**, not from a breakdown shorthand; with none, from the change itself.
 - **No** issue numbers, "step N", or internal codenames/jargon (`lever 3`) in the title — those are
-  abstract to an outside reader. The parent-task relationship lives in the **description** (`Resolves #N` +
+  abstract to an outside reader. The parent-task relationship lives in the **description** (the issue line +
   the spec link).
 
 ## Mode A — Draft placeholder (spec time)
@@ -69,9 +105,11 @@ describe changes or write checklists, and skip the child's template: it describe
    Reached from `to-spec`, they are already committed and its content confirmation covers this. Push
    with `-u`.
 2. **Compose the placeholder body**:
-   - `Resolves #<ISSUE_NUMBER>` — the branch is `issue-<number>`, so extract the number from it.
+   - [The issue line](#the-issue-line-all-modes).
    - One short paragraph: the task's goal, taken from the spec's **Context & goal**.
    - A link to the spec file on this branch: `.agents/tasks/<dir>/spec.md`.
+   - In a spanning task, the branches of the other task repositories: one line per `repository:` line that is
+     not this repository's, as its `<owner>/<name>` and its branch.
    - A note that this is a **spec-first draft**: the branch will receive the task's work ticket by ticket,
      and the final description will be written when the PR is marked ready for review.
 3. **Create as draft**: write the body to a temp file with the Write tool, so that shell escaping cannot
@@ -101,10 +139,12 @@ describe changes or write checklists, and skip the child's template: it describe
 
 1. **Commit.** In Mode B, ensure everything is committed. In Mode C, commit any outstanding changes, with
    the user's approval and a clear message. When the Mode C work sits on `main`, create the branch first:
-   `issue-<number>` when it came from an issue, otherwise a kebab-case slug naming the change.
+   `issue-<number>` when it came from an issue of this repository, otherwise a kebab-case slug naming the
+   change.
 2. **Compare with `main`**: `git fetch origin main`, then
-   `git rev-list --left-right --count origin/main...HEAD`. Merge `main` if the user wants, and resolve
-   conflicts before continuing.
+   `git rev-list --left-right --count origin/main...HEAD`. Merge `origin/main` if the user wants. A caller
+   that says to merge without asking has answered for the user: merge whenever `origin/main` holds a commit
+   the branch lacks. Resolve conflicts before continuing.
 3. **Push** what the remote does not have yet, with `-u` when the branch has no upstream.
 
 ## Labels and check
@@ -119,8 +159,13 @@ describe changes or write checklists, and skip the child's template: it describe
 - **Shape.** With `## Description template` in the local part, the body follows the child's template, and
   that section says where each item below goes. Without it the body is free-form: the items below in
   order, with headings only when its length calls for them.
-- **Issue number from branch name:** If the branch name matches `issue-\d+`, extract the number, fetch the
-  issue (`gh issue view <N>`), and start the description with `Resolves #<ISSUE_NUMBER>`.
+- **The issue.** When the branch names one, fetch it as
+  [Find the issue from the branch](#find-the-issue-from-the-branch) says, and start the description with
+  [the issue line](#the-issue-line-all-modes).
+- **The spec, when this repository is not the lead and the task has one.** Link it in the lead:
+  `https://github.com/<owner>/<repository>/blob/<ref>/.agents/tasks/<dir>/spec.md`. `<ref>` is the lead's
+  branch. Once the lead's PR is merged
+  (`gh pr view <the lead's branch> --repo <owner>/<repository> --json state`), it is the lead's main branch.
 - **Summary of changes:** clear and concise, at most two paragraphs; bullet points if needed. Be precise;
   keep it short.
 - **The why, whenever there is no spec to hold it.** A diff shows *what* changed; the description is the

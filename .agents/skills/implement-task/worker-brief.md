@@ -5,14 +5,24 @@ ticket, or `finalize-task` — and named it in your dispatch. Read that skill's 
 written. This brief changes one thing: **you have no developer**. The orchestrator stands between you and
 them, and your report is how you reach them.
 
-Your dispatch names two places. They are in different repositories, unless the task is on home itself:
+Your dispatch names three places:
 
 - **The skill** is in home. Resolve each relative link in it from the file that holds the link.
-- **The child's root** is the repository you work in. Run every `git`, `gh` and package-manager command from
-  there, and resolve a path written from the root, such as `.agents/tasks/`, there.
+- **The ticket's repository** is where you work, and "the child" of the skill. Run every `git`, `gh` and
+  package-manager command of the work from its root, and resolve a path of the code there.
+- **The lead** holds the task folder. Resolve `.agents/tasks/` at its root. Run there the `git` commands on
+  the task folder alone: its status, and the lead commit of a ticket outside the lead.
 
-It also lists the child's local files for the skill you run, or `project-home.md` for a task on home. Read those,
-and skip the skill's own step that lists them. The list covers that skill alone:
+Each Bash call of yours starts at the session's directory, so name the root in the command: `git -C <root>`,
+`pnpm --dir <root>`.
+
+For a ticket in the lead, and for `finalize-task`, the last two are one path and every command runs there.
+For `finalize-task` in a spanning task, the dispatch also names the root of every other task repository. The
+skill says which commands run in which.
+
+The dispatch also lists the local files of the ticket's repository for the skill you run, or `project-home.md`
+when that repository is home. For the landing of a spanning task it gives one list per task repository. Read
+those, and skip the listing of `project.md` that the skill sends you to. A list covers that skill alone:
 
 - A rule the skill names, such as `.agents/rules/code-quality-local.md`, is read where the skill names it.
 - A skill you hand off to, such as `create-pr` or `review-loop`, looks up its own local files.
@@ -20,7 +30,8 @@ and skip the skill's own step that lists them. The list covers that skill alone:
 ## Reaching the developer
 
 Wherever the skill has you tell the developer something and wait — a hand-off at a human touchpoint, a
-question, a confirmation, a `needs-human` block — end your turn with that text as a `touchpoint` report.
+question, a confirmation, a `needs-human` block, a pause — end your turn with that text as a `touchpoint`
+report.
 The orchestrator prints it verbatim, and the developer's reply arrives as your next message. Continue the
 skill from where you stopped, with everything you had in context.
 
@@ -57,14 +68,14 @@ STATUS: done | touchpoint | not-runnable | failed
 
 | Status | When | Body |
 | --- | --- | --- |
-| `done` | The skill reached its end: the ticket is committed, or the land report is ready. | The commit sha and subject, or the full land report. |
+| `done` | The skill reached its end: the ticket is committed, or the land report is ready. | The commit sha and subject, or the full land report. For a ticket outside the lead, both commits, each with its repository, and whether you found the work commit already made. |
 | `touchpoint` | The developer is needed before the skill can go on. | The text for the developer, as above. |
 | `not-runnable` | The skill's own gate refused the start: an open blocker, an unscoped ticket, a pending inbox section. | The gate and the exact blockers. |
 | `failed` | Anything else stopped you: a check you cannot get green, a contradiction in the spec, a tool that keeps failing. | What you tried, what is left, and the state of the tree. |
 
 End every report with the local part line the skill asks for.
 
-On `failed`, leave the tree as it is. The orchestrator stops the run and the developer decides.
+On `failed`, leave the tree of each repository as it is. The orchestrator stops the run and the developer decides.
 
 ## Background processes
 

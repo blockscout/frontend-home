@@ -15,14 +15,13 @@ every decision does to the task files, applies it, and marks the section folded.
 `implement-ticket`, `implement-task` and `finalize-task` refuse to start while a section is pending, so
 this is the way back into the task.
 
-No arguments; runs on the checked-out feature branch.
+No arguments; runs on the checked-out branch of the task, in any of its task repositories.
 
 ## 1. Load
 
-Resolve the task folder from the branch (`issue-<number>`). Read `inbox.md`, `spec.md`, `questions.md`,
-`progress.md` and every `tickets/NN-<slug>/spec.md` and `brief.md`. Collect the sections whose status is
-`pending`, oldest first. No pending section, or no `inbox.md` at all, is a stop: say the inbox is clean
-and end.
+[Find the task](../../reference/tasks/branches.md#find-the-task). In its task folder, read `inbox.md`,
+`spec.md`, `questions.md`, `progress.md` and every `tickets/NN-<slug>/spec.md` and `brief.md`. Collect the sections whose status is `pending`, oldest first. No pending section, or no `inbox.md`
+at all, is a stop: say the inbox is clean and end.
 
 **Done when:** every pending section's decisions are in hand, with the task's current questions and tickets.
 
@@ -52,9 +51,9 @@ Show the dispositions as one table (section, decision, disposition, text) and wa
 
 ## 3. Apply
 
-Make every approved edit. Then set each processed section's status to `folded`. Commit on the feature
-branch with a pathspec of the task files this run changed, `inbox.md` first among them: the working tree
-may already hold a ticket's uncommitted hand-off, and that stays out of this commit. A plain subject naming the
-source, the repo's `Co-Authored-By` trailer.
+Make every approved edit. Then set each processed section's status to `folded`. Commit in the lead, on its
+task branch, with a pathspec of the task files this run changed, `inbox.md` first among them: the working
+tree may already hold a ticket's uncommitted hand-off, and that stays out of this commit. A plain subject
+naming the source, the repo's `Co-Authored-By` trailer.
 
 **Done when:** no section is `pending` and the commit holds exactly the folded files.

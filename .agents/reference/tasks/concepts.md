@@ -27,14 +27,22 @@ this file carries the meaning they act on. Layout and file ownership live in
 - **Brief** — the marker of a **deferred** ticket: a ticket folder with a `brief.md` and no `spec.md`,
   because the ticket can't be scoped until something happens first (a prototype, a spike, an answer nobody
   has yet).
+- **Spanning task** — a task whose work is in more than one repository, among home and its children.
+- **Lead** — the repository of the task's issue. It holds the task folder.
+- **Task repository** — the lead, or any other repository the task changes.
+- **Land order** — the order in which the pull requests of a spanning task merge.
 
 ## The ticket model
 
 A **ticket is a vertical slice**: a narrow but complete path through every layer it touches, verifiable on
-its own once it lands. Two hard bounds make it the unit everything keys off:
+its own once it lands. Three hard bounds make it the unit everything keys off:
 
 - It **fits in one fresh context window** — the sizing test the breakdown is quizzed against in `to-tickets`.
-- It is **one commit**, made when the ticket is fully implemented.
+- It is **in one repository**: the task repository the ticket names, or the lead when it names none.
+- It is **one commit** there, made when the ticket is fully implemented.
+
+A ticket outside the lead is done when two commits exist: its work in its own repository, and after it a
+commit in the lead that ticks its box in `progress.md` and the boxes in its ticket file.
 
 Inside a ticket, the **leaves** are the actual steps, and they run *along* layers — one project skill each
 (declare the endpoint, then scaffold the page, then the styling). The two levels cut in different directions on
@@ -47,8 +55,8 @@ rather than a linear plan.
 ### Leaves
 
 Each leaf carries `[agent]` or `[human]` per the capability boundary in
-[`../delegation.md`](../delegation.md) and the child's local part of it — exactly one, written explicitly,
-because `implement-ticket` reads the tag as its state machine.
+[`../delegation.md`](../delegation.md) and the local part of it in the ticket's repository — exactly one,
+written explicitly, because `implement-ticket` reads the tag as its state machine.
 
 UI work follows the rule:
 - an optional leaf per project skill that scaffolds, before the style leaf

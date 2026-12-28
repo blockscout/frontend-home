@@ -20,8 +20,7 @@
 #   <child>:<branch>:<base>   on the branch: the local one when the child has it, else a new one cut from
 #                             the base, with no upstream
 #
-# The home worktree is on a branch <name>. A name that starts with `<child>-` must have that child among
-# the specs, so that a name never points at a child the worktree does not hold.
+# The home worktree is on a branch <name>. The name picks no child and no branch of a child.
 #
 #   --lock <reason>     locks the home worktree and every child in it. A locked worktree is kept by the
 #                       cleanup hook, however long it sits idle.
@@ -47,6 +46,11 @@
 # have not landed go with it. The child worktrees go first, then the home worktree, and with each the
 # branch it was on, except a repository's main branch. Whether a worktree may go is the caller's
 # decision. The cleanup hook decides by its proofs and then calls this.
+#
+# One branch goes that the worktree was not on. A task on home moves the home worktree to the task's
+# branch, and the home branch <name> is left behind. It goes once the worktree is gone, when another
+# branch of home holds its commit: deleting it loses a name. A branch <name> that alone holds its commit
+# stays, and so does the one of a detached home worktree.
 #
 # stdout lists what went besides the worktrees, one `<child|home> branch <name>` per line. stderr has the
 # commit each branch or detached checkout was at. A name with no worktree is not an error. When git
@@ -289,20 +293,6 @@ create() {
     [ -z "$branch" ] || is_branch_name "$branch" || die "not usable as a branch name in $child: $branch"
   done
 
-  # The longest child name that prefixes the name, as the WorktreeCreate hook reads it.
-  picked=''
-  for child in $children; do
-    case $name in
-      "$child"-?*) [ "${#child}" -le "${#picked}" ] || picked=$child ;;
-    esac
-  done
-  if [ -n "$picked" ]; then
-    case " $given " in
-      *" $picked "*) ;;
-      *) die "the name $name is for a worktree with the child $picked in it, and $picked is not among the children given" ;;
-    esac
-  fi
-
   if [ "$fetch" = true ]; then
     if [ -n "$home_base" ] && [ ! -e "$wt/.git" ]; then
       git -C "$home" fetch --quiet origin 2>/dev/null &
@@ -391,6 +381,38 @@ remove_part() {
   fi
 }
 
+# on_another_ref <repository> <branch> <commit>: whether a branch holds the commit, other than the given
+# one and its remote copies. A pushed branch does not vouch for itself.
+on_another_ref() {
+  git -C "$1" for-each-ref --contains "$3" --format='%(refname)' refs/heads refs/remotes 2>/dev/null |
+    awk -v branch="$2" '
+      $0 == "refs/heads/" branch { next }
+      /^refs\/remotes\// {
+        name = $0
+        sub(/^refs\/remotes\/[^\/]+\//, "", name)
+        if (name == branch) next
+      }
+      { found = 1; exit }
+      END { exit !found }
+    '
+}
+
+# drop_left_branch <branch the home worktree was on>: the home branch named after the worktree, when the
+# worktree had moved to another branch. Read after that branch is gone, so the commit it held is still on
+# a branch when this one goes.
+drop_left_branch() {
+  [ -n "$1" ] && [ "$1" != "$name" ] || return 0
+  tip=$(commit_of "$home" "refs/heads/$name") || return 0
+  if base=$(main_ref "$home") && [ "$name" = "${base##*/}" ]; then
+    return 0
+  fi
+  on_another_ref "$home" "$name" "$tip" || return 0
+  if git -C "$home" branch -D "$name" >/dev/null 2>&1; then
+    echo "task-worktree: home branch $name was at $tip" >&2
+    echo "home branch $name"
+  fi
+}
+
 discard() {
   [ $# -eq 1 ] || usage
   name=$1
@@ -432,6 +454,7 @@ discard() {
   fi
 
   remove_part home "$home" "$wt" || die 'git refused to remove the home worktree'
+  drop_left_branch "$branch"
   prune_all
 }
 

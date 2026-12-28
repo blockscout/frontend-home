@@ -1,8 +1,8 @@
 #!/bin/sh
 
 # Runs scripts/task-worktree.sh against the scratch repositories of fixture.sh. The hook tests cover what
-# the hooks ask of it: the branch rules of a name, a mirror with --from, the .worktreeinclude copies and
-# the removal of a proven worktree.
+# the hooks ask of it: every child detached, a worktree made in another with --from, the .worktreeinclude
+# copies and the removal of a proven worktree.
 
 set -eu
 
@@ -137,15 +137,34 @@ refused 'a base the child does not have' task kid:feature:nowhere
 refused 'a branch that is checked out' task kid:local-work
 refused 'a second child that is refused' task kid:feature kid-extra:local-work
 refused 'a home base that home does not have' task --home-base nowhere kid@origin/main
-refused 'a name for another child' kid-task kid-extra@origin/main
-refused 'a name for a child, with no child given' kid-task
-refused 'a name for the longer child' kid-extra-task kid@origin/main
 refused 'an unknown option' task --nope kid@origin/main
 refused 'an option with no value' task kid@origin/main --lock
 refused 'a --from that is not a checkout of this home' task --from "$home/kid" kid@origin/main
 assert_eq "$(git -C "$home/kid" branch --list feature)" '' 'no branch in a child'
-tw create kid-extra-task kid@origin/main kid-extra:task
-assert_eq "$status" 0 'exit status for a name whose child is among the children given'
+
+setup 'create: a name that starts with the name of a child picks no child and no branch' kid kid-extra
+tw create kid-task kid-extra@origin/main
+assert_eq "$status" 0 'exit status with another child given'
+assert_absent "$wts/kid-task/kid"
+assert_eq "$(branch_of "$wts/kid-task/kid-extra")" '' 'the child given is as its spec says'
+tw create kid-extra-task kid@origin/main
+assert_eq "$status" 0 'exit status with the shorter child given'
+assert_absent "$wts/kid-extra-task/kid-extra"
+tw create kid-alone
+assert_eq "$status" 0 'exit status with no child given'
+assert_absent "$wts/kid-alone/kid"
+for child in kid kid-extra; do
+  assert_eq "$(git -C "$home/$child" branch --list task alone)" '' "no branch in $child"
+done
+
+setup 'create: a branch the child already has is checked out, local or remote, not cut again' kid kid-extra
+git -C "$home/kid" branch existing local-work
+git -C "$home/kid" push --quiet origin local-work:pushed
+tw create local kid:existing
+assert_eq "$(head_of "$wts/local/kid")" "$(head_of "$home/kid")" 'local branch tip'
+tw create remote kid:pushed
+assert_eq "$(head_of "$wts/remote/kid")" "$(git -C "$home/kid" rev-parse origin/pushed)" 'remote branch tip'
+assert_eq "$(upstream_of "$home/kid" pushed)" origin/pushed 'remote branch is tracked'
 
 setup 'create: a branch the child or its remote has needs no remote main' kid kid-extra
 git -C "$home/kid" branch --quiet solo main
@@ -212,6 +231,40 @@ assert_eq "$status" 0 'exit status'
 assert_eq "$out" 'home branch mainline' 'stdout'
 assert_absent "$wts/mainline"
 assert_eq "$(git -C "$home/kid" branch --list main | tr -d ' ')" main 'kid branch main'
+
+setup 'discard: the home branch named after the worktree goes with a home worktree that left it' kid kid-extra
+tw create moved
+git -C "$wts/moved" switch --quiet -c issue-9
+tw discard moved
+assert_eq "$status" 0 'exit status'
+assert_eq "$out" "$(printf 'home branch issue-9\nhome branch moved')" 'stdout lists both home branches'
+assert_says "home branch moved was at $(head_of "$home")"
+assert_eq "$(git -C "$home" branch --list issue-9 moved)" '' 'home branches'
+
+setup 'discard: a home branch named after the worktree stays when no other branch holds its commit' kid kid-extra
+tw create left
+echo work > "$wts/left/work.txt"
+commit "$wts/left" 'Work on the branch named after the worktree'
+own=$(head_of "$wts/left")
+# The only other branch with that commit is the one the worktree is on, and it goes first.
+git -C "$wts/left" switch --quiet -c issue-9
+tw discard left
+assert_eq "$status" 0 'exit status'
+assert_eq "$out" 'home branch issue-9' 'stdout'
+assert_eq "$(git -C "$home" rev-parse --verify -q refs/heads/left)" "$own" 'home branch left'
+git -C "$home" push --quiet . left:refs/remotes/origin/left
+tw create left
+git -C "$wts/left" switch --quiet -c issue-10 main
+tw discard left
+assert_eq "$(git -C "$home" rev-parse --verify -q refs/heads/left)" "$own" 'its own remote copy does not vouch for it'
+
+setup 'discard: the home branch named after a detached home worktree stays' kid kid-extra
+tw create adrift
+git -C "$wts/adrift" switch --quiet --detach
+tw discard adrift
+assert_eq "$status" 0 'exit status'
+assert_eq "$out" '' 'no branch went'
+assert_eq "$(git -C "$home" branch --list adrift | tr -d ' ')" adrift 'home branch adrift'
 
 setup 'discard: run from inside the worktree, by the copy inside it' kid kid-extra
 tw create within kid@origin/main

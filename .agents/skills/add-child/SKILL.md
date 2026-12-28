@@ -140,8 +140,10 @@ Run it when every other section is `done` or `not applicable`, and the pull requ
 
 1. At the home root, on an up-to-date `main`, with the child on its up-to-date main branch:
    `pnpm lint:children`, `pnpm lint:doc-links` and `pnpm lint:skill-links` pass.
-2. Enter a task worktree named `<name>-onboarding-check`. It tests what only a worktree can break. Skip the
-   checks of a tool the child did not take.
+2. Enter a task worktree under any name, such as `onboarding-check`. It tests what only a worktree can break.
+   The name picks no child: a worktree made from the main clone holds every cloned child. Skip the checks of
+   a tool the child did not take.
+   - `<name>/` is in the worktree, detached at the child's remote main branch.
    - The child's dependencies install on the first `pnpm` command.
    - Every file the child's `.worktreeinclude` covers is there.
    - `pnpm lint:cspell` in the worktree's `<name>/` reports more than zero files checked.
