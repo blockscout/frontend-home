@@ -42,8 +42,9 @@ not hold, hand it to the ticket's worker or stop the run (step 5).
 1. Confirm the Agent tool and `SendMessage` are available. Outside Claude Code they are not: say so, point
    the developer at `implement-ticket <NN>` run by hand, and stop.
 2. [Find the task](../../reference/tasks/branches.md#find-the-task). Read `progress.md`, `questions.md`,
-   `inbox.md` if present, and each ticket's `Blocked by` row. For each unchecked ticket, run the script again
-   with `--ticket <NN>`: the `ticket:` line gives the ticket's repository.
+   `inbox.md` if present, and each ticket's `Blocked by` row. In a task in one repository every ticket is in
+   the lead. In a spanning task, run the script again with `--ticket <NN>` for each unchecked ticket: the
+   `ticket:` line gives the ticket's repository.
 3. If `inbox.md` has a section whose status is `pending`, tell the developer to run `process-task-inbox`
    and stop. This is the inbox gate `concepts.md` defines, applied before any worker is spawned.
 4. List the local files for `implement-ticket` of every repository a ticket is in, and for `finalize-task` of

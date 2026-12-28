@@ -176,10 +176,9 @@ reference as above, with the trailer of its own repository.
 
 1. **The work commit**, in the ticket's repository: everything the ticket changed there. Its tree is clean
    after.
-2. **The lead commit**, in the lead. Check the ticket's box in `progress.md`, then commit the task folder's
-   changes: that box, the boxes of the ticket file, a confirmed spec deviation and the ticket's notes. Its
-   subject names the ticket. The lead's tree is clean after, except an `inbox.md`.
-
-The box in `progress.md` says that the work commit exists. Check it only after that commit.
+2. **The lead commit**, in the lead. Once the work commit exists, check the ticket's box in `progress.md`: the
+   box says that commit is there. Then commit the task folder's changes: that box, the boxes of the ticket
+   file, a confirmed spec deviation and the ticket's notes. Its subject names the ticket. The lead's tree is
+   clean after, except an `inbox.md`.
 
 End the run's last message with the local part line that `project.md` gives.

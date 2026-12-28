@@ -19,9 +19,11 @@ option, every line it prints and every refusal.
 ./scripts/task.sh resolve
 ```
 
-It prints the lead, the issue, the task folder, the spec, and one `repository:` line per task repository: its
-branch, its state, its `<owner>/<name>` on GitHub and its checkout. A task in one repository has one such line.
-Take each of these from the output wherever a task skill names it.
+It prints the lead, the issue, the task folder, the spec, and whether the task is spanning. Then it prints one
+`repository:` line per task repository, in the land order: its place in that order, its name, its branch, its
+state, its `<owner>/<name>` on GitHub and its checkout. A task in one repository has one such line. The place
+is `-` when the spec has no `Task repositories` table. Take each of these from the output wherever a task skill
+names it.
 
 - **`--ticket <NN>`** adds the ticket's repository and its checkout.
 - **Exit status 2** → no branch names a task.

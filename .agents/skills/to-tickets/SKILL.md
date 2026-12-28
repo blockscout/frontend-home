@@ -115,4 +115,13 @@ Create (or append to) `progress.md` from [`progress-template.md`](progress-templ
 per ticket. When scoping a deferred ticket, **append** its siblings and retarget the `Blocked by` edges that
 pointed at the deferred one; never renumber, never nest.
 
+## Step 7 — Commit
+
+Commit what this run wrote in the task folder, in the lead and on its task branch: the ticket files and
+`progress.md`, `questions.md` when Step 5 added a question, and `spec.md` when Step 4 added a repository to it.
+The approval of the breakdown in Step 4 covers this commit, so do not ask again. A plain subject, the repo's
+`Co-Authored-By` trailer, and no `#issue` reference.
+
+**Done when**: the lead's tree is clean, apart from an `inbox.md`.
+
 End the run's last message with the local part line that `project.md` gives.

@@ -10,7 +10,7 @@ no `-local.md` file: from the home root, a file missing in a child would resolve
   repository, and its files are not part of the task.
 
 Home has no app, no demo and no mockups, so none of the sections of [`project.md`](project.md) applies. It has
-no `SKILL-local.md` either: no leaf skill, no visual test, and no check beyond the two lists below.
+no `SKILL-local.md` either: no leaf skill, no visual test, and no check beyond the two sections below.
 
 ## Code quality
 
@@ -22,7 +22,7 @@ pnpm lint:doc-links     # needs every child cloned
 pnpm lint:skill-links   # the same
 ```
 
-The complexity and mutation gates run on `tools/`: `tools/CONTEXT.md` has the commands.
+After a change under `tools/`, run the complexity and mutation gates too: `tools/CONTEXT.md` has the commands.
 
 ## Unit tests
 
