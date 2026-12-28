@@ -28,9 +28,10 @@ and note it, rather than guessing.
 ## Step 1 — Load
 
 [Find the task](../../reference/tasks/branches.md#find-the-task). An issue number given in place of a branch
-is an issue of the active child: pass `--task <child>#<number>`. Read the task folder's `spec.md` and
-`questions.md`. An `inbox.md` with a section whose status is `pending` is a stop: tell the developer to run
-`process-task-inbox` first, and end.
+is an issue of the active child, or of home when there is none. That repository is the lead: pass
+`--task <lead>#<number>`, with `<lead>` as that document writes it, `frontend-home` for home. Read the task
+folder's `spec.md` and `questions.md`. An `inbox.md` with a section whose status is `pending` is a stop: tell
+the developer to run `process-task-inbox` first, and end.
 
 Read the local files of every task repository, as `project.md` says, and keep them apart by repository.
 

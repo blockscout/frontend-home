@@ -25,9 +25,8 @@ package-manager commands from the active child's directory.
 "The branch" in a skill is the active child's branch.
 
 **Cut a branch before the first change in a detached child.** For a task, the task skills cut it
-(`./reference/tasks/branches.md`). For work with no issue, cut a branch named after
-the worktree, from the commit the child is at: `git -C <child> switch -c <worktree>`, with the name of the
-worktree's directory.
+(`./reference/tasks/branches.md`). For work with no issue, cut a branch named after the worktree's directory,
+from the commit the child is at.
 
 In a task worktree, keep each Bash call plain: one command, no loop, script or heredoc. The harness refuses a
 command it cannot verify stays inside the worktree. Write and change files with the Write and Edit tools.

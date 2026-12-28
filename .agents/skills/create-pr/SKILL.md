@@ -142,8 +142,9 @@ describe changes or write checklists, and skip the child's template: it describe
    `issue-<number>` when it came from an issue of this repository, otherwise a kebab-case slug naming the
    change.
 2. **Compare with `main`**: `git fetch origin main`, then
-   `git rev-list --left-right --count origin/main...HEAD`. Merge `main` if the user wants, and resolve
-   conflicts before continuing.
+   `git rev-list --left-right --count origin/main...HEAD`. Merge `origin/main` if the user wants. A caller
+   that says to merge without asking has answered for the user: merge whenever `origin/main` holds a commit
+   the branch lacks. Resolve conflicts before continuing.
 3. **Push** what the remote does not have yet, with `-u` when the branch has no upstream.
 
 ## Labels and check

@@ -38,7 +38,8 @@ line. Run every `git` and `gh` command for the line in that repository's checkou
 Each line runs the last four steps of [`SKILL.md`](SKILL.md). This list gives what a landing adds to them:
 
 1. **Finalize the PR.** Name the repository to `create-pr`, and tell it to merge the remote main branch
-   without asking. The lead's draft is made ready. In every other repository `create-pr` opens the pull
+   without asking: its [Prepare the branch](../create-pr/SKILL.md#prepare-the-branch-modes-b-and-c) takes
+   that from a caller. The lead's draft is made ready. In every other repository `create-pr` opens the pull
    request ready for review.
 2. **Review loop.** Run the loop with `--child <repository>`, or `--child home` for home.
 3. **Deploy the demos**, as it is.
@@ -61,6 +62,10 @@ On every answer, read the pull request's state from GitHub:
 gh pr view <N> --json state,mergedAt
 ```
 
+The first case that fits decides:
+
 - **`MERGED`** → start the next line.
+- **Any other state, and the developer said in as many words to start the next pull request without the
+  merge** → start the next line, and say that this pull request is left unmerged.
 - **Any other state** → the run stays at this pull request. Do what the developer asks there, say which state
-  GitHub gives, and pause again.
+  GitHub gives, and pause again. "Continue", "looks good" and an approval of the pull request all end here.

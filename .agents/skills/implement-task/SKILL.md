@@ -117,7 +117,7 @@ Pick and spawn only when no worker is in play.
   - `git log` in the ticket's repository shows one new commit, the work commit. The line printed for the
     ticket gives its subject.
   - `git log` in the lead shows one new commit, made after the work commit. In it the ticket's box in
-    `progress.md` is checked.
+    `progress.md` is checked, and so is every leaf box and every criteria box in the ticket's file.
   - `git status` is clean in both, apart from an `inbox.md` in the lead.
 
   A worker that found the work commit already made says so in its report, and makes the lead commit alone.
