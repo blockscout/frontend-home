@@ -73,7 +73,7 @@ A child's skills reach a home session through committed symlinks in `.agents/ski
 `scripts/skill-links.sh` writes them and `pnpm lint:skill-links` checks them
 ([`.agents/README.md`](.agents/README.md#child-skills)).
 
-To add a child, or see what an added child lacks, run `/add-child <name> <url>`
+To add a child, or see what an added child lacks, run `/add-child <name> <url> <category>`
 ([`.agents/skills/add-child/SKILL.md`](.agents/skills/add-child/SKILL.md)).
 
 ## Task worktrees

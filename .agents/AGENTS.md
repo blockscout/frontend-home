@@ -64,8 +64,10 @@ in a child, check whether it is one. In a frozen child:
 - **The agent setup stays as it is**: its skills, its rules, its local parts and its `.agents/tasks/` folder,
   absent ones included. `add-child` only reports there.
 - **Its own work goes on**: a bug fix, a bump of its own dependencies, a release, a new issue.
-- **A task that needs a spec stops.** The spec would add the task folder. Ask the developer whether to remove
-  `frozen` from the child's line first.
+- **A task that needs a spec stops when the child is its lead.** The spec would add the task folder. Ask the
+  developer whether to remove `frozen` from the child's line first.
+- **A task led by another repository goes on.** The child is then one of its task repositories and holds no
+  file of the task.
 
 ## Per-directory context
 
