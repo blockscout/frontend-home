@@ -5,12 +5,13 @@ land. Any repository can use it. The skills and these documents are home's. The 
 repository of the task's issue, under `.agents/tasks/`, one per specced task, and a task's `spec.md` survives
 there as a permanent record.
 
-Three companion docs carry the detail this spine points at:
+Four companion docs carry the detail this spine points at:
 
 - [`concepts.md`](concepts.md) — what the words mean and the rules that hold the workflow together: the ticket
   model, write-once, freeze and prune-on-land.
-- [`structure.md`](structure.md) — the task-folder layout, which skill owns which file, and the task's
-  branches: their names, how a skill finds the task from one, and how they are cut.
+- [`structure.md`](structure.md) — the task-folder layout and which skill owns which file.
+- [`branches.md`](branches.md) — the names of a task's branches, and the script that finds a task from them
+  and cuts them.
 - [`project.md`](project.md) — the facts that differ per repository, and how a skill reads a child's local files.
 
 ## Why
@@ -31,8 +32,8 @@ grilling — one session of work or not — no formal breakdown required to make
 
 A **spanning task** has work in more than one repository, among home and its children. Its folder is in the
 **lead**, the repository of its issue, and its spec lists every task repository with its branch and its place
-in the land order. "Vocabulary" in [`concepts.md`](concepts.md) defines the terms, and "Branches" in
-[`structure.md`](structure.md) has the branch names. A task in one repository has no such list.
+in the land order. [`concepts.md`](concepts.md#vocabulary) defines the terms. A task in one repository has no
+such list.
 
 ## Lifecycle
 
@@ -61,10 +62,8 @@ Each step names the skill that runs it.
      review is cleared and CI is green, pausing only on a `needs-human` finding;
    - the demos of the spec header's `Demo` row are deployed, in a child that has demos.
 
-   A spanning task lands one pull request at a time, in the land order. `finalize-task` prunes the folder in
-   the lead and runs home's link checks when home is a task repository. Then each task repository gets the
-   last three handoffs: its pull request is opened or made ready, reviewed and deployed. The run reports it
-   and pauses until the developer has merged it. The last pull request ends at its report.
+   A spanning task lands one pull request at a time, in the land order, and pauses after each for the
+   developer's merge: [`land-in-order.md`](../../skills/finalize-task/land-in-order.md).
 
 ## Supporting files
 

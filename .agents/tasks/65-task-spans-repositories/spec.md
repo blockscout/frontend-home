@@ -122,9 +122,12 @@ None.
   how it infers the child and finds the spec.
 - The three task documents. The section "One repository per task" goes, and with it the rule that a pull
   request in another repository is made outside the tickets. The vocabulary gets the four terms above. The
-  branch procedure of requirement 9 is written once, where the layout is described.
+  branch names and the procedure of requirement 9 are in one script, `scripts/task.sh`, with a document of
+  their own beside the three.
 - Home's instructions, its README, the worktree-creation hook, the worktree script, the cleanup hook and the
   tests of all three.
+- A new script that finds a task from its branches and cuts them, with its tests. Every skill reads the task
+  through it, so a task in one repository and a spanning task are read the same way.
 - The spec and ticket templates: the table of requirement 2 and the row of requirement 3, each present only
   in a spanning task.
 

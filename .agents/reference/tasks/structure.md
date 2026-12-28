@@ -26,66 +26,7 @@ too: no other task repository holds a file of it. `to-spec` creates the director
 
 **Naming is mechanical.** The task folder is `<issue>-<slug>/` — the bare GitHub issue number, then a
 kebab-case slug. Each ticket folder is `tickets/NN-<slug>/`, where `NN` is a zero-padded identity number,
-not a position.
-
-## Branches
-
-A task has one branch in each task repository, named after the issue:
-
-| Repository | Branch | Example |
-| --- | --- | --- |
-| The lead | `issue-<number>` | `issue-3219` |
-| Any other task repository | `<lead>-issue-<number>` | `frontend-issue-3219` |
-
-`<lead>` is the lead's repository name: the child's name in home's `children.txt`, or `frontend-home` for home.
-
-### Find the task from a branch
-
-The match is mechanical, so a skill infers the task from the branch with no arguments. Read home's own branch,
-then the branch of each child that is on one: `git -C <child> branch --show-current`. A branch of either form
-names the task. When the branches name several tasks, the request says which one:
-
-| Branch | The lead | The task folder |
-| --- | --- | --- |
-| `issue-<number>` | the repository the branch is in | its `.agents/tasks/<number>-*/` |
-| `<lead>-issue-<number>` | home when `<lead>` is `frontend-home`, otherwise the child `<lead>` | the lead's `.agents/tasks/<number>-*/` |
-
-The lead is the copy in the checkout the session runs in: its root for home, `<root>/<child>` for a child. A
-lead with no such folder means the task has no spec.
-
-Home is the lead when its own branch is `issue-<number>` and its `.agents/tasks/` has that task's folder,
-whatever branches the children inside are on. The branch finds the task and nothing else.
-
-### Cut the branches
-
-`to-spec` cuts the branch of every task repository. For a task with no spec, `grill-the-task` cuts them before
-the first edit. `to-tickets` cuts the branch of a repository it adds to the spec. Run these steps in each task
-repository, with `<branch>` from the first table:
-
-1. **Find the checkout**: the root for home, `<root>/<child>` for a child. When a task worktree lacks the
-   child, add it from the worktree's root. `<worktree>` is the name of the worktree's directory:
-
-   ```bash
-   ./scripts/task-worktree.sh create <worktree> --fetch <child>:<branch>
-   ```
-
-   The child is then on the branch: the one it already had, or a new one cut from its remote main branch.
-2. **Fetch**: `git -C <checkout> fetch origin`.
-3. **Name the remote main branch**: `git -C <checkout> symbolic-ref --short refs/remotes/origin/HEAD`.
-4. **Check a branch that already exists**, in the repository or only on its remote.
-   `git -C <checkout> branch --all --list <branch> origin/<branch>` prints each one that does. It must hold no
-   commit that the remote main branch lacks, because the task has made none yet:
-
-   ```bash
-   git -C <checkout> rev-list --count <remote main>..<branch>   # origin/<branch> when only the remote has it
-   ```
-
-   When the count is `0`, run `git -C <checkout> switch <branch>`. Otherwise stop. Report the repository, the
-   branch, its commits from `git log --oneline <remote main>..<branch>`, and the repositories already on
-   their branch. The developer decides what the branch is.
-5. **Cut a branch that does not exist**: `git -C <checkout> switch --no-track -c <branch> <remote main>`.
-
-The steps are done when every task repository is on its branch.
+not a position. The task's branches are named in [`branches.md`](branches.md).
 
 ## File ownership
 
@@ -107,5 +48,4 @@ all boxes checked → done**.
 
 `progress.md` is the machine-readable spine: a checked box means the ticket **landed** (its commit exists in
 the ticket's repository), which is what `Blocked by` edges read to release dependents, and the last box
-checked is what `finalize-task` acts on. The box of a ticket outside the lead is checked by a second commit,
-in the lead: "The ticket model" in [`concepts.md`](concepts.md).
+checked is what `finalize-task` acts on.

@@ -31,14 +31,8 @@ the step that needs it, and never stops the run.
 
 ## A task with home among its repositories
 
-Home is a task repository in two cases:
-
-- **Home is the lead**: the issue is home's own. The task may span children too.
-- **Home is another task repository**: the issue is a child's, and the task also changes home.
-
 For the work in home, wherever a task skill says "the child", read home. Home has no local files, so skip the
-listing and read [`project-home.md`](project-home.md) in its place: it has the branch and the task folder of
-each case, and the commands of both kinds of checks.
+listing and read [`project-home.md`](project-home.md) in its place.
 
 ## The local part line
 
@@ -55,8 +49,5 @@ Local part: project-home.md
 A run that read the local files of several task repositories names each repository before its files:
 
 ```
-Local part: 
-    - frontend-home: project-home.md. 
-    - app-sdk: none. 
-No visual check in app-sdk.
+Local part: frontend-home: project-home.md; app-sdk: none. No visual check in app-sdk.
 ```

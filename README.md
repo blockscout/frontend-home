@@ -99,13 +99,14 @@ worktree is made from inside its session's worktree, so it gets the commits of t
 
 - **The same name reopens the worktree as it is**, with its branches untouched. A child it lost comes back
   detached, and its branch is still in the child's repository.
-- **A child gets a branch when work starts in it.** For a task, the skills cut it:
-  [`structure.md`](.agents/reference/tasks/structure.md#cut-the-branches) has the steps. For work with no
-  issue, the agent cuts a branch named as the worktree, from the commit the child is at. The children on a
-  branch are the worktree's task repositories.
+- **A child gets a branch when work starts in it.** For a task, the skills cut it
+  ([`branches.md`](.agents/reference/tasks/branches.md#cut-the-branches)). For work with no issue, the agent
+  cuts a branch named as the worktree, from the commit the child is at.
+- **One form of name is taken.** `<repository>-issue-<number>` is a task's branch in another repository, so a
+  worktree of that name would read as a task.
 - **The home worktree is on a branch named as the worktree**, cut from the home commit the session is on.
   That branch only holds the worktree and never gets a pull request.
-- **A task on home itself** moves the home worktree to its own branch, `issue-<n>`, and that one gets the
+- **A task on home itself** moves the home worktree to its own branch, `issue-<number>`, and that one gets the
   pull request. The branch named as the worktree is left behind until [Cleanup](#cleanup).
 - **A session in a task worktree runs that worktree's copy of the settings and hooks**, as of the home
   commit it was cut from. A hook fix reaches an existing worktree only by merging it into the worktree's
