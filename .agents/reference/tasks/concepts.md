@@ -1,48 +1,24 @@
 # Task concepts
 
-The semantics of the workflow: what the words mean, what the ticket model is, and the three rules that make
-the whole thing hold together — write-once, freeze-on-land, prune-on-land. The skills carry the steps;
-this file carries the meaning they act on. Layout and file ownership live in
-[`structure.md`](structure.md).
-
-## Vocabulary
-
-- **Spec** — the task's durable statement of intent. It is a handoff artifact describing a multi-session piece
-  of work — what's being built, not how each session does its share.
-- **Ticket** — one vertical slice of the task, scoped to a single fresh context window (the ticket model,
-  below). Tickets are the unit of implementation and of a commit.
-- **Leaf** — one step inside a ticket, worth one project skill. A **project skill** is a skill of the child
-  that does one kind of step, such as scaffolding a page. The hierarchy is **spec → ticket → leaf**.
-- **Progress** — the task's checkbox list, one box per ticket. The only place ticket-completion state is
-  stored; `progress.md`.
-- **Questions** — every open question the task raised, each with a stable id (`Q01`), its owner, Slack
-  permalink, status, and answer once it lands; `questions.md`. A ticket that a question gates names that id
-  in its `Blocked by`.
-- **Inbox** — decisions about the task made in the **outer loop**: the part of the work no session sees,
-  where the team meets, chats and writes docs. Each source is one section of `inbox.md`, `pending` until
-  `process-task-inbox` folds it into the questions, the spec and the tickets. A pending section blocks
-  `to-tickets`, `implement-ticket`, `implement-task` and `finalize-task`: the task does not move on context
-  it has not read.
-- **User** — whoever the change serves. For a tool or an agent setup, that is a developer or an agent.
-- **Brief** — the marker of a **deferred** ticket: a ticket folder with a `brief.md` and no `spec.md`,
-  because the ticket can't be scoped until something happens first (a prototype, a spike, an answer nobody
-  has yet).
-- **Spanning task** — a task whose work is in more than one repository, among home and its children.
-- **Lead** — the repository of the task's issue. It holds the task folder.
-- **Task repository** — the lead, or any other repository the task changes.
-- **Land order** — the order in which the pull requests of a spanning task merge.
+The semantics of the workflow: what the ticket model is, and the three rules that make the whole thing hold
+together — write-once, freeze-on-land, prune-on-land. The skills carry the steps; this file carries the
+meaning they act on. Layout and file ownership live in [`structure.md`](structure.md).
 
 ## The ticket model
 
-A **ticket is a vertical slice**: a narrow but complete path through every layer it touches, verifiable on
-its own once it lands. Three hard bounds make it the unit everything keys off:
+The hierarchy is **spec → ticket → leaf**. A **vertical slice** is a narrow but complete path through every
+layer it touches, verifiable on its own once it lands. Three hard bounds make the ticket the unit everything
+keys off:
 
 - It **fits in one fresh context window** — the sizing test the breakdown is quizzed against in `to-tickets`.
 - It is **in one repository**: the task repository the ticket names, or the lead when it names none.
 - It is **one commit** there, made when the ticket is fully implemented.
 
-A ticket outside the lead is done when two commits exist: its work in its own repository, and after it a
-commit in the lead that ticks its box in `progress.md` and the boxes in its ticket file.
+Whether a ticket is done is stored in one place: its box in `progress.md`.
+
+The lead holds the task folder. So a ticket outside the lead is done when two commits exist: its work in its
+own repository, and after it a commit in the lead that ticks its box in `progress.md` and the boxes in its
+ticket file.
 
 Inside a ticket, the **leaves** are the actual steps, and they run *along* layers — one project skill each
 (declare the endpoint, then scaffold the page, then the styling). The two levels cut in different directions on
@@ -95,11 +71,12 @@ works the **frontier** — any ticket whose `Blocked by` entries have all cleare
 
 ### Deferred tickets
 
-A ticket that can't be scoped until something happens first gets a `brief.md` in its folder and **no**
-`spec.md`. That absence is the only marker; nothing labels the task as a whole. A just-in-time `to-tickets`
-run scopes it later, against the by-then-current code — writing its `spec.md` (or a fresh `brief.md` if it
-still can't be scoped), and whatever else the spike revealed is **appended as new sibling tickets**, with
-`Blocked by` edges retargeted to match. The structure stays flat — a ticket never contains tickets.
+A ticket that can't be scoped until something happens first (a prototype, a spike, an answer nobody has yet)
+gets a `brief.md` in its folder and **no** `spec.md`. That absence is the only marker; nothing labels the task
+as a whole. A just-in-time `to-tickets` run scopes it later, against the by-then-current code — writing its
+`spec.md` (or a fresh `brief.md` if it still can't be scoped), and whatever else the spike revealed is
+**appended as new sibling tickets**, with `Blocked by` edges retargeted to match. The structure stays flat — a
+ticket never contains tickets.
 
 ## Write-once, freeze-on-land, prune-on-land
 
@@ -116,6 +93,12 @@ changelog. The spec is always the *final* statement, never a record of iteration
 A colleague's answer never mutates the spec into a history file. Fold the answer into `questions.md`, and
 realise the change as a **new ticket** — or, if the affected ticket is not implemented yet, an edit to that
 ticket. Not a rewrite of the spec.
+
+### The inbox gate
+
+Each source of the outer loop is one section of `inbox.md`, `pending` until `process-task-inbox` folds it into
+the questions, the spec and the tickets. A pending section blocks `to-tickets`, `implement-ticket`,
+`implement-task` and `finalize-task`: the task does not move on context it has not read.
 
 ### A ticket freezes when fully implemented
 

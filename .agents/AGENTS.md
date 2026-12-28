@@ -1,16 +1,16 @@
 # Home repo for the Blockscout frontend repositories
 
-Agent sessions for the Blockscout frontend repositories start here. Home holds the shared skills and rules.
-The project repositories, the **children**, are cloned inside it and gitignored. `children.txt` lists them.
+Agent sessions for the Blockscout frontend repositories start here, in home. `children.txt` lists the children.
+The glossary, `./rules/glossary.md`, loads with this file and defines each term that these documents share.
 
 ## Work in the active child
 
-A task worktree holds every child, each detached until work starts in it. A child on a branch is one that
+In a task worktree each child is detached until work starts in it. A child on a branch is one that
 work has started in. At the root, `./scripts/task.sh resolve` prints the task those branches name: its lead and
-its task repositories, home among them when it is one. `./reference/tasks/concepts.md` defines the terms.
+its task repositories, home among them when it is one.
 
-The **active child** is the one child a request is about. The first case that fits decides it. A case that
-gives home gives no active child, and the paragraph on home's own files below applies:
+The first case that fits decides the active child. A case that gives home gives no active child, and the
+paragraph on home's own files below applies:
 
 - **During a ticket** → the ticket's repository.
 - **In a task, outside a ticket** → the task's lead.
@@ -47,15 +47,13 @@ A skill that is a symlink in `.agents/skills/` is a child's skill: see
 
 ## A child's category
 
-Each child in `children.txt` is `product` or `tooling`. A `product` child ships a product, and a `tooling`
-child is the tooling around one. Home itself is `tooling`. At the home root,
+Each child's line in `children.txt` gives its category. Home itself is `tooling`. At the home root,
 `scripts/children.sh --category <category>` prints the children of one.
 
 ## A frozen child
 
-A child marked `frozen` in `children.txt` has no further development planned, and home brings nothing new
-into it. At the home root, `scripts/children.sh --frozen` prints the frozen children. Before the first change
-in a child, check whether it is one. In a frozen child:
+At the home root, `scripts/children.sh --frozen` prints the frozen children. Before the first change in a
+child, check whether it is one. In a frozen child:
 
 - **The pin of home stays at its commit.** Leave `pnpm home:bump` alone. The child takes no new tool, config
   or gate from home.
@@ -102,7 +100,7 @@ See `./rules/adr.md` when proposing or adding a new record.
 
 ## Task workflow
 
-A GitHub issue of home or of any child goes through one spec-driven workflow: interview, spec, tickets, implementation, land.
+A task goes through one spec-driven workflow: interview, spec, tickets, implementation, land.
 For a frozen child, read [A frozen child](#a-frozen-child) first.
 See `./reference/tasks/README.md` for the lifecycle and the skills that run it, and `./reference/delegation.md`
 for what an agent may do and what stays with a developer. The task folders are in the repository the task is

@@ -1,14 +1,14 @@
 # The task workflow
 
-A task is a GitHub issue worked through a spec-driven workflow: grill, spec, break into tickets, implement,
-land. Any repository can use it. The skills and these documents are home's. The task folders are in the
-repository of the task's issue, under `.agents/tasks/`, one per specced task, and a task's `spec.md` survives
-there as a permanent record.
+A task goes through a spec-driven workflow: grill, spec, break into tickets, implement, land. Any repository
+can use it. The skills and these documents are home's. The task folders are in the repository of the task's
+issue, under `.agents/tasks/`, one per specced task, and a task's `spec.md` survives there as a permanent
+record.
 
 Four companion docs carry the detail this spine points at:
 
-- [`concepts.md`](concepts.md) — what the words mean and the rules that hold the workflow together: the ticket
-  model, write-once, freeze and prune-on-land.
+- [`concepts.md`](concepts.md) — the rules that hold the workflow together: the ticket model, write-once,
+  freeze and prune-on-land.
 - [`structure.md`](structure.md) — the task-folder layout and which skill owns which file.
 - [`branches.md`](branches.md) — the names of a task's branches, and the script that finds a task from them
   and cuts them.
@@ -30,10 +30,8 @@ grilling — one session of work or not — no formal breakdown required to make
 
 ## A task can span repositories
 
-A **spanning task** has work in more than one repository, among home and its children. Its folder is in the
-**lead**, the repository of its issue, and its spec lists every task repository with its branch and its place
-in the land order. [`concepts.md`](concepts.md#vocabulary) defines the terms. A task in one repository has no
-such list.
+The folder of a spanning task is in its lead, and its spec lists every task repository with its branch and its
+place in the land order. A task in one repository has no such list.
 
 ## Lifecycle
 
@@ -47,10 +45,10 @@ Each step names the skill that runs it.
 4. **Answers** — when colleagues reply, read the threads and fold each decision into `questions.md`. When an
    answer changes the work, realise it through `to-tickets` — a new sibling ticket, or an edit to the
    affected ticket if it isn't implemented yet, retargeting `Blocked by` edges.
-   - **Outer-loop context** — a decision made where no session was listening (a meeting, a thread, a
-     document) lands in the task's `inbox.md` as a pending section, written by the skill that read the
-     source. `process-task-inbox` folds each pending section into questions, spec and tickets. `to-tickets`
-     and the implementing skills below refuse to start while a section is pending.
+   - **Outer-loop context** — a decision from the outer loop (a meeting, a thread, a document) lands in the
+     task's `inbox.md` as a pending section, written by the skill that read the source. `process-task-inbox`
+     folds each pending section into questions, spec and tickets. `to-tickets` and the implementing skills
+     below refuse to start while a section is pending.
 5. **Implement** — run `implement-ticket <NN>` repeatedly, **one ticket per run**.
    - *Or* — [`implement-task`](../../skills/implement-task/SKILL.md) runs steps 5 and 6 from one orchestrator
      session.

@@ -17,22 +17,22 @@ This is requirements 7 to 11 of the spec, and its decisions under "The rule and 
 
 ## Acceptance criteria
 
-- [ ] `.agents/rules/glossary.md` exists. Its frontmatter has no `paths` and no `globs`, and
+- [x] `.agents/rules/glossary.md` exists. Its frontmatter has no `paths` and no `globs`, and
       `alwaysApply: true`.
-- [ ] `.cursor/rules/glossary.mdc` links to it.
-- [ ] `.agents/AGENTS.md` names the glossary in one line.
-- [ ] The glossary holds every term requirement 9 lists. Each entry is one sentence, with a link to the
+- [x] `.cursor/rules/glossary.mdc` links to it.
+- [x] `.agents/AGENTS.md` names the glossary in one line.
+- [x] The glossary holds every term requirement 9 lists. Each entry is one sentence, with a link to the
       section that holds the rules for the term.
-- [ ] The entries are grouped under headings. The terms of the task workflow are one group, and its heading
+- [x] The entries are grouped under headings. The terms of the task workflow are one group, and its heading
       and the wording of its entries tie each term to a task.
-- [ ] The glossary has no entry for "user".
-- [ ] `.agents/reference/tasks/concepts.md` has no vocabulary section. Each rule that one of its entries
+- [x] The glossary has no entry for "user".
+- [x] `.agents/reference/tasks/concepts.md` has no vocabulary section. Each rule that one of its entries
       carried is in that document, under the model it belongs to.
-- [ ] Nothing in home's instruction set links to or names the removed section.
-- [ ] `.agents/AGENTS.md`, `.agents/README.md` and the documents under `.agents/reference/` define no glossary
+- [x] Nothing in home's instruction set links to or names the removed section.
+- [x] `.agents/AGENTS.md`, `.agents/README.md` and the documents under `.agents/reference/` define no glossary
       term again. The rules for a term stay where they are.
-- [ ] `.agents/skills/to-spec/spec-template.md` says who the user is in a task on a tool or an agent setup.
-- [ ] `pnpm lint:doc-links` and `pnpm lint:cspell` pass in home.
+- [x] `.agents/skills/to-spec/spec-template.md` says who the user is in a task on a tool or an agent setup.
+- [x] `pnpm lint:doc-links` and `pnpm lint:cspell` pass in home.
 
 ## Details
 
@@ -49,7 +49,7 @@ This is requirements 7 to 11 of the spec, and its decisions under "The rule and 
 
 ## Leaf worklist
 
-- [ ] 1 `[agent]` Write the glossary, its Cursor link and the line in `AGENTS.md`
-- [ ] 2 `[agent]` Remove the vocabulary section of `concepts.md` and keep each rule under its model
-- [ ] 3 `[agent]` Remove the second definitions from `AGENTS.md`, the README and the reference documents
-- [ ] 4 `[agent]` Say who the user is in the spec template
+- [x] 1 `[agent]` Write the glossary, its Cursor link and the line in `AGENTS.md`
+- [x] 2 `[agent]` Remove the vocabulary section of `concepts.md` and keep each rule under its model
+- [x] 3 `[agent]` Remove the second definitions from `AGENTS.md`, the README and the reference documents
+- [x] 4 `[agent]` Say who the user is in the spec template

@@ -35,14 +35,15 @@ Keep `paths` and `globs` in step by hand. Nothing warns when they drift.
   ln -s "../../.agents/rules/<name>.md" ".cursor/rules/<name>.mdc"
   ```
 
-- **A rule with no `paths` loads at launch, in every session.** A document meant to be read on demand sits
-  in `reference/`, with a pointer to it from `AGENTS.md` or a skill.
+- **A rule with no `paths` loads at launch, in every session.** For Cursor it has no `globs` either, and
+  `alwaysApply: true`. The glossary, `rules/glossary.md`, is the one such rule. A document meant to be read on
+  demand sits in `reference/`, with a pointer to it from `AGENTS.md` or a skill.
 
 ## Local rules in a child
 
-A **local rule** holds what one child adds to a home rule or does differently: its commands, its file
-names, its exceptions. For home rule `<name>` it is the child's `.agents/rules/<name>-local.md`, with the
-same `paths` and `globs`. On a matching read a home session loads the home rule and the local rule.
+For home rule `<name>`, the local rule is the child's `.agents/rules/<name>-local.md`, with the same `paths`
+and `globs`. It holds the child's commands, its file names and its exceptions. On a matching read a home
+session loads the home rule and the local rule.
 
 - **The home rule names the local rule in its opening lines**, and says the child's rule wins where the two
   disagree. A home rule names no other file of a child.
@@ -58,9 +59,9 @@ same `paths` and `globs`. On a matching read a home session loads the home rule 
 
 ## Local parts of a skill in a child
 
-A **local part** holds what one child adds to a file of a home skill: its commands, its documents, the
-procedures of its own gates. For the file `<file>.md` of home skill `<name>` it is the child's
-`.agents/skills/<name>/<file>-local.md`. A child has one only for a file it adds something to.
+For the file `<file>.md` of home skill `<name>`, the local part is the child's
+`.agents/skills/<name>/<file>-local.md`. It holds the child's commands, its documents and the procedures of
+its own gates. A child has one only for a file it adds something to.
 
 Nothing loads a local part. A local rule loads when a matching file is read; a local part is read only
 because the home file sends the reader to it.

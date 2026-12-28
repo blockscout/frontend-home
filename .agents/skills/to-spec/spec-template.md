@@ -21,7 +21,7 @@ changes as work proceeds, and who changes it, is in "File ownership" in home's `
 
 <!-- ONLY in a spanning task. A task in one repository has no such section: delete the heading and the table.
 One row per task repository, the lead included, in the land order. `Feature branch` in the header stays the
-lead's branch. The terms are in home's `concepts.md`, and the branch names in home's `branches.md`. -->
+lead's branch. The branch names are in home's `branches.md`. -->
 
 | Land order | Repository | Branch |
 | --- | --- | --- |
@@ -30,7 +30,8 @@ lead's branch. The terms are in home's `concepts.md`, and the branch names in ho
 
 ## Context & goal
 
-<!-- The problem that the user is facing and solution to it, from the user's perspective. -->
+<!-- The problem that the user is facing and solution to it, from the user's perspective. The user is whoever
+the change serves. In a task on a tool or an agent setup, that is a developer or an agent: say which. -->
 
 ## Functional requirements
 
