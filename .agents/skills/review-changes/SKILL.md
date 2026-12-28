@@ -54,10 +54,9 @@ processes (a reviewer CLI, subagents) and every one of them has to land in the s
   1. A PR or comment url among the inputs → the child whose repository in home's `children.txt` is the
      url's `owner/repo`, or `home` when that is home's own repository (`gh repo view` at the session's
      root). A url of any other repository stops the run.
-  2. One task repository at the session's root → that repository. The task repositories are the children on
-     a branch, and `home` when home's own branch is `issue-<number>` or `<lead>-issue-<number>`. Home's
-     `scripts/children.sh` prints the children, and `git -C <child> branch --show-current` prints nothing
-     for a detached one. Several task repositories do not settle it: go to the next probe.
+  2. A task in one repository → that repository, or `home` when it is home.
+     [`task.sh resolve`](../../reference/tasks/branches.md#find-the-task) then prints one `repository:` line.
+     Several lines, several tasks or no task do not settle it: go to the next probe.
   3. The active child, as home's `.agents/AGENTS.md` gives it. A request about home's own files settles on
      `home`.
 
@@ -67,8 +66,8 @@ processes (a reviewer CLI, subagents) and every one of them has to land in the s
   request.
 - **A path written from the root is from the child's root**: `.agents/rules/`, a finding's `path:line`. A
   relative link, such as [`axes.md`](axes.md), is a home file beside this one.
-- **The task folder is in the lead**, with the spec and the review file. Step 1 finds it. In a task in one
-  repository the lead is the child.
+- **The task folder, with the spec and the review file, is where step 1 finds it.** That can be outside the
+  child.
 - **Every subagent is given the child's name and absolute path** with its brief, so it does not work out
   the repository for itself.
 - **Any other child present is another repository.** Leave its files out of the review and out of the
@@ -140,21 +139,20 @@ Collect, in the review's own context:
   ```
 - The documents: home's [`delegation.md`](../../reference/delegation.md) with the child's
   `delegation-local.md`, and those under `## Documents` of `SKILL-local.md`, when it has that section.
-- The task folder and its spec, when the child's branch is a task's. "Find the task from a branch" in
-  [`structure.md`](../../reference/tasks/structure.md) gives the lead and the folder from the child's branch.
-  The folder may be outside the child. The spec is `spec.md` in it. A task with no folder is normal: see "Not
-  every task needs a spec" in [`README.md`](../../reference/tasks/README.md). Only the `md` output stops
-  without one.
-- The other task repositories, when the spec has the `Task repositories` table. For each row that is not the
-  child, note its checkout at the session's root and the command that prints its diff:
+- The task folder and its spec. [Find the task](../../reference/tasks/branches.md#find-the-task) with
+  `--repository <name>`: the child's name, or `frontend-home` for home. Exit status 2 means that the child's
+  branch is no task's. A task with no folder is normal: see
+  [Not every task needs a spec](../../reference/tasks/README.md#not-every-task-needs-a-spec). Only the `md`
+  output stops without one.
+- The other task repositories: every `repository:` line that is not the child's. For each, note its checkout
+  and the command that prints its diff:
 
   ```bash
-  git -C <checkout> symbolic-ref --short refs/remotes/origin/HEAD   # its remote main branch
-  git -C <checkout> diff <remote main>...<branch>                    # <branch> from the row
+  git -C <checkout> diff origin/HEAD...<branch>   # <branch> from the line
   ```
 
-  A repository that has no such branch yet has no diff. These diffs are read to judge a requirement and
-  nothing else: every finding is on the child's own diff.
+  A repository whose state is not `ok` may have no such branch yet, and then has no diff. These diffs are
+  read to judge a requirement and nothing else: every finding is on the child's own diff.
 
 Where the table says to run the checks, run them yourself rather than taking "checks pass" on trust —
 verifying that claim is most of what a review is worth. There are two kinds, each in the child's own rule and each

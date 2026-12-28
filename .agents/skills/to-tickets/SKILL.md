@@ -27,14 +27,12 @@ and note it, rather than guessing.
 
 ## Step 1 — Load
 
-Find the task from the branch, by "Find the task from a branch" in `structure.md`. An issue number given in
-its place is an issue of the active child: that child is the lead, and the task folder is its
-`.agents/tasks/<number>-*/`. Read the folder's `spec.md` and `questions.md`. An `inbox.md` with a section whose
-status is `pending` is a stop: tell the developer to run `process-task-inbox` first, and end.
+[Find the task](../../reference/tasks/branches.md#find-the-task). An issue number given in place of a branch
+is an issue of the active child: pass `--task <child>#<number>`. Read the task folder's `spec.md` and
+`questions.md`. An `inbox.md` with a section whose status is `pending` is a stop: tell the developer to run
+`process-task-inbox` first, and end.
 
-The task repositories are the rows of the spec's `Task repositories` table. A spec without the table has one
-task repository, the lead. Read the local files of every task repository, as `project.md` says, and keep them
-apart by repository.
+Read the local files of every task repository, as `project.md` says, and keep them apart by repository.
 
 ## Step 2 — Explore the codebase (optional)
 
@@ -84,9 +82,9 @@ rules on it:
 
 - **Confirmed** → add the repository's row to the spec's `Task repositories` table, at the confirmed place in
   the land order. A spec with no table gets the section from
-  [`spec-template.md`](../to-spec/spec-template.md), with the lead's row too. Then cut the repository's branch
-  by "Cut the branches" in `structure.md`, and read its local files. When the procedure stops, the run stops
-  with it.
+  [`spec-template.md`](../to-spec/spec-template.md), with the lead's row too. Then
+  [cut the branches](../../reference/tasks/branches.md#cut-the-branches) again, which cuts the new row's, and
+  read the repository's local files. When the script refuses, the run stops with it.
 - **Rejected** → the spec stands. Redraft the breakdown without the tickets in that repository, and quiz
   again.
 

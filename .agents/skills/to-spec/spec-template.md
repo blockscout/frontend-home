@@ -21,8 +21,7 @@ changes as work proceeds, and who changes it, is in "File ownership" in home's `
 
 <!-- ONLY in a spanning task. A task in one repository has no such section: delete the heading and the table.
 One row per task repository, the lead included, in the land order. `Feature branch` in the header stays the
-lead's branch. The terms are in "Vocabulary" in home's `concepts.md`, and the branch names in "Branches" in
-home's `structure.md`. -->
+lead's branch. The terms are in home's `concepts.md`, and the branch names in home's `branches.md`. -->
 
 | Land order | Repository | Branch |
 | --- | --- | --- |

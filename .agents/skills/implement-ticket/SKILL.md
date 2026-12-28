@@ -19,34 +19,31 @@ checked out. In a spanning task that is the branch of the lead and of the ticket
 ## Read first
 
 - [`concepts.md`](../../reference/tasks/concepts.md) and
-  [`structure.md`](../../reference/tasks/structure.md) — the ticket model, and the branch and status conventions
-  this skill relies on.
+  [`structure.md`](../../reference/tasks/structure.md) — the ticket model and the status conventions this
+  skill relies on.
 - [`delegation.md`](../../reference/delegation.md) — what is yours to do, with the child's
   `delegation-local.md`.
 - [`project.md`](../../reference/tasks/project.md) — how to read a repository's local files. Step 1 says
   which repository's.
 
 **The child is the ticket's repository**, which Step 1 finds. Where a step names the child, its local files,
-its rules or its checks, take them from that repository. **The task folder is in the lead**: `spec.md`,
-`progress.md`, `questions.md`, `inbox.md` and the ticket file are read and edited there. In a task in one
-repository the two are the same repository.
+its rules or its checks, take them from that repository. The task folder is read and edited where Step 1
+finds it.
 
 ## Step 1 — Load
 
-Find the task from the branch, by "Find the task from a branch" in `structure.md`: the task folder is in the
-lead. Read the main `spec.md`, the target ticket's
+[Find the task](../../reference/tasks/branches.md#find-the-task), with `--ticket <NN>`. Read the main
+`spec.md`, the target ticket's
 `tickets/NN-<slug>/spec.md`, `progress.md` and `questions.md`. If ticket `NN` has
 only a `brief.md`, it isn't scoped — tell the developer to scope it with a `to-tickets` run, and stop. An
 `inbox.md` with a section whose status is `pending` is a stop too: tell the developer to run
 `process-task-inbox` first.
 
-**Find the ticket's repository**: the `Repository` row of the ticket's header, or the lead when the header has
-no such row. It is the active child until the run ends. Run every command of the work there, and read its
-local files as `project.md` says.
+**The ticket's repository** is the one on the `ticket:` line. It is the active child until the run ends. Run
+every command of the work there, and read its local files as `project.md` says.
 
-In a spanning task, run `git -C <checkout> branch --show-current` in the lead and in the ticket's repository.
-Each must be on the branch the spec's `Task repositories` table gives it. A repository on another branch, or
-on none, is a stop: report the repository, the branch it is on and the branch the table gives.
+The `repository:` lines of the lead and of the ticket's repository must both say `ok`. Any other state is a
+stop: report the line.
 
 **A work commit with no lead commit** is what an earlier run leaves when it ends between the two commits of a
 ticket outside the lead (Step 6). Three signs together show it:

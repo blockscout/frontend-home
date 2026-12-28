@@ -19,9 +19,8 @@ No arguments; runs on the checked-out branch of the task, in any of its task rep
 
 ## 1. Load
 
-Find the task from the branch, by "Find the task from a branch" in `structure.md`: the task folder is in the
-lead. Read `inbox.md`, `spec.md`, `questions.md`, `progress.md` and every `tickets/NN-<slug>/spec.md` and
-`brief.md`. Collect the sections whose status is `pending`, oldest first. No pending section, or no `inbox.md`
+[Find the task](../../reference/tasks/branches.md#find-the-task). In its task folder, read `inbox.md`,
+`spec.md`, `questions.md`, `progress.md` and every `tickets/NN-<slug>/spec.md` and `brief.md`. Collect the sections whose status is `pending`, oldest first. No pending section, or no `inbox.md`
 at all, is a stop: say the inbox is clean and end.
 
 **Done when:** every pending section's decisions are in hand, with the task's current questions and tickets.

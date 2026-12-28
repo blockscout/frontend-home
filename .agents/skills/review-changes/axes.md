@@ -35,7 +35,7 @@ report what the requirements don't cover: behaviour in the diff the spec never a
 that look implemented but are implemented wrongly. Anything the spec's **Out of scope** section names is
 not a finding.
 
-The spec is in the task's lead, which may be another repository than the child. In a spanning task the
+The spec can be outside the child. In a spanning task the
 orchestrator also lists the other task repositories, each with the command that prints its diff. A
 requirement can be met there, in part or in whole:
 

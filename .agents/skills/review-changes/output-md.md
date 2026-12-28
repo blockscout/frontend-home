@@ -6,9 +6,9 @@ threads. Only agents read it (`resolve-review` replies in the same file), so a f
 
 ## Where the file goes
 
-The task folder is the one step 1 of [`SKILL.md`](SKILL.md) resolved. It is in the lead, so the review of a
-child outside the lead writes its file outside the child's tree. If none resolves, stop and ask — this mode
-reviews tasks and tickets, and inventing a path elsewhere buries the review where nothing will look for it.
+The task folder is the one step 1 of [`SKILL.md`](SKILL.md) resolved. It can be outside the child's tree. If
+none resolves, stop and ask — this mode reviews tasks and tickets, and inventing a path elsewhere buries the
+review where nothing will look for it.
 
 | `--scope` | The file |
 | --- | --- |

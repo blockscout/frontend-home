@@ -2,7 +2,7 @@
 name: finalize-task
 description: >-
   Land a finished task — prune the working files (keep spec.md), flip the draft PR to ready, run
-  the review loop, deploy the spec's demos, report
+  the review loop, deploy the spec's demos, report.
 disable-model-invocation: true
 ---
 
@@ -16,15 +16,15 @@ and deployed, with the review history on its threads.
 
 ## Read first
 
-- [`structure.md`](../../reference/tasks/structure.md) — how the branch gives the task folder and its repository.
+- [`branches.md`](../../reference/tasks/branches.md#find-the-task) — find the task: its folder and its task
+  repositories.
 - [`project.md`](../../reference/tasks/project.md), and the child's local files as it says. Step 4 takes `## Demo`
   from `project-local.md`.
 
 ## A spanning task lands in order
 
-A task is spanning when its `spec.md` has the `Task repositories` table. It runs step 1 here, in the lead.
-Then it follows [`land-in-order.md`](land-in-order.md), which runs steps 2 to 5 once for each pull request
-and pauses between them for the developer's merge.
+A spanning task runs the prune step here, in the lead. Then it follows
+[`land-in-order.md`](land-in-order.md) for the rest.
 
 A task in one repository runs the five steps below as they are.
 

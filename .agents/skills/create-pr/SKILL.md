@@ -34,24 +34,16 @@ has no local part. The run goes on either way, and the [report](#finish-all-mode
 
 ## Find the issue from the branch
 
-The branch of this repository (`git branch --show-current` in its checkout) gives the issue and the **lead**,
-the repository of the issue. Match the whole name:
+[Find the task](../../reference/tasks/branches.md#find-the-task) with `--repository <name>`, where `<name>` is
+this repository's: the child's name, or `frontend-home` for home. The output gives the issue, the **lead**, the
+spec when the task has one, and the task repositories. Exit status 2 means that the branch names no issue.
 
-| Branch | The issue | The lead |
-|---|---|---|
-| `issue-<number>` | `#<number>` of this repository | this repository |
-| `<lead>-issue-<number>` | `#<number>` of the lead | the repository `<lead>` names |
-| any other name | none | none |
+`<owner>/<repository>` below is the lead's, from its `repository:` line.
 
-`<lead>` is `frontend-home` or a child's name in home's `children.txt`. A name with any other prefix names no
-issue. "Find the task from a branch" in [`structure.md`](../../reference/tasks/structure.md) gives the lead's
-checkout and the task folder in it. The task has a spec when that folder holds a `spec.md`.
+**Fetch the issue from the lead**: `gh issue view <number> --repo <owner>/<repository>`. Where the local part
+fetches the issue the branch names, it is this issue, fetched with the same `--repo`.
 
-**Fetch the issue from the lead**: `gh issue view <number> --repo <owner>/<repository>`, with the lead's
-`<owner>/<repository>` from the `origin` URL of its checkout. Where the local part fetches the issue the branch
-names, it is this issue, fetched with the same `--repo`.
-
-On a `<lead>-issue-<number>` branch, `#<number>` belongs to the lead. Fetch it and write it only with the
+When this repository is not the lead, `#<number>` belongs to the lead. Fetch it and write it only with the
 lead's `<owner>/<repository>`, never as an issue of this repository.
 
 ## Pick the mode
@@ -65,7 +57,7 @@ Check the branch's open PR (`gh pr list --head <BRANCH> --state open`), then:
   `finalize-task` handoff (which has just pruned the task folder down to `spec.md`), or the user asks to
   make it ready for review.
 - **C. Regular PR** — no PR exists and the work is already done: a task executed without the spec
-  workflow, or a `<lead>-issue-<number>` branch, whose PR opens ready for review once its work is done.
+  workflow, or a task repository other than the lead, whose PR opens ready for review once its work is done.
 - A non-draft PR already exists → don't create or update anything; write the description content as a
   summary for the user (per [Write the description](#write-the-description-modes-b-and-c)), tell them the
   PR is already open, and link to it.
@@ -84,14 +76,14 @@ of it. A branch that names no issue gets no line.
 
 `<owner>/<repository>` is the lead's, in the lead's own PR too. The first case that fits decides the line:
 
-1. **The spec has the `Task repositories` table** → the task is spanning. The PR of the table's last row
-   closes the issue. Every other PR, the lead's included, is part of it.
-2. **The spec has no table** → the task is in one repository, and the PR closes the issue. A
-   `<lead>-issue-<number>` branch contradicts such a spec: stop and report the branch and the spec.
-3. **No spec, and the caller gives the closing fact** → the task is spanning, and the PR closes the issue or
-   is part of it as the caller says.
-4. **No spec and no closing fact** → on an `issue-<number>` branch the task is in one repository, and the PR
-   closes the issue. On a `<lead>-issue-<number>` branch, ask the user whether this PR closes the issue.
+1. **One `repository:` line** → the task is in one repository, and the PR closes the issue.
+2. **A spec, and lines with a land order** → the PR of the last line closes the issue. Every other PR, the
+   lead's included, is part of it.
+3. **A spec, and lines with `-` for the land order** → the spec lists no other repository, and a branch says
+   there is one. Stop and report the lines and the spec.
+4. **No spec, and the caller gives the closing fact** → the PR closes the issue or is part of it as the caller
+   says.
+5. **No spec and no closing fact** → ask the user whether this PR closes the issue.
 
 ## PR title (all modes)
 
@@ -116,9 +108,8 @@ describe changes or write checklists, and skip the child's template: it describe
    - [The issue line](#the-issue-line-all-modes).
    - One short paragraph: the task's goal, taken from the spec's **Context & goal**.
    - A link to the spec file on this branch: `.agents/tasks/<dir>/spec.md`.
-   - When the spec has the `Task repositories` table, the branches of the other task repositories: one line
-     per row that is not this repository, as `<owner>/<repository>` and its branch. The `origin` URL of that
-     repository's checkout gives the first. Without the table, leave this item out.
+   - In a spanning task, the branches of the other task repositories: one line per `repository:` line that is
+     not this repository's, as its `<owner>/<name>` and its branch.
    - A note that this is a **spec-first draft**: the branch will receive the task's work ticket by ticket,
      and the final description will be written when the PR is marked ready for review.
 3. **Create as draft**: write the body to a temp file with the Write tool, so that shell escaping cannot
@@ -170,10 +161,10 @@ describe changes or write checklists, and skip the child's template: it describe
 - **The issue.** When the branch names one, fetch it as
   [Find the issue from the branch](#find-the-issue-from-the-branch) says, and start the description with
   [the issue line](#the-issue-line-all-modes).
-- **The spec, on a `<lead>-issue-<number>` branch whose task has one.** Link it in the lead:
+- **The spec, when this repository is not the lead and the task has one.** Link it in the lead:
   `https://github.com/<owner>/<repository>/blob/<ref>/.agents/tasks/<dir>/spec.md`. `<ref>` is the lead's
-  `issue-<number>` branch. Once the lead's PR is merged
-  (`gh pr view issue-<number> --repo <owner>/<repository> --json state`), it is the lead's main branch.
+  branch. Once the lead's PR is merged
+  (`gh pr view <the lead's branch> --repo <owner>/<repository> --json state`), it is the lead's main branch.
 - **Summary of changes:** clear and concise, at most two paragraphs; bullet points if needed. Be precise;
   keep it short.
 - **The why, whenever there is no spec to hold it.** A diff shows *what* changed; the description is the

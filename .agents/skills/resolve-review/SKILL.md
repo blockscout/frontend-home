@@ -50,9 +50,10 @@ Contradictory inputs stop the run: `--scope` or `--ticket` with `pr`, `--ticket`
 fixed, the checks run and the commit made in that child, never in the home worktree around it or in another
 task repository. With `--child home` the home worktree is the repository, as that section says.
 
-The task folder is in the lead, where step 1 of `review-changes` finds it from the child's branch. It holds the
-spec that step 3 weighs a finding against, and the review file of `md` mode. In a spanning task, read another
-task repository's diff to judge a finding the way the reviewer's Spec axis does.
+The task folder is found the way [`review-changes` pins it](../review-changes/SKILL.md#1-pin-the-ground), and
+can be outside the child. It holds the spec that a finding is weighed against, and the review file of `md`
+mode. In a spanning task, read another task repository's diff to judge a finding the way the reviewer's Spec
+axis does.
 
 `--scope` and `--ticket` are `review-changes`' own too, and the file resolves off them exactly as it does there
 ([`../review-changes/output-md.md`](../review-changes/output-md.md)) — `branch` is the task-level

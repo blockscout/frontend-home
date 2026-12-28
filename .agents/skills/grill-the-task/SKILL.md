@@ -170,9 +170,8 @@ End the message with the local part line that `project.md` gives.
 A small task has no spec, so the session holds what a spec would: the repositories the work is in. A small
 task with work outside the lead is a spanning task, and is still implemented here.
 
-1. **Cut the branches before the first edit**, by "Cut the branches" in
-   [`structure.md`](../../reference/tasks/structure.md): `issue-<number>` in the lead, and
-   `<lead>-issue-<number>` in every other repository the work is in.
+1. **[Cut the branches](../../reference/tasks/branches.md#cut-the-branches) before the first edit**, naming
+   every repository the work is in beyond the lead.
 2. **Implement** the work, each change in its repository and on that repository's branch. If a `pending`
    question blocks the work, wait for the reply and pick the implementation back up here.
 3. **Open the pull requests**:

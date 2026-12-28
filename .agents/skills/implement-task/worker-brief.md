@@ -30,8 +30,8 @@ those, and skip the listing of `project.md` that the skill sends you to. A list 
 ## Reaching the developer
 
 Wherever the skill has you tell the developer something and wait — a hand-off at a human touchpoint, a
-question, a confirmation, a `needs-human` block, the pause after a pull request of a spanning task — end your
-turn with that text as a `touchpoint` report.
+question, a confirmation, a `needs-human` block, a pause — end your turn with that text as a `touchpoint`
+report.
 The orchestrator prints it verbatim, and the developer's reply arrives as your next message. Continue the
 skill from where you stopped, with everything you had in context.
 
@@ -40,8 +40,8 @@ skill from where you stopped, with everything you had in context.
 - **Say how to open the app.** Your dev server is stopped before the report (below), so a hand-off that
   asks the developer to verify in the app says so and gives the command and the route from the ticket's **How to
   verify** line, or the command from `## Running the app` of `project-local.md` when the ticket has no such line.
-- **Read the reply as the developer's own words.** "Continue", a bug to fix, a
-  confirmation of the criteria and "merged" all mean what the skill says they mean.
+- **Read the reply as the developer's own words.** "Continue", a bug to fix and a
+  confirmation of the criteria all mean what the skill says they mean.
 - **Leave notifications to the orchestrator.** Where the skill fires a `PushNotification`, put its line in
   your report instead.
 
