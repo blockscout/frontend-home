@@ -48,9 +48,14 @@ lists the products the meetings cover, how the team names each in speech, and th
 Match each topic to one row. A codename you do not know resolves through the `.agents/GLOSSARY.md` of a
 child that has one.
 
-A row's child is a **target** when `<child>/.agents/tasks/` exists in this home checkout: that child uses
-the task workflow. Keep a topic whose row has a target. Exclude every other topic with its reason: the
-product has no child, the child has no task workflow, or no row matches.
+A row's child is a **target** when both hold:
+
+- Home's `scripts/children.sh --category product --active` prints the child. It is a `product` child that
+  is not frozen.
+- `<child>/.agents/tasks/` exists in this home checkout. The child uses the task workflow.
+
+Keep a topic whose row has a target. Exclude every other topic with its reason: the product has no child,
+the child is `tooling`, the child is frozen, the child has no task workflow, or no row matches.
 
 - A topic that touches a target's product and another product stays in with only the target's part.
 - A topic that touches the products of two targets becomes one topic per child, each with its own part.

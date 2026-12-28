@@ -24,4 +24,4 @@ a screen, a form or a control of the web app is the web app's row; the deployer,
 backend's row. A topic that gives no way to tell is kept for `autoscout-frontend`.
 
 A product gets its child here when the child joins home. Whether that child is a target is not written
-here: step 2 reads it from the child's checkout.
+here: step 2 reads it from home's children list and the child's checkout.

@@ -83,7 +83,7 @@ setup() {
   cp "$hooks"/*.sh "$home/.claude/hooks/"
   cp "$repo/scripts/children.sh" "$repo/scripts/task-worktree.sh" "$home/scripts/"
   for name in "$@"; do
-    echo "$name git@example.com:org/$name.git"
+    echo "$name git@example.com:org/$name.git tooling"
   done > "$home/children.txt"
   printf '/kid/\n/kid-extra/\n.claude/worktrees/\n' > "$home/.gitignore"
   commit "$home" 'Home'

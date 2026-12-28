@@ -12,7 +12,7 @@ The children are `frontend`, `app-sdk`, `frontend-configs`, `autoscout-frontend`
 | `.agents/` | Agent instructions, skills and rules, reached by Claude Code and Cursor through symlinks ([`.agents/README.md`](.agents/README.md)) |
 | `.claude/settings.json`, `.claude/hooks/` | Claude Code project settings and the hooks behind [task worktrees](#task-worktrees) |
 | `.claude/agents/` | Claude Code subagent definitions, which only Claude Code reads |
-| `children.txt` | The children, by name and repository URL |
+| `children.txt` | The children: name, repository URL, category, and whether the child is frozen |
 | `scripts/` | Cloning the children, the check that the ignore files list them, the links to their skills, and making and discarding [task worktrees](#task-worktrees) |
 | `tools/` | Developer tools a child installs from home as a pinned git dependency ([`tools/doc-links/CONTEXT.md`](tools/doc-links/CONTEXT.md), [`tools/code-complexity/CONTEXT.md`](tools/code-complexity/CONTEXT.md), [`tools/mutation-testing/CONTEXT.md`](tools/mutation-testing/CONTEXT.md)), and the command that moves the pin ([`tools/home-bump/CONTEXT.md`](tools/home-bump/CONTEXT.md)). Home runs the two gates on these tools itself, with `pnpm test:code-complexity` and `pnpm test:mutation-testing` |
 | `configs/` | Configs a child imports from the same dependency ([`configs/cspell/CONTEXT.md`](configs/cspell/CONTEXT.md)) |
@@ -60,6 +60,10 @@ worktree. It is kept in [`phase-1-log.md`](phase-1-log.md).
 
 `scripts/bootstrap.sh` clones every child in `children.txt` that is missing, beside this README. A child
 already present is left as it is.
+
+Each child has a category, `product` or `tooling`, and may be `frozen`. The header of `children.txt` has the
+format, and [`.agents/AGENTS.md`](.agents/AGENTS.md#a-frozen-child) says what a session does differently in
+a frozen child. A frozen child is cloned, fetched and checked like any other.
 
 Each child is listed in two ignore files: `.gitignore` keeps it out of home's history, and `.ignore` lets a
 search from the home root reach it. `pnpm lint:children` fails when either file disagrees with
