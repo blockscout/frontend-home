@@ -25,8 +25,8 @@ bash .agents/skills/review-loop/reviewers/run-reviewer.sh <round> <scratchpad> <
 
 It leaves `review-<round>.json` (stdout), `.err`, `.exit` and, on a timeout, `.timeout` in the scratchpad.
 
-`<invocation>` is the command from the reviewer file's Invocation section, filled in per the rules under it
-and these two, which hold for every provider:
+`<invocation>` is the command the reviewer file gives, filled in per the rules it gives with the command and
+these two, which hold for every provider:
 
 - `--child <child>` on every run, the child the loop settled. A headless run has nobody to ask for it.
 - `--round follow-up` on every round after the first; the first round passes no `--round`. This script is
@@ -40,9 +40,8 @@ The background call reports back when the script exits; until then, poll for the
 
 ## Deciding the run
 
-Every provider is decided by this one table. The reviewer file's **Failure signals** section supplies the
-two provider-specific terms the table uses: what a **transport failure** looks like in that CLI's result,
-and any **provider stop**.
+Every provider is decided by this one table. The reviewer file supplies the two provider-specific terms the
+table uses: what a **transport failure** looks like in that CLI's result, and any **provider stop**.
 
 First check the PR, from the child's directory, for a review posted since the start time whose body ends in
 `— Reviewed by <name> …` (the `reviews` endpoint of

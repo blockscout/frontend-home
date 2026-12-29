@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # To tickets
 
-Break a spec into a set of tickets: tracer-bullet vertical slices, each declaring the tickets that block it.
+Break a spec into a set of tracer-bullet tickets, each declaring the tickets that block it.
 Its input is the **spec** and **open questions**.
 
 ## Read first
@@ -16,7 +16,8 @@ Its input is the **spec** and **open questions**.
   [The ticket model](../../reference/tasks/concepts.md#the-ticket-model). This skill carries the steps only.
 - [`structure.md`](../../reference/tasks/structure.md), for [The tree](../../reference/tasks/structure.md#the-tree)
   of a task folder and its [File ownership](../../reference/tasks/structure.md#file-ownership).
-- [`delegation.md`](../../reference/delegation.md) — for who gets a leaf, with the child's `delegation-local.md`.
+- [`delegation.md`](../../reference/delegation.md), with the child's `delegation-local.md` — before tagging a
+  leaf `[agent]` or `[human]` in Step 6.
 - [`project.md`](../../reference/tasks/project.md) — before
   [reading a repository's local parts](../../reference/tasks/project.md#read-the-childs-local-parts). Step 1
   says in which repositories.

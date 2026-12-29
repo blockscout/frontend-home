@@ -46,10 +46,10 @@ failure is a plain fix under the escape.
 
 One commit for the CI fix, **separate from the review fixes**, so the history shows which change came from
 which source. Write it as
-[A commit on a task branch](../../reference/tasks/branches.md#a-commit-on-a-task-branch) says, with a subject
-that names the gate (`Kill surviving mutants in useFoo`, `Flatten classify() under the COG cap`). Run the
-gate's local command once more on the fixed files before committing. **No push**: the loop pushes once per
-round.
+[A commit on a task branch](../../reference/tasks/branches.md#a-commit-on-a-task-branch) says, on a branch
+that names no task too, with a subject that names the gate (`Kill surviving mutants in useFoo`, `Flatten
+classify() under the COG cap`). Run the gate's local command once more on the fixed files before committing.
+**No push**: the loop pushes once per round.
 
 **Done when**: the CI fix is committed, the tree is clean, and the gate's local command passes on the
 touched files.

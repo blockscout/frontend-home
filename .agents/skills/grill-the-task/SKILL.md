@@ -14,8 +14,8 @@ can't answer as open questions for the responsible people. Input is a GitHub iss
 ## Read first
 
 The issue URL names the task's lead. The lead is the active child of this run, whichever other repositories the
-task changes. When the URL's repository is neither home's nor in home's `children.txt`, ask which child the task
-is for. Then read:
+task changes. A lead that is home gives no active child. When the URL's repository is neither home's nor in
+home's `children.txt`, ask which child the task is for. Then read:
 
 - [`project.md`](../../reference/tasks/project.md), and the child's local parts as
   [it says](../../reference/tasks/project.md#read-the-childs-local-parts). The steps below name the section they

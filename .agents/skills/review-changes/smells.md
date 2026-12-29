@@ -1,8 +1,8 @@
 # Smell baseline
 
-Thirteen code smells the Standards axis carries on top of whatever `.agents/rules/` documents. Each reads
-*what it is* → *how to fix*; match them against the diff. What the child adds to a smell is in its
-`.agents/skills/review-changes/smells-local.md`, when it has one, under the smell's name.
+Thirteen code smells the [Standards axis](axes.md#standards-axis) carries on top of whatever `.agents/rules/`
+documents. Each reads *what it is* → *how to fix*; match them against the diff. What the child adds to a
+smell is in its `.agents/skills/review-changes/smells-local.md`, when it has one, under the smell's name.
 
 Three rules bind the baseline:
 

@@ -15,7 +15,7 @@ developer returns to a PR that is reviewed, green and deployed, with the review 
 
 ## Read first
 
-- [Find the task](../../reference/tasks/branches.md#find-the-task): its folder and its task repositories.
+- [Find the task](../../reference/tasks/branches.md#find-the-task).
 - [`project.md`](../../reference/tasks/project.md), and the child's local parts as
   [it says](../../reference/tasks/project.md#read-the-childs-local-parts). Step 4 takes `## Demo` from
   `project-local.md`.

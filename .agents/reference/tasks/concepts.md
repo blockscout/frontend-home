@@ -14,9 +14,8 @@ The hierarchy is **spec → ticket → leaf**. Three hard bounds make the ticket
 
 Whether a ticket is done is stored in one place: its box in `progress.md`.
 
-The lead holds the task folder. So a ticket outside the lead is done when two commits exist: its work in its
-own repository, and after it a commit in the lead that ticks its box in `progress.md` and the boxes in its
-ticket file.
+A ticket outside the lead is done when two commits exist: its work in its own repository, and after it a
+commit in the lead that ticks its box in `progress.md` and the boxes in its ticket file.
 
 Inside a ticket, the **leaves** run *along* layers (declare the endpoint, then scaffold the page, then the
 styling). The two levels cut in different directions on purpose. Before changing either cut, read

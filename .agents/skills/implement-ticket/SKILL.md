@@ -21,8 +21,8 @@ out, in the lead and in the ticket's repository.
 - [`concepts.md`](../../reference/tasks/concepts.md) and [`structure.md`](../../reference/tasks/structure.md),
   above all [The ticket model](../../reference/tasks/concepts.md#the-ticket-model) and
   [Status is derived, never stored](../../reference/tasks/structure.md#status-is-derived-never-stored).
-- [`delegation.md`](../../reference/delegation.md) — for what is yours to do, with the child's
-  `delegation-local.md`.
+- [`delegation.md`](../../reference/delegation.md), with the child's `delegation-local.md` — before deciding
+  whether a step is yours or the developer's.
 - [`project.md`](../../reference/tasks/project.md) — before
   [reading a repository's local parts](../../reference/tasks/project.md#read-the-childs-local-parts). Step 1
   says which repository's.

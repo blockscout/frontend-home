@@ -188,8 +188,9 @@ next follow-up round reads them from the PR. In `md` mode the fixes stay uncommi
 reviewer's follow-up round reads.
 
 **In auto mode** there is no approval: commit the fixes yourself — one commit, written as
-[A commit on a task branch](../../reference/tasks/branches.md#a-commit-on-a-task-branch) says — and
-`git push`. When the caller's brief says it pushes itself, commit and leave the push to it.
+[A commit on a task branch](../../reference/tasks/branches.md#a-commit-on-a-task-branch) says, on a branch
+that names no task too — and `git push`. When the caller's brief says it pushes itself, commit and leave the
+push to it.
 
 ## Returning on `needs-human`
 

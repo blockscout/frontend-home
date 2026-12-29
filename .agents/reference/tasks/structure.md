@@ -10,7 +10,7 @@ too: no other task repository holds a file of it. `to-spec` creates the director
 
 ```
 .agents/tasks/<issue>-<slug>/
-  spec.md                       task spec — the durable statement of intent
+  spec.md                       the task's spec
   progress.md                   one checkbox per ticket
   questions.md                  open questions, each with a stable id (Q01)
   inbox.md                      optional — decisions of the outer loop, one section per source
