@@ -4,7 +4,7 @@
 | --- | --- |
 | Parent spec | [`../../spec.md`](../../spec.md), ticket 07 of #74 |
 | Repository | frontend-home |
-| Blocked by | T04 |
+| Blocked by | T04, T10 |
 
 ## What to build
 

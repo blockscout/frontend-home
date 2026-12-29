@@ -31,7 +31,8 @@ fixes to make. An empty list confirms the criterion.
 - [ ] Every file above was read in full against every statement of home's `.agents/rules/agent-docs.md`.
 - [ ] No file above breaks a statement of the rule, apart from the fixes listed under
       `## Needs the developer`.
-- [ ] Every reference from a file above to a section of another file of `frontend` is an anchor link.
+- [ ] Every reference from a file above to a section of another file of `frontend` is an anchor link, apart
+      from those listed under `## For the move of the pin` in `notes.md`.
 - [ ] A reference into home names the home document by name and its section by title, as requirement 3 of the
       spec says. Each such name and title exists in home as written.
 - [ ] A term of home's glossary is used as written and is not defined again.
@@ -56,7 +57,11 @@ fixes to make. An empty list confirms the criterion.
   tickets are done, and moving it is a change to home.
 - **`frontend`'s own link check** has no in-page anchor check: its pin of home is not moved in this task. The
   run at the home root does not read these files. Check each in-page anchor link written here by hand
-  against the headings of its file.
+  against the headings of its file, and write its anchor as GitHub gives it.
+- **A heading with a dash or an ampersand between two words** has two hyphens in its anchor on GitHub, as in
+  `step-5--close`. `frontend`'s own link check rejects that anchor until its pin moves. A reference to such a
+  section of another file stays as it is. List it under `## For the move of the pin` in `notes.md`, with the
+  file and the line: the pull request that moves the pin makes it an anchor link.
 - **Left as they are**: the task folders, the decision records, `.agents/GLOSSARY.md`, the code templates,
   and `frontend`'s own skills, which are ticket 09.
 - `notes.md` is in this ticket's folder, in the lead.

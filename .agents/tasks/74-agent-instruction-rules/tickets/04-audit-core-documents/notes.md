@@ -170,6 +170,9 @@ turns the step numbers of another file into anchor links.
 **The developer's ruling**: a new ticket fixes the checker, before ticket 05. This ticket leaves the checker
 as it is. The two glossary entries keep their link to the file, and get the anchor once the checker takes it.
 
+The new ticket is [10](../10-checker-github-slugs/spec.md). It gives the two entries their anchor, and it
+blocks tickets 05 to 07.
+
 ## The rule's text arrived in this session
 
 Ticket 03 left open whether a worker session gets a rule with `paths`. This session was a worker started by

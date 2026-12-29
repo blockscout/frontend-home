@@ -79,7 +79,8 @@ The user here is a developer who edits the instruction set, and an agent that re
 12. In home's instruction set, every reference to a section of another file is an anchor link. A reference
     in a template comment is one too.
 13. The doc-link checker resolves an in-page anchor link against the headings of its own file, and reports
-    one that matches no heading.
+    one that matches no heading. For any anchor link, the anchor it expects for a heading is the one GitHub
+    gives the heading.
 14. `pnpm lint:doc-links` passes in home with the children on their task branches.
 
 **The existing documents**
@@ -124,6 +125,8 @@ None.
 - A step number inside its own file stays. A renumbering there is an edit to one file.
 - The checker does not look for a quoted title. A false positive costs more than a miss there, and the
   review covers it.
+- The checker does not match the number GitHub adds to the anchor of a repeated heading, or the anchor of a
+  heading with inline markup. No document links to either.
 
 **The audit**
 
@@ -138,6 +141,9 @@ None.
 - `frontend`'s pin of home is not moved in this task. A pin takes a commit of home's main branch, which
   exists only after home's pull request is merged. `frontend`'s own link check gets the in-page anchor check
   with the next move of the pin, in a pull request of its own after both have merged.
+- Until that move, `frontend`'s own link check rejects the anchor GitHub gives a heading with a dash or an
+  ampersand between two words. A reference in `frontend` to such a section of another file stays as it is,
+  and that pull request makes it an anchor link.
 - There is no demo. Home has none, and the change to `frontend` is to agent instructions.
 
 ## Out of scope
