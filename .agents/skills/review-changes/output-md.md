@@ -6,7 +6,8 @@ threads. Only agents read it (`resolve-review` replies in the same file), so a f
 
 ## Where the file goes
 
-The task folder is the one step 1 of [`SKILL.md`](SKILL.md) resolved. It can be outside the child's tree. If
+The task folder is the one that [Pin the ground](SKILL.md#1-pin-the-ground) resolved. It can be outside the
+child's tree. If
 none resolves, stop and ask — this mode reviews tasks and tickets, and inventing a path elsewhere buries the
 review where nothing will look for it.
 
@@ -21,11 +22,9 @@ absent or ambiguous `progress.md` stops the run.
 
 Under `--as <tag>` the file is `review-<tag>.md` beside it, so concurrent reviewers never write the same
 file. Before writing a `first` round, glob `review*.md` in the resolved folder and apply
-[`SKILL.md`](SKILL.md)'s guard to what comes back — a sibling under a tag that is not yours means another
-agent is already reviewing this change.
+[the guard](SKILL.md#--as-and-concurrent-reviewers) to what comes back.
 
-Both are working files: `finalize-task` prunes them with the rest of the task's scaffolding, and only
-`spec.md` survives the land.
+Both are working files, [pruned at land](../../reference/tasks/concepts.md#disposability-and-pruning).
 
 ## The file
 
@@ -59,9 +58,8 @@ rather than restated in the index.
 ```
 
 A finding with no line to sit on keeps its section and writes `location: —`. The PR's split into a separate
-comment has nothing to do here, and neither do its severity emoji or its `needs-human` flag: only agents
-read this file, so that flag would have no reader — in `md` mode the escape hatch is `resolve-review`'s
-Gate 1, which puts the question to the developer in the terminal.
+comment has nothing to do here, and neither do its severity emoji or its `needs-human` flag, which
+[only `pr` mode records](SKILL.md#4-normalize).
 
 Zero findings still writes the file: the `## Rounds` line reads `Outcome: cleared` and `## Findings` is
 empty.
@@ -78,5 +76,5 @@ Append a line to `## Rounds`, then work each of your open findings:
 | deferred nit | `deferred` | `deferred` |
 | regression from a fix | a new `###` section, next free id | `open` |
 
-The round's `## Rounds` line carries the outcome [`SKILL.md`](SKILL.md) defines — `Outcome: blocked` or
+The round's `## Rounds` line carries [the outcome](SKILL.md#5-publish) — `Outcome: blocked` or
 `Outcome: cleared`.

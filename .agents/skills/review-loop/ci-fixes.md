@@ -1,12 +1,13 @@
 # CI fixes
 
-The brief for the agent that fixes a red Checks run inside a `review-loop` round: the round's resolver,
-resumed, or a fresh subagent after `cleared`. It is given the child with its absolute path, the run url and
-the PR url. Everything below happens in that child: the commands run in its directory, the commit is made
-there, and a path written from the root is from the child's root. Its job is to make that run's failures
-pass on the next push without changing what the PR builds, and to hand back anything it cannot settle that
-way as `needs-human`. What makes this different from fixing CI by hand is that nobody is watching: the rules
-below are the judgement a developer would apply at the keyboard.
+The brief for the agent that fixes a red Checks run inside a round of the review loop. Everything below
+happens in the child the loop names, as [The child](../review-changes/SKILL.md#the-child) says, and the
+commit is made there. Its job is to make that run's failures pass on the next push without changing what the
+PR builds, and to hand back anything it cannot settle that way as `needs-human`. What makes this different
+from fixing CI by hand is that nobody is watching: the rules below are the judgement a developer would apply
+at the keyboard.
+
+Read [`glossary.md`](../../rules/glossary.md) first, when its text is not in your context.
 
 ## 1. Read the run
 
@@ -31,9 +32,8 @@ A CI fix stays inside the finding. Two kinds of fix are **`needs-human`**, whate
 - a fix that **restructures beyond the finding** — moving a hook, splitting a component, reshaping a
   signature, touching a file the failure does not name.
 
-The gates' own docs name the same line for their domain: the mutation-testing doc's "a survivor is not a
-reason to restructure working code", the complexity doc's "raising the cap is not the fix". When the only
-fix you can see crosses it, the question goes to the developer.
+The gates' own docs name the same line for their domain. When the only fix you can see crosses it, the
+question goes to the developer.
 
 ## 3. The child's own gates
 
@@ -45,9 +45,11 @@ failure is a plain fix under the escape.
 ## 4. Commit
 
 One commit for the CI fix, **separate from the review fixes**, so the history shows which change came from
-which source. A plain descriptive subject naming the gate (`Kill surviving mutants in useFoo`, `Flatten
-classify() under the COG cap`), the repo's `Co-Authored-By` trailer, no `#issue` reference. Run the gate's
-local command once more on the fixed files before committing. **No push**: the loop pushes once per round.
+which source. Write it as
+[A commit on a task branch](../../reference/tasks/branches.md#a-commit-on-a-task-branch) says, with a subject
+that names the gate (`Kill surviving mutants in useFoo`, `Flatten classify() under the COG cap`). Run the
+gate's local command once more on the fixed files before committing. **No push**: the loop pushes once per
+round.
 
 **Done when**: the CI fix is committed, the tree is clean, and the gate's local command passes on the
 touched files.
@@ -58,8 +60,8 @@ Two shapes, and the loop reads both:
 
 - **Fixed.** The commit sha, and per failing job: the gate, the failure in one line, what changed. A rerun
   of an infrastructure failure is reported as such, with no commit.
-- **`needs-human`.** Return it **before any edit**, as `resolve-review` does
-  ([`../resolve-review/SKILL.md`](../resolve-review/SKILL.md) → "Returning on `needs-human`"): one table
+- **`needs-human`.** Return it **before any edit**, as `resolve-review` does in
+  [Returning on `needs-human`](../resolve-review/SKILL.md#returning-on-needs-human): one table
   with every failing job — gate, failure, verdict (`fix` or `needs-human`), proposed action — and one
   question per `needs-human` row stating what the code and the spec could not settle. Then stop. The loop
   presents the block, collects the answers and resumes this same run; on resumption, re-adjudicate each

@@ -41,14 +41,14 @@ Contradictory inputs stop the run: `--scope` or `--ticket` with `pr`, or `--tick
 
 A `--scope uncommitted` run also stops when you cannot determine **whose** working-tree changes these are — 
 the resolved ticket, task-level work spanning several tickets, or fixes from an earlier round. Ask the 
-operator which, and review only after they answer.
+developer which, and review only after they answer.
 
 ### The child
 
 The change under review is in a **child**, and this skill runs from home: the session sits at the home root
-or at a task worktree's root, and the child is the directory `<child>/` inside it. The review skills take
-the child as an input, where other shared skills rely on the active child alone, because they launch other
-processes (a reviewer CLI, subagents) and every one of them has to land in the same repository.
+or at a task worktree's root. The review skills take the child as an input, where other shared skills rely
+on the active child alone, because they launch other processes (a reviewer CLI, subagents) and every one of
+them has to land in the same repository.
 
 - **Without `--child`, the child is deduced**, and the first probe that names one child wins:
   1. A PR or comment url among the inputs → the child whose repository in home's `children.txt` is the
@@ -57,8 +57,8 @@ processes (a reviewer CLI, subagents) and every one of them has to land in the s
   2. A task in one repository → that repository, or `home` when it is home.
      [`task.sh resolve`](../../reference/tasks/branches.md#find-the-task) then prints one `repository:` line.
      Several lines, several tasks or no task do not settle it: go to the next probe.
-  3. The active child, as home's `.agents/AGENTS.md` gives it. A request about home's own files settles on
-     `home`.
+  3. The [active child](../../AGENTS.md#work-in-the-active-child). A request about home's own files settles
+     on `home`.
 
   When none of them settles on one child, ask. A headless run has nobody to ask and stops.
 - **Every `git`, `gh` and `pnpm` command in this skill and its supporting files runs in the child's
@@ -78,8 +78,8 @@ processes (a reviewer CLI, subagents) and every one of them has to land in the s
 repository is home and its directory is the session's root. Wherever the review skills and their supporting
 files say "the child", read home. Three things differ:
 
-- **Home has no local files**, so the list step 1 makes is empty. The commands of both kinds of checks are in
-  [`project-home.md`](../../reference/tasks/project-home.md).
+- **Home has [no local part](../../README.md#local-parts-of-a-skill-in-a-child)**, so the list step 1 makes
+  is empty. Step 1 says where the commands of its checks come from.
 - **The rules are home's own**, in `.agents/rules/`. Read them once.
 - **Every child cloned inside home is such another repository.** It is gitignored.
 
@@ -116,7 +116,7 @@ git rev-parse HEAD
 ```
 
 **A `md` `follow-up` round has no clean-tree precondition.** `resolve-review` leaves its `md`-mode fixes
-uncommitted on purpose ([`../resolve-review/SKILL.md`](../resolve-review/SKILL.md) step 6), so the round
+uncommitted on purpose, at its [Gate 2](../resolve-review/SKILL.md#6-gate-2--review-the-diff), so the round
 whose whole job is verifying those fixes expects a dirty tree — under either scope.
 
 **An open PR plus an out-of-sync branch stops the run.** Say which way it diverged and what to run — `git
@@ -128,7 +128,7 @@ Collect, in the review's own context:
 - `git diff --stat <base>` and `git diff --name-only <base>`, plus untracked files
   (`git ls-files --others --exclude-standard`) — a new file is the most review-worthy thing in a change and
   `git diff` alone misses it. Under `--scope uncommitted` the new files are usually most of the change.
-- The local files, which hold what the child adds to the files of this skill and to the delegation boundary.
+- The local parts of this skill's files and of the delegation boundary.
   List them with the command below and read `SKILL-local.md` when it is listed. No output, or only a warning
   that the directory is missing, means the child has none. A child without `SKILL-local.md` has none of its
   sections. A missing section skips only the step that needs it: with no `## Documents` no further document of
@@ -141,8 +141,8 @@ Collect, in the review's own context:
   `delegation-local.md`, and those under `## Documents` of `SKILL-local.md`, when it has that section.
 - The task folder and its spec. [Find the task](../../reference/tasks/branches.md#find-the-task) with
   `--repository <name>`: the child's name, or `frontend-home` for home. Exit status 2 means that the child's
-  branch is no task's. A task with no folder is normal: see
-  [Not every task needs a spec](../../reference/tasks/README.md#not-every-task-needs-a-spec). Only the `md`
+  branch is no task's. A task with no folder is normal, because
+  [not every task needs a spec](../../reference/tasks/README.md#not-every-task-needs-a-spec). Only the `md`
   output stops without one.
 - The other task repositories: every `repository:` line that is not the child's. For each, note its checkout
   and the command that prints its diff:
@@ -165,21 +165,19 @@ narrowed to what changed since the base:
 A missing rule or section skips its kind. Home is the exception: it has neither rule, and the commands of both
 kinds come from [`project-home.md`](../../reference/tasks/project-home.md).
 
-**Done when**: the base, the touched-file list, the list of local files, and (where run) the check results
+**Done when**: the base, the touched-file list, the list of local parts, and (where run) the check results
 are in hand, and the diff is known non-empty.
 
 ## 2. Round `first` — spawn the axes
 
 Send **one** message with the `general-purpose` subagents the change actually has axes for. Each gets: the
 child's name and absolute path, the scope, the base ref, the touched-file list plus untracked files, the spec's
-absolute path when one resolved and the ticket when the run has one, the paths of the child's local files (or
-that it has none) and of the documents, the check output as established fact, and [`axes.md`](axes.md) — its
-own brief, the finding shape and the per-finding cap all live there. The Spec axis also gets the other task
-repositories step 1 listed, each with its diff command.
+absolute path when one resolved and the ticket when the run has one, the paths of the child's local parts (or
+that it has none) and of the documents, the check output as established fact, and [`axes.md`](axes.md) as
+its brief. The Spec axis also gets the other task repositories step 1 listed, each with its diff command.
 
-**The spec axis is gated on a spec existing.** Plenty of changes have none — work done outside the task
-workflow, and a task finished inside its own grilling session. Confirm the spec file is there before dispatching. With no spec, run the **two** other
-axes and say so in the report.
+**The spec axis is gated on a spec existing.** Plenty of changes have none. Confirm the spec file is there
+before dispatching. With no spec, run the **two** other axes and say so in the report.
 
 **Done when**: every dispatched axis has returned, or one has failed and you have noted which.
 
@@ -189,9 +187,10 @@ Re-reviewing everything keeps surfacing unrelated findings, so the round never c
 on what is already open and nothing else.
 
 Spawn **one** fresh `general-purpose` agent — fresh, so it rules on the evidence rather than defending a
-claim it made itself. Give it the child's name and absolute path, the paths of the child's local files (or
+claim it made itself. Give it the child's name and absolute path, the paths of the child's local parts (or
 that it has none) and of the documents, your own tag's open findings with their full reply history,
-and the current code. It does exactly three things:
+and the current code. Tell it to read [`glossary.md`](../../rules/glossary.md) first, when its text is not in
+its context. It does exactly three things:
 
 1. Verify each claimed fix actually addresses its finding, rather than cosmetically silencing it.
 2. Rule on each `reject`: **agree** — the finding closes, in the words its output file's ruling table
@@ -215,7 +214,8 @@ to `blocker` because that axis is all it can see.
   consequence. `major` — real cost, not shipping-critical. `nit` — taste. Set `needs-human` on any finding
   that turns on design intent the code cannot settle; it is orthogonal to severity and it is the loop's
   escape hatch. Only `pr` mode records it — `md` mode is read by agents alone, so the escape hatch there is
-  `resolve-review`'s Gate 1, which puts the question to the developer in the terminal.
+  `resolve-review`'s [Gate 1](../resolve-review/SKILL.md#4-gate-1--confirm), which puts the question to the
+  developer in the terminal.
 - **One defect, one label.** The same defect seen through two axes is one finding: pick the sharper label
   and drop the other. Never report it twice.
 - **Another reviewer's finding stays theirs.** A defect already raised under a different tag gets a
@@ -244,14 +244,8 @@ indistinguishable from a review that never ran.
 
 Then close **in the terminal** with where the review was published — the review's `html_url` from the POST
 response, or the review file's path — counts per severity, counts per axis (an axis that came back empty is
-worth a second look), the outcome, and one **local part** line. The line is in the terminal only, never in
-the published review. It names the local files that were read, or says the child has none, and lists what
-was left out for want of a file or of a section:
-
-```
-Local part: SKILL-local.md, smells-local.md, delegation-local.md
-Local part: none. No unit tests run.
-```
+worth a second look), the outcome, and
+[the local part line](../../reference/tasks/project.md#the-local-part-line).
 
 **Done when**: the review is published, and the counts and the local part line reported.
 
@@ -267,8 +261,8 @@ reader to skim past real problems.
   and that section. Without either, the child adds no entry.
 - **Style preferences with no basis** in `.agents/rules/`, a `CONTEXT.md`, or the surrounding code. No
   citable rule or precedent, no finding.
-- **Any "add a comment here" suggestion.** `code-quality.md` bans comments outright; its one exception — a
-  *why* comment on code whose obvious reading is wrong — is the author's call, never a reviewer's request.
-  A comment the diff *adds* that is not such a why comment is the opposite: a citable rule breach.
+- **Any "add a comment here" suggestion.** A comment that [Comments](../../rules/code-quality.md#comments)
+  allows is the author's call, never a reviewer's request. A comment the diff *adds* that the section does
+  not allow is the opposite: a citable rule breach.
 - **A primitive or shortcut with a why-comment on it.** The comment is an override signal: read it and back
   off rather than arguing with it.

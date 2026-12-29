@@ -1,10 +1,9 @@
 # Prose smell baseline
 
-Nine smells for the instruction surface — `.agents/`, `AGENTS.md`, every `CONTEXT.md`, `.cursor/`,
-`.github/*instructions*`. The Standards axis carries **this** baseline instead of
-[`smells.md`](smells.md) when the diff touches those files, because a markdown diff has no God Components
-and thirteen React/TS smells on it are pure noise. What the child adds to this baseline is in its
-local file for this one ([`axes.md`](axes.md) says where local files are), when it has one.
+Nine smells for the instruction surface, which the [Standards axis](axes.md#standards-axis) bounds. That
+axis carries **this** baseline instead of [`smells.md`](smells.md) there, because a markdown diff has no God
+Components and the React/TS smells on it are pure noise. What the child adds to this baseline is in the
+local part of this file, when it has one.
 
 An instruction file is not documentation — it is **code that runs on an agent**. A rule nobody can execute
 deterministically is as broken as a function that returns the wrong value, so review it that way.

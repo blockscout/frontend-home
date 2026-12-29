@@ -80,8 +80,18 @@ Each term that more than one of home's agent documents uses. A term links to the
   repository the task changes.
 - **[Land order](../skills/finalize-task/land-in-order.md#land-a-spanning-task-in-order)** — the order in
   which the pull requests of a spanning task merge.
+- **[Closing fact](../skills/create-pr/SKILL.md#the-issue-line-all-modes)** — whether a pull request of a task
+  closes the task's issue or is part of it.
 
 ## Reviews
 
+- **[Reviewer](../skills/review-changes/SKILL.md#review-changes)** — the session that runs `review-changes` on
+  a change, and owns the findings it raises.
+- **[Finding](../skills/review-changes/axes.md#what-every-axis-returns)** — one defect that a review reports
+  on a change, with a severity and a location.
 - **[`needs-human`](../skills/review-changes/SKILL.md#4-normalize)** — the flag on a review finding that turns
   on design intent the code cannot settle, so the developer answers it.
+- **[Outcome](../skills/review-changes/SKILL.md#5-publish)** — the state a review leaves a change in,
+  `blocked` or `cleared`.
+- **[Verdict](../skills/resolve-review/SKILL.md#verdicts-by-source)** — what `resolve-review` decides to do
+  about one review finding.

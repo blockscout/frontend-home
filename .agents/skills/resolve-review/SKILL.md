@@ -14,10 +14,6 @@ Work through a change's review findings and close them out. The hard part is not
 **verdict**, reached skeptically, by checking the claim against the real code and the project's intent
 rather than by trusting how confidently it was worded.
 
-In the task workflow this runs at **land**, against the whole-task PR, and mid-ticket against the
-review file `review-changes` wrote for uncommitted work. The `review-loop` skill dispatches it per round
-with `--auto`, as a fresh subagent.
-
 ## Inputs
 
 Mirrors `review-changes`: the same output, first and required, decides where the findings are read from and
@@ -35,7 +31,7 @@ replied to.
 ```
 /resolve-review pr                      every open finding on the PR of the deduced child's current branch
 /resolve-review pr --child frontend     the same, with the child named
-/resolve-review pr --auto               the same, unattended — one round of the review loop
+/resolve-review pr --auto               the same, unattended
 /resolve-review pr <comment url>        that single comment, scoping the whole run to it
 /resolve-review md                      the task-level review file
 /resolve-review md --scope uncommitted  the in-flight ticket's review file
@@ -52,13 +48,12 @@ task repository. With `--child home` the home worktree is the repository, as tha
 
 The task folder is found the way [`review-changes` pins it](../review-changes/SKILL.md#1-pin-the-ground), and
 can be outside the child. It holds the spec that a finding is weighed against, and the review file of `md`
-mode. In a spanning task, read another task repository's diff to judge a finding the way the reviewer's Spec
-axis does.
+mode. In a spanning task, read another task repository's diff to judge a finding the way the reviewer's
+[Spec axis](../review-changes/axes.md#spec-axis) does.
 
-`--scope` and `--ticket` are `review-changes`' own too, and the file resolves off them exactly as it does there
-([`../review-changes/output-md.md`](../review-changes/output-md.md)) — `branch` is the task-level
-`review.md`, `uncommitted` the ticket's. An explicit `target` path settles the file outright and makes both
-redundant. Several review files side by side means several reviewers ran: resolve them in one pass, and
+`--scope` and `--ticket` are `review-changes`' own too, and the file resolves off them as
+[Where the file goes](../review-changes/output-md.md#where-the-file-goes) says. An explicit `target` path
+settles the file outright and makes both redundant. Several review files side by side means several reviewers ran: resolve them in one pass, and
 where two raise the same defect, fix once and reply on both.
 
 ### Auto mode
@@ -81,8 +76,8 @@ mode every finding came from `review-changes`, so the question does not arise �
 | A bot | `user.type == "Bot"` | `fix` · `reject` |
 | A human | anything else | `fix` · `answered` |
 
-Test the rows in that order. The footer is what separates this workflow's own review from a colleague's —
-why, in [`../review-changes/gh-commands.md`](../review-changes/gh-commands.md). Bots are then caught by
+Test the rows in that order. The footer is what separates this workflow's own review from a colleague's.
+For why, read [Gather](../review-changes/gh-commands.md#gather-resolve-review). Bots are then caught by
 GitHub's own `user.type`, **not** by a list of logins: this repo still runs CodeQL and Copilot, so
 `github-advanced-security[bot]` and `Copilot` (no `[bot]` suffix, capitalised) both reach a PR, and a name
 list goes stale the moment the tooling around the repo changes. Miss either test and an agent's or a bot's
@@ -113,7 +108,8 @@ Two further rules on verdicts, each with its auto-mode form:
 
 Establish the child, then what you are resolving in it:
 - in `pr` mode derive `owner/repo` and the PR number, and confirm `gh auth
-status` succeeds (commands: [`../review-changes/gh-commands.md`](../review-changes/gh-commands.md))
+status` succeeds, with the commands of
+[Repo & PR discovery](../review-changes/gh-commands.md#repo--pr-discovery)
 - in `md` mode resolve the review file and read it; a path that does not exist stops the run rather than
 becoming a fresh review.
 
@@ -123,13 +119,14 @@ finding.
 ## 2. Gather
 
 In `pr` mode, collect every **actionable** finding — inline review comments, PR-level reviews, and issue
-comments ([`../review-changes/gh-commands.md`](../review-changes/gh-commands.md)). Keep only unresolved,
+comments ([Gather](../review-changes/gh-commands.md#gather-resolve-review)). Keep only unresolved,
 actionable threads. Drop already-resolved threads and your own prior replies. Tag each with its **source**
 per the table above.
 
 A footer-bearing issue comment titled `### 📎 Findings without a diff anchor` holds several findings at
-once, one per `**<emoji> <tag->F<n> · <severity>**` title, the tag prefix present exactly when that
-reviewer ran under `--as`. Split them and adjudicate each on its own. They have no resolved flag, so read
+once, in the shape that
+[Findings with no diff anchor](../review-changes/output-pr.md#findings-with-no-diff-anchor) gives. Split them
+and adjudicate each on its own. They have no resolved flag, so read
 one as open unless a later footer-bearing comment already rules on that id.
 
 In `md` mode, collect every finding whose `**Status:**` is `open` or `disputed`. The file's reply
@@ -190,14 +187,13 @@ anything is pushed or replied to. In `pr` mode the developer commits and pushes 
 next follow-up round reads them from the PR. In `md` mode the fixes stay uncommitted, which is what the
 reviewer's follow-up round reads.
 
-**In auto mode** there is no approval: commit the fixes yourself — one commit, a plain descriptive subject,
-the repo's `Co-Authored-By` trailer, no `#issue` reference — and `git push`. When the caller's brief says it
-pushes itself, commit and leave the push to it: the `review-loop` skill pushes once per round after its CI
-wait, and the reviewer's follow-up round reads the PR from that push.
+**In auto mode** there is no approval: commit the fixes yourself — one commit, written as
+[A commit on a task branch](../../reference/tasks/branches.md#a-commit-on-a-task-branch) says — and
+`git push`. When the caller's brief says it pushes itself, commit and leave the push to it.
 
 ## Returning on `needs-human`
 
-The auto run's one stop, and the contract the `review-loop` skill reads. It happens at step 4, **before any
+The auto run's one stop, and the contract its caller reads. It happens at step 4, **before any
 edit**: the working tree is as the run found it, nothing is committed, replied to or resolved.
 
 Return one block the caller can present verbatim:
@@ -207,9 +203,8 @@ Return one block the caller can present verbatim:
 2. The questions, one per `needs-human` finding, each naming its finding id and stating what the code and
    the spec could not settle.
 
-Then stop. Nothing else is in the block: the caller presents it, collects the developer's answers, and
-**resumes the same run with the answers** — the same agent, with its table and reasoning still in context,
-not a fresh dispatch. In Claude Code that is a `SendMessage` to this subagent. On resumption, re-adjudicate
+Then stop. Nothing else is in the block. The caller **resumes this same run with the developer's answers**.
+On resumption, re-adjudicate
 each `needs-human` finding against its answer (`fix`, `reject` or `answered`, per the source's row in the
 verdicts table), add the ones ruled `fix` to the fix set, and continue at step 5. The reply at step 7 cites
 the developer's answer as the reasoning.

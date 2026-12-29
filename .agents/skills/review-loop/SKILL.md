@@ -10,15 +10,12 @@ disable-model-invocation: true
 # Review loop
 
 Close the loop between `review-changes`, `resolve-review` and CI on one PR. Each **round**: the reviewer
-reviews the PR from its own CLI, and the orchestrator reads the outcome from the PR. While the outcome is
+reviews the PR from its own CLI, and the loop reads the outcome from the PR. While the outcome is
 `blocked` a fresh resolver fixes. The round then waits for the Checks run on the branch, fixes it when red,
 and pushes everything **once**. The loop ends **cleared and green**: the review outcome is `cleared` and the
 Checks run for the current `HEAD` is green. Otherwise it stops with a report. The one decision it never
 makes alone is a `needs-human` finding, from the review or from a CI fix: that pauses the round for the
 developer.
-
-In the task workflow `finalize-task` hands off here once the PR is ready for review. The skill
-also runs by hand on any open PR; `create-pr` never offers it.
 
 ## Inputs
 
@@ -39,27 +36,25 @@ also runs by hand on any open PR; `create-pr` never offers it.
 ```
 
 **The child is settled once, here, and handed to everything the loop launches.** The loop runs from home
-and the PR is a child's: [`../review-changes/SKILL.md`](../review-changes/SKILL.md#the-child) has the
-probe that deduces it and the rules, and they bind this file and [`ci-fixes.md`](ci-fixes.md) the same way. "The tree"
-below is the child's tree, and every `git` and `gh` command runs in the child's directory. The reviewer and
-the resolver each get `--child <name>`, never a default of their own to work out. A PR of home itself runs
-with `--child home`, and the tree is then the home worktree.
+and the PR is a child's. Settle the child as [The child](../review-changes/SKILL.md#the-child) says: that
+section binds this file and [`ci-fixes.md`](ci-fixes.md) the same way. "The tree" below is the child's tree.
+The reviewer and the resolver each get `--child <name>`, never a default of their own to work out. A PR of
+home itself runs with `--child home`, and the tree is then the home worktree.
 
 **A spanning task gets one run of the loop per pull request**, each with its own child. Name the child or
 give the PR url there: several task repositories at the session's root do not settle the child by themselves.
 
-**The reviewer file is the provider seam.** Everything specific to one provider — binary, flags, failure
-signals — lives in `reviewers/<name>.md`, and the reviewer's **tag** is its name. What every provider
-shares — the background run, its time limit, the polling, the table that decides a run, the retry — is
+**The reviewer file is the provider seam.** Everything specific to one provider lives in
+`reviewers/<name>.md`, and the reviewer's **tag** is its name. What every provider shares is
 [`reviewers/_shared.md`](reviewers/_shared.md), which is not a reviewer and never a `--reviewer` value.
 This file speaks only of "the reviewer". Every reviewer run passes `--as <name>`, which is what satisfies
-`review-changes`' guard against overwriting another reviewer's threads
-([`../review-changes/SKILL.md`](../review-changes/SKILL.md), "`--as` and concurrent reviewers").
+`review-changes`' [guard](../review-changes/SKILL.md#--as-and-concurrent-reviewers) against overwriting
+another reviewer's threads.
 
 ## 1. Pin the PR
 
-Settle the child. Then resolve `owner/repo` and the PR with the discovery commands in
-[`../review-changes/gh-commands.md`](../review-changes/gh-commands.md); a positional url settles the PR
+Settle the child. Then resolve `owner/repo` and the PR with the commands of
+[Repo & PR discovery](../review-changes/gh-commands.md#repo--pr-discovery); a positional url settles the PR
 outright, and it must be a PR of the child's repository. Confirm `gh auth status` succeeds. Then confirm the
 tree is clean and `HEAD` equals the PR's
 `headRefOid` — the reviewer reads the PR diff, so a local commit it cannot see is a review of the wrong
@@ -73,17 +68,16 @@ Read the reviewer file `reviewers/<name>.md` and `reviewers/_shared.md`, and kee
 
 Rounds are numbered from 1. Each round:
 
-1. **Review.** Run the reviewer as its file and `reviewers/_shared.md` say: `review-changes pr --as <name>
-   --child <child>`, with `--round follow-up` on every round after the first. It runs in the background and is polled to
-   completion. While it runs, **edit nothing** in the child's tree — the reviewer reads the working copy for
-   the code the diff points at, and an edit under it is a finding against code that does not exist.
-   `reviewers/_shared.md` decides the run: a review that ran (no retry), a transport failure (one retry), or
-   a stop.
+1. **Review.** Run the reviewer as its file and `reviewers/_shared.md` say. While it runs, **edit nothing**
+   in the child's tree — the reviewer reads the working copy for the code the diff points at, and an edit
+   under it is a finding against code that does not exist.
+   [Deciding the run](reviewers/_shared.md#deciding-the-run) says whether the review ran, the run is retried
+   or the loop stops.
 2. **Read the outcome from the PR**, never from the CLI's text — it can be truncated and the PR is the
-   record. Among the PR-level reviews (`gh api repos/{owner}/{repo}/pulls/{N}/reviews --paginate`, in
-   `gh-commands.md`; without the flag a PR past its first 30 reviews returns none of the newest), take the
+   record. Among the PR-level reviews ([Gather](../review-changes/gh-commands.md#gather-resolve-review), with
+   its `--paginate`: without the flag a PR past its first 30 reviews returns none of the newest), take the
    latest whose body ends in the footer `— Reviewed by <name> …` and read its
-   status line, in the shape [`../review-changes/output-pr.md`](../review-changes/output-pr.md) gives:
+   status line, in the shape [The summary](../review-changes/output-pr.md#the-summary) gives:
    `✅ **Cleared**` or `🛑 **Blocked**`, and the `🙋 <n> needs human` count when present. A review newer
    than the round's start with that footer is the round's outcome; none means the reviewer did not run.
 3. **`blocked`** → dispatch the resolver (step 3). It returns with the review fixes **committed, not
@@ -113,19 +107,18 @@ been hit.
 ## 3. Dispatch the resolver
 
 Spawn **one fresh** `general-purpose` subagent per round — fresh, so it adjudicates against the code rather
-than defending what it wrote. Its brief: read [`../resolve-review/SKILL.md`](../resolve-review/SKILL.md)
-and run it as `resolve-review pr --auto --child <child> <PR url>`, in the child at the absolute path the
-brief gives, **committing but not pushing** — the loop
-pushes once per round after its CI wait — and reporting back with the commit or with the `needs-human`
-block. Wait for it; edit nothing while it works.
+than defending what it wrote. Its brief: read [`glossary.md`](../../rules/glossary.md) first, when its text
+is not in its context, then read [`../resolve-review/SKILL.md`](../resolve-review/SKILL.md) and run it as
+`resolve-review pr --auto --child <child> <PR url>`, in the child at the absolute path the brief gives,
+**committing but not pushing** — the loop pushes once per round after its CI wait — and reporting back with
+the commit or with the `needs-human` block. Wait for it; edit nothing while it works.
 
 The resolver returns one of two ways:
 
 - **Fixes committed.** Its report carries the verdict counts, the commit sha, and each `deferred` nit with
   its id and its one-line claim. Keep those rows for the report at step 5. Continue at step 4.
 - **`needs-human`.** It stopped before any edit and returned the block that
-  [`../resolve-review/SKILL.md`](../resolve-review/SKILL.md) → "Returning on `needs-human`" specifies — the
-  full verdict table and one question per `needs-human` finding. Then:
+  [Returning on `needs-human`](../resolve-review/SKILL.md#returning-on-needs-human) specifies. Then:
   1. Print the block **verbatim** in the terminal.
   2. Fire a `PushNotification` with the PR url and the number of questions.
   3. End the turn and **wait** for the developer's answers. Nothing is edited, committed or pushed while

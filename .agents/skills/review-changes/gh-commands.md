@@ -1,12 +1,9 @@
 # gh / GraphQL command reference
 
-The whole PR surface both review skills need in `pr` mode: `review-changes` posts findings and, in
-follow-up rounds, replies and resolves the threads it raised; `resolve-review` gathers, replies, and
-resolves threads. Substitute `{owner}`, `{repo}`, `{N}` (PR number), `{commentId}`. Derive
-`{owner}/{repo}` once and reuse.
+The `gh` and GraphQL commands of a review in `pr` mode. Substitute `{owner}`, `{repo}`, `{N}` (PR number),
+`{commentId}`. Derive `{owner}/{repo}` once and reuse.
 
-**Run every command here in the child's directory.** `gh` and `git` take the repository from the working
-directory, and at the home root that is home: its branch, its pull request, its `HEAD`.
+**Run every command here in the child's directory**, as [The child](SKILL.md#the-child) says.
 
 Confirm `gh auth status` succeeds before anything else — follow the `check-github-cli` skill if it does
 not. Never authenticate on the developer's behalf.
@@ -30,8 +27,8 @@ git rev-parse HEAD
 
 ## Posting a review (review-changes)
 
-One batched review event per round, whose body is the summary; the finding format, the summary shape and
-the footer are [`output-pr.md`](output-pr.md). Build the payload as a file, then:
+One batched review event per round, whose body is the summary. Write the summary and each comment as
+[`output-pr.md`](output-pr.md) says. Build the payload as a file, then:
 
 ```bash
 gh api -X POST repos/{owner}/{repo}/pulls/{N}/reviews --input review.json
@@ -41,13 +38,13 @@ gh api -X POST repos/{owner}/{repo}/pulls/{N}/reviews --input review.json
 {
   "commit_id": "<head sha>",
   "event": "COMMENT",
-  "body": "<the summary: status line, counters line, axes line, footer>",
+  "body": "<the summary>",
   "comments": [
     {
       "path": "src/slices/token/pages/Holders.tsx",
       "line": 41,
       "side": "RIGHT",
-      "body": "**🛑 F1 · blocker**\n\n<claim>\n\n<suggested fix>\n\n— Reviewed by <agent or model name>"
+      "body": "<the finding's comment>"
     }
   ]
 }
@@ -107,19 +104,16 @@ Fields worth reading per inline comment:
 | `html_url` | link back to the comment |
 
 **Telling the sources apart matters**, because they are adjudicated differently: a comment whose body ends
-in a `— Reviewed by …` footer is this workflow's own review, whichever provider produced it, and may be
-rejected — and where several agents reviewed the same PR, the tag in that footer says which one, matching
-the prefix on its finding ids.
+in a `— Reviewed by …` footer is this workflow's own review, whichever provider produced it. Where several
+agents reviewed the same PR, the tag in that footer says which one, matching the prefix on its finding ids.
 
 The footer is the only thing that separates this workflow's own review from a human's: `user.login` is the
-repo owner's account for every agent, so nothing else tells them apart. It does not settle bots, which
-`user.type` catches — the full source split, and which verdicts each source allows, is the table in
-[`../resolve-review/SKILL.md`](../resolve-review/SKILL.md).
+repo owner's account for every agent, so nothing else tells them apart. For the other sources, and the
+verdicts each source allows, read
+[Verdicts, by source](../resolve-review/SKILL.md#verdicts-by-source).
 
 A footer-bearing **issue** comment titled `### 📎 Findings without a diff anchor` carries findings, not
-conversation: one per `**<emoji> <tag->F<n> · <severity>**` title, the tag prefix present exactly when the
-review ran under `--as`. It has no thread, so a reply is a new issue comment naming those ids, and there is
-nothing to resolve.
+conversation. Read it as [Findings with no diff anchor](output-pr.md#findings-with-no-diff-anchor) says.
 
 ### Parse a comment / PR link
 
@@ -167,5 +161,3 @@ Notes:
 - Reply *before* resolving — a resolved thread still accepts replies, but replying first keeps the
   explanation visible.
 - Skip threads already `isResolved`.
-- Leave `disputed`, `deferred`, `needs-human` and `answered` threads **unresolved** — they are exactly the
-  ones that must stay visible.
