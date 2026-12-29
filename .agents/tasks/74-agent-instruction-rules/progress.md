@@ -3,7 +3,7 @@
 - [x] 01 → `tickets/01-checker-in-page-anchors/`
 - [x] 02 → `tickets/02-glossary/`
 - [x] 03 → `tickets/03-rule-layer-scopes-review/`
-- [ ] 04 → `tickets/04-audit-core-documents/`
+- [x] 04 → `tickets/04-audit-core-documents/`
 - [ ] 05 → `tickets/05-audit-task-skills/`
 - [ ] 06 → `tickets/06-audit-review-skills/`
 - [ ] 07 → `tickets/07-audit-other-skills/`

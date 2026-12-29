@@ -7,9 +7,8 @@ alwaysApply: false
 ---
 # TypeScript Usage
 
-This rule holds what is true of TypeScript in any repository. What the active child adds to it or does
-differently is in the child's `.agents/rules/typescript-local.md`, when it has one, and the child's rule
-wins where the two disagree.
+This rule holds what is true of TypeScript in any repository. The active child's local rule is
+`.agents/rules/typescript-local.md`, when it has one, and it wins where the two disagree.
 
 ## "any" inside generic function
 
@@ -208,7 +207,7 @@ interface C extends A, B {
 
 ## JSDoc
 
-Do not write JSDoc (`/** */`). Which comments are allowed, and in what form: [Comments](./code-quality.md#comments).
+Before writing a JSDoc block (`/** */`), read [Comments](./code-quality.md#comments).
 
 ## Naming conventions
 

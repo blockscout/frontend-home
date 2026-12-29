@@ -8,8 +8,8 @@ Every agent document in home has one source here. Claude Code and Cursor reach i
 | `rules/*.md` | Rules, scoped to file patterns | `.claude/rules/`, and one `.cursor/rules/<name>.mdc` per rule |
 | `skills/*/SKILL.md` | Workflows loaded on invocation | `.claude/skills/` |
 | `skills/<name>` symlinks | The children's skills, one link per skill | `.claude/skills/`, as home's own |
-| `reference/*.md` | Documents read on demand: the team roster, the Slack rules, the contract for a run by Honk, the delegation boundary | A pointer from `AGENTS.md` or a skill. `.claude/reference` links here, so that a relative link in a skill resolves from `.claude/skills/` too |
-| `reference/tasks/*.md` | The task workflow: its lifecycle, its concepts, the layout of a task folder, its branches, the facts a child gives | The task skills |
+| `reference/*.md` | Documents read on demand | A pointer from `AGENTS.md` or a skill. `.claude/reference` links here, so that a relative link in a skill resolves from `.claude/skills/` too |
+| `reference/tasks/*.md` | The documents of the task workflow | The task skills |
 
 ## Layer scopes
 
@@ -83,8 +83,9 @@ Nothing loads a local part. A local rule loads when a matching file is read; a l
 because the home file sends the reader to it.
 
 - **The home file names its local part where it is read**, with "when the child has one", and says what
-  happens without it. A skill may say both once for all its reads, before the first one. The task skills do it by
-  reading `reference/tasks/project.md` at their start.
+  happens without it. A skill may say both once for all its reads, before the first one. The task skills do it
+  when they [read the child's local parts](reference/tasks/project.md#read-the-childs-local-parts) at their
+  start.
 - **A local part adds and never replaces.** It has no "the child wins" clause. Three shapes:
 
   | Shape | The home file | The local part |
@@ -103,7 +104,7 @@ because the home file sends the reader to it.
   report names it. The home file states the exception when a mode cannot run without a section.
 - **Home has no local part.** It would sit beside the home files it adds to, and a file missing in a child would
   resolve to it from the home root. A skill that takes home as its repository treats it as a child with none.
-  What the task and review skills need to know about home is in `reference/tasks/project-home.md`.
+  A task skill or a review skill reads `reference/tasks/project-home.md` in their place.
 - **A local part is the child's own.** Edit it in the child.
 
 ## Reference documents

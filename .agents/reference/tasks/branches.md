@@ -10,8 +10,8 @@ A task has one branch in each task repository, named after the issue:
 `<lead>` is the lead's repository name: the child's name in home's `children.txt`, or `frontend-home` for home.
 A branch of any other name names no task.
 
-Home's `scripts/task.sh` reads these names and makes them. Run it at the session's root. Its header has every
-option, every line it prints and every refusal.
+Home's `scripts/task.sh` reads these names and makes them. Run it at the session's root. For an option, a printed
+line or a refusal that this file does not name, read its header.
 
 ## Find the task
 

@@ -7,9 +7,10 @@ alwaysApply: false
 ---
 # Unit tests
 
-This rule holds what is true of a unit test in any repository. The runner, its commands, the helpers and
-the naming conventions belong to the active child and are documented there; the child's instructions say
-where.
+This rule holds what is true of a unit test in any repository. The active child's local rule is
+`.agents/rules/tests-unit-local.md`, when it has one, and it wins where the two disagree. The runner, its
+commands, the helpers and the naming conventions belong to the child and are documented there; the child's
+instructions say where.
 
 ## Purpose
 

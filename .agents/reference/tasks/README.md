@@ -1,18 +1,15 @@
 # The task workflow
 
 A task goes through a spec-driven workflow: grill, spec, break into tickets, implement, land. Any repository
-can use it. The skills and these documents are home's. The task folders are in the repository of the task's
-issue, under `.agents/tasks/`, one per specced task, and a task's `spec.md` survives there as a permanent
-record.
+can use it. The skills and these documents are home's.
 
-Four companion docs carry the detail this spine points at:
+Four companion documents carry the detail. Read each before the work it governs:
 
-- [`concepts.md`](concepts.md) — the rules that hold the workflow together: the ticket model, write-once,
-  freeze and prune-on-land.
-- [`structure.md`](structure.md) — the task-folder layout and which skill owns which file.
-- [`branches.md`](branches.md) — the names of a task's branches, and the script that finds a task from them
-  and cuts them.
-- [`project.md`](project.md) — the facts that differ per repository, and how a skill reads a child's local files.
+- [`concepts.md`](concepts.md) — before deciding what a spec, a ticket or a leaf may hold, or whether one may
+  still change.
+- [`structure.md`](structure.md) — before reading or writing a file of a task folder.
+- [`branches.md`](branches.md) — before finding a task from its branches, or cutting them.
+- [`project.md`](project.md) — before a step that needs a fact of one repository.
 
 ## Why
 
@@ -28,49 +25,29 @@ implement, and open as a PR inside one session never leaves the room, so it gets
 reasoning goes into the PR description instead. The fork is a rough sizing judgment made at the end of
 grilling — one session of work or not — no formal breakdown required to make the call.
 
-## A task can span repositories
-
-The folder of a spanning task is in its lead, and its spec lists every task repository with its branch and its
-place in the land order. A task in one repository has no such list.
-
 ## Lifecycle
 
 Each step names the skill that runs it.
 
 1. **Grill** — run `grill-the-task` with the issue URL.
-2. **Spec** — `to-spec` writes `spec.md` and `questions.md`, cuts the branch of every task repository, then
-   opens the lead's draft PR.
-3. **Break into tickets** — `to-tickets` runs with the spec and open questions as its input. It writes the
-   ticket files and `progress.md`.
-4. **Answers** — when colleagues reply, read the threads and fold each decision into `questions.md`. When an
-   answer changes the work, realise it through `to-tickets` — a new sibling ticket, or an edit to the
-   affected ticket if it isn't implemented yet, retargeting `Blocked by` edges.
-   - **Outer-loop context** — a decision from the outer loop (a meeting, a thread, a document) lands in the
-     task's `inbox.md` as a pending section, written by the skill that read the source. `process-task-inbox`
-     folds each pending section into questions, spec and tickets. `to-tickets` and the implementing skills
-     below refuse to start while a section is pending.
+2. **Spec** — run `to-spec`.
+3. **Break into tickets** — run `to-tickets`.
+4. **Answers** — when colleagues reply, read the threads and fold each decision in as
+   [the spec is write-once](concepts.md#the-spec-is-write-once) says. A change to the work goes through
+   `to-tickets`.
+   - **Outer-loop context** — a decision from the outer loop goes through `process-task-inbox`, under
+     [the inbox gate](concepts.md#the-inbox-gate).
 5. **Implement** — run `implement-ticket <NN>` repeatedly, **one ticket per run**.
    - *Or* — [`implement-task`](../../skills/implement-task/SKILL.md) runs steps 5 and 6 from one orchestrator
      session.
-6. **Land** — [`finalize-task`](../../skills/finalize-task/SKILL.md) runs its handoffs in order:
-   - it prunes the task folder down to `spec.md`;
-   - [`create-pr`](../../skills/create-pr/SKILL.md) pushes, writes the real description and flips the draft to
-     ready;
-   - [`review-loop`](../../skills/review-loop/SKILL.md) reviews, resolves and fixes CI round by round until the
-     review is cleared and CI is green, pausing only on a `needs-human` finding;
-   - the demos of the spec header's `Demo` row are deployed, in a child that has demos.
-
-   A spanning task lands one pull request at a time, in the land order, and pauses after each for the
-   developer's merge: [`land-in-order.md`](../../skills/finalize-task/land-in-order.md).
+6. **Land** — run [`finalize-task`](../../skills/finalize-task/SKILL.md).
 
 ## Supporting files
 
-- [`../delegation.md`](../delegation.md) — the living capability boundary: what agents are trusted to do
-  today, and what stays with a developer. It decides every `[agent]` / `[human]` tag. Loosen it via PR, never
-  per task.
-- [`../TEAM.md`](../TEAM.md) — the team roster (members + Slack IDs); grilling picks one contact for each team
-  the task involves and records the picks in the spec header.
-- [`../../adr/0005-layer-shaped-ticket-leaves.md`](../../adr/0005-layer-shaped-ticket-leaves.md) — why a ticket
-  cuts vertically while its leaves run along layers.
-- [`../../adr/0006-one-lead-for-a-spanning-task.md`](../../adr/0006-one-lead-for-a-spanning-task.md) — why a
-  spanning task has one lead, and why its branches in the other repositories carry the lead's name.
+- [`../delegation.md`](../delegation.md) — read before tagging a leaf `[agent]` or `[human]`, and before a
+  step that may be the developer's.
+- [`../TEAM.md`](../TEAM.md) — read before picking a task's contacts, or addressing one on Slack.
+- [`../../adr/0005-layer-shaped-ticket-leaves.md`](../../adr/0005-layer-shaped-ticket-leaves.md) — read
+  before changing how a ticket or its leaves are cut.
+- [`../../adr/0006-one-lead-for-a-spanning-task.md`](../../adr/0006-one-lead-for-a-spanning-task.md) — read
+  before changing which repository leads a spanning task, or how its branches are named.

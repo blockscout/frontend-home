@@ -23,17 +23,27 @@ Each term that more than one of home's agent documents uses. A term links to the
   adds to one file of a home skill or to one reference document.
 - **[Task worktree](../../README.md#task-worktrees)** — a worktree of home with a worktree of every child
   inside it.
+- **[Pin](../../tools/home-bump/CONTEXT.md#what-a-consumer-must-keep-true)** — the commit of home at which a
+  child installs home's tools and configs.
+- **[Honk](../reference/honk.md#run-by-honk)** — the child whose orchestrator runs a skill headless, with no
+  developer in the conversation.
 
 ## The task workflow
 
 - **[Task](../reference/tasks/README.md#the-task-workflow)** — a GitHub issue of home or of a child, worked
   through the task workflow.
+- **[Task folder](../reference/tasks/structure.md#the-tree)** — the folder that holds the files of one task,
+  in the `.agents/tasks/` of its lead.
 - **[Spec](../reference/tasks/concepts.md#what-the-spec-holds-and-what-it-doesnt)** — a task's durable
   statement of intent, in `spec.md`: what is built, not how each session does its share.
 - **[Ticket](../reference/tasks/concepts.md#the-ticket-model)** — one vertical slice of a task, the unit of
   implementation and of a commit.
+- **[Vertical slice](../reference/tasks/concepts.md#the-ticket-model)** — a narrow but complete path through
+  every layer that a task's ticket touches, verifiable on its own once it lands.
 - **[Leaf](../reference/tasks/concepts.md#leaves)** — one step inside a task's ticket, worth one project
   skill.
+- **[Style leaf](../reference/tasks/concepts.md#leaves)** — the leaf of a task's ticket that takes one linked
+  Figma node to its mockup.
 - **[Project skill](../reference/tasks/concepts.md#leaves)** — a skill of a child that does one kind of step
   in a task, such as scaffolding a page.
 - **[Progress](../reference/tasks/structure.md#status-is-derived-never-stored)** — a task's checkbox list in
@@ -44,12 +54,20 @@ Each term that more than one of home's agent documents uses. A term links to the
   the outer loop, in `inbox.md`.
 - **[Outer loop](../reference/tasks/concepts.md#the-inbox-gate)** — the part of a task's work that no session
   sees, where the team meets, chats and writes documents.
+- **[Deferred ticket](../reference/tasks/concepts.md#deferred-tickets)** — a ticket of a task that can't be
+  scoped until something happens first: a prototype, a spike, an answer nobody has yet.
 - **[Brief](../reference/tasks/concepts.md#deferred-tickets)** — the marker of a task's deferred ticket: a
   ticket folder with a `brief.md` and no `spec.md`.
-- **[Spanning task](../reference/tasks/README.md#a-task-can-span-repositories)** — a task with work in more
-  than one repository, among home and its children.
+- **[Touchpoint](../skills/implement-ticket/SKILL.md)** — a point in a task's ticket where the session stops
+  and hands off to the developer.
+- **[Spec deviation](../skills/implement-ticket/SKILL.md)** — work on a task's ticket that goes beyond or
+  against the task's spec.
+- **[Whole-task review](../reference/tasks/concepts.md#functional-requirements-are-the-acceptance-contract)** —
+  the review of a task's whole diff against its spec, when the task lands.
+- **[Spanning task](../reference/tasks/structure.md#the-tree)** — a task with work in more than one
+  repository, among home and its children.
 - **[Lead](../reference/tasks/structure.md#the-tree)** — the repository of a task's issue.
-- **[Task repository](../reference/tasks/README.md#a-task-can-span-repositories)** — the lead of a task, or
-  any other repository the task changes.
+- **[Task repository](../reference/tasks/branches.md#task-branches)** — the lead of a task, or any other
+  repository the task changes.
 - **[Land order](../skills/finalize-task/land-in-order.md#land-a-spanning-task-in-order)** — the order in
   which the pull requests of a spanning task merge.
