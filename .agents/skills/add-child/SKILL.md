@@ -13,7 +13,7 @@ The run **assesses** first, every time. It reads what the child has and continue
 that is not done. A phased onboarding is this skill run again in a later session. A run on an onboarded
 child is a gap report.
 
-You execute. The person decides which sections apply and every choice the inventory raises.
+You execute. The developer decides which sections apply and every choice the inventory raises.
 
 ## Inputs
 
@@ -21,7 +21,7 @@ You execute. The person decides which sections apply and every choice the invent
 |---|---|
 | `<name>` | The directory the child is cloned into, as home's `children.txt` names it |
 | `<url>` | The repository's SSH URL. Required when `children.txt` does not list `<name>` yet |
-| `<category>` | `product` or `tooling`, as `.agents/AGENTS.md` defines them. Needed with `<url>`. When it is missing, ask the person |
+| `<category>` | `product` or `tooling`, the child's [category](../../AGENTS.md#a-childs-category). Needed with `<url>`. When it is missing, ask the developer |
 
 ## Where it runs
 
@@ -40,9 +40,9 @@ A path in this skill is home's unless it says "the child's".
 |---|---|---|---|
 | 1 | Prerequisites | always | [below](#section-1-prerequisites) |
 | 2 | Home side | always | [below](#section-2-home-side) |
-| 3 | Inventory | step 1 of `./inventory.md` leaves a row | `./inventory.md` |
-| 4 | The pin | the child takes any tool or config from home | `./tools.md` |
-| 5 | Tools and gates | per tool | `./tools.md` |
+| 3 | Inventory | [the list](./inventory.md#1-list) of the inventory leaves a row | `./inventory.md` |
+| 4 | The pin | the child takes any tool or config from home | [`tools.md`](./tools.md#section-4-the-pin) |
+| 5 | Tools and gates | per tool | [`tools.md`](./tools.md#section-5-tools-and-gates) |
 | 6 | Agent setup | agents will work in the child | `./agent-setup.md` |
 | 7 | Final check | every section above is done or does not apply | [step 7](#7-run-the-final-check) |
 
@@ -76,20 +76,20 @@ Otherwise do the first three items of [the home side](#section-2-home-side) on a
    branch: `git -C <name> fetch`, then `git -C <name> rev-list --count HEAD..<remote main>`, with the ref
    from [section 1](#section-1-prerequisites)'s probe. The assessment is of that checkout.
 2. Read `./tools.md` and `./agent-setup.md`.
-3. Find the onboarding issue as `./issue.md` says. It holds what earlier runs decided: the sections that do
-   not apply, the deferred ones, the inventory.
+3. Find the onboarding issue as [`issue.md`](./issue.md#find-it) says, and read in it what earlier runs
+   decided.
 4. Test the done condition of every item of every section. Run the check. An earlier run's "done" in the
    issue is a claim to verify.
 5. Print one table: section, item, state. A state is `done`, `missing`, `not applicable` with the reason,
-   `blocked` with the blocker, `undecided` for a condition only the person can answer, or `deferred` with
+   `blocked` with the blocker, `undecided` for a condition only the developer can answer, or `deferred` with
    its sub-issue, for a section an earlier run deferred.
 
 **Done when**: every item of every section has a state, and each state comes from a check run in this run.
 Section 7 is the exception: it stays `missing` until the pull requests merge.
 
 **A frozen child gets the table and nothing else.** When `./scripts/children.sh --frozen` prints a line whose
-first field is `<name>`, end the run here with [the report](#8-report), and say that the child is frozen
-(`.agents/AGENTS.md`, "A frozen child").
+first field is `<name>`, end the run here with [the report](#8-report), and say that it is a
+[frozen child](../../AGENTS.md#a-frozen-child).
 
 ### 3. Take the inventory
 
@@ -103,9 +103,9 @@ That includes a child onboarded before this skill, which has no issue either: th
 inventory too. When `./inventory.md` leaves a row, the row goes into the inventory and step 5 opens the
 issue. Files added after the first run are not inventoried.
 
-Follow `./inventory.md`. Its step 1 decides whether section 3 applies.
+Follow `./inventory.md`. [Its list](./inventory.md#1-list) decides whether section 3 applies.
 
-### 4. Ask the person
+### 4. Ask the developer
 
 Ask in one message:
 
@@ -114,7 +114,7 @@ Ask in one message:
 - Which `missing` or `deferred` sections this run takes. The rest are deferred. Section 7 is never
   deferred and gets no sub-issue: it waits for the pull requests to merge.
 
-When the person takes none and the inventory has no row, the run ends here and the table is the report.
+When the developer takes none and the inventory has no row, the run ends here and the table is the report.
 Open no issue and change no further file. For a new child, step 1's changes stay uncommitted on their home
 branch, and the report names them.
 
@@ -131,8 +131,8 @@ side waits for a child change ([the second constraint](#the-sections)), the chil
 change runs ahead of the home-side pull request. Read the document an item names as its owner before doing
 the item. After each section, test its done conditions again and update the issue.
 
-End each repository's work with a pull request that links the onboarding issue with `Part of`. No pull
-request closes it ([`./issue.md`](./issue.md#close-it)).
+End each repository's work with a pull request. It links the onboarding issue as
+[Close it](./issue.md#close-it) says.
 
 ### 7. Run the final check
 
@@ -140,16 +140,15 @@ Run it when every other section is `done` or `not applicable`, and the pull requ
 
 1. At the home root, on an up-to-date `main`, with the child on its up-to-date main branch:
    `pnpm lint:children`, `pnpm lint:doc-links` and `pnpm lint:skill-links` pass.
-2. Enter a task worktree under any name, such as `onboarding-check`. It tests what only a worktree can break.
-   The name picks no child: a worktree made from the main clone holds every cloned child. Skip the checks of
-   a tool the child did not take.
+2. Enter a [task worktree](../../../README.md#task-worktrees) under any name, such as `onboarding-check`. It
+   tests what only a worktree can break. Skip the checks of a tool the child did not take.
    - `<name>/` is in the worktree, detached at the child's remote main branch.
    - The child's dependencies install on the first `pnpm` command.
    - Every file the child's `.worktreeinclude` covers is there.
    - `pnpm lint:cspell` in the worktree's `<name>/` reports more than zero files checked.
    - `pnpm lint:doc-links` in the worktree's `<name>/` passes.
 3. Leave the worktree and remove it.
-4. Ask the person to start a fresh home session, read a `.ts` file in the child, and confirm that the
+4. Ask the developer to start a fresh home session, read a `.ts` file in the child, and confirm that the
    child's `AGENTS.md` and local rules loaded. A session cannot test its own start. Skip this when
    section 6 is not applicable.
 
@@ -175,13 +174,14 @@ Name what the next run starts with.
   dependency too.
 - **An unmet prerequisite is a blocker.** Moving a repository to pnpm touches its CI, its Docker image and
   its hooks. That is the child's own task and this skill does not do it. Open the blocker issue as
-  `./issue.md` says.
+  [A blocker](./issue.md#a-blocker) says.
 - **A blocker stops only what needs it.** Without pnpm, sections 4, 5 and 7 and the registry of section 6
   are `blocked`. The home side, the inventory and the rest of the agent setup go ahead.
 
 ## Section 2: home side
 
-The README's "Children" section owns the layout. `.agents/README.md` owns the skill links.
+[Children](../../../README.md#children) owns the layout, and [Child skills](../../README.md#child-skills)
+the skill links.
 
 | Item | Done when |
 |---|---|
@@ -196,7 +196,7 @@ The README's "Children" section owns the layout. `.agents/README.md` owns the sk
   waits for the child's pull request that renames or removes the skill ([the second
   constraint](#the-sections)).
 - **A private child cannot be cloned anonymously.** `gh repo view --json isPrivate`, run from `<name>/`,
-  tells. The person adds a read-only deploy key to the child and its private half as a secret in home.
+  tells. The developer adds a read-only deploy key to the child and its private half as a secret in home.
   Each private child has its own key behind an SSH host alias, because GitHub accepts the first key offered
   and denies every other repository. Add a `private_child` line for the new child to the clone step.
 - **`pnpm lint:doc-links` now reads the child's linked skills.** A broken path in one of them fails home's

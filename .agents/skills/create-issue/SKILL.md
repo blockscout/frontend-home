@@ -1,7 +1,7 @@
 ---
 name: create-issue
 description: >-
-  Create a GitHub issue from the available context. Use when the user asks
+  Create a GitHub issue from the available context. Use when the developer asks
   to file an issue from a source they name (Slack thread, notes, document)
   or from this conversation.
 ---
@@ -14,11 +14,11 @@ Turn the provided material into a thin, public-safe GitHub issue. Then stop.
 
 Done when one body of material is in hand, or the run has stopped.
 
-- The user named or linked a source → that is the source. Fetch it below.
+- The developer named or linked a source → that is the source. Fetch it below.
 - They named nothing → this conversation is the source.
 - Use only that pointer, or this conversation.
 
-**Fetch a pointer.** Content already in the chat (paste, attachment) is the source. For a URL or an id a connected tool can read, try those tools. To read a Slack thread, follow [`slack-thread.md`](../../reference/slack-thread.md). If fetch fails (no tool, auth error, unknown host), ask the user to paste the relevant notes. If they decline or paste nothing useful, stop and tell them the issue cannot be created.
+**Fetch a pointer.** Content already in the chat (paste, attachment) is the source. For a URL or an id a connected tool can read, try those tools. To read a Slack thread, follow [`slack-thread.md`](../../reference/slack-thread.md). If fetch fails (no tool, auth error, unknown host), ask the developer to paste the relevant notes. If they decline or paste nothing useful, stop and tell them the issue cannot be created.
 
 ## Step 2 — Pick the topic
 
@@ -34,7 +34,7 @@ Done when repository, type, labels, title and body are all decided.
 
 Follow the `check-github-cli` skill before any `gh` command below. Do not proceed with `gh` until `gh auth status` succeeds.
 
-**Repository.** Pick one. Start from the active child's `origin`, or home's when the work is on home. Use it when it is a `blockscout/*` repo and the topic fits; otherwise use a best-guess `blockscout/*` repo from the topic. Skip fork remotes. If the user later says it is the wrong place, move the issue with `gh issue transfer <url> <owner/name>` — list `blockscout` source repos (`gh repo list blockscout --source --no-archived --limit 100 --json name,description`) when they need to pick.
+**Repository.** Pick one. Start from the active child's `origin`, or home's when the work is on home. Use it when it is a `blockscout/*` repo and the topic fits; otherwise use a best-guess `blockscout/*` repo from the topic. Skip fork remotes. If the developer later says it is the wrong place, move the issue with `gh issue transfer <url> <owner/name>` — list `blockscout` source repos (`gh repo list blockscout --source --no-archived --limit 100 --json name,description`) when they need to pick.
 
 **Type.** Infer one of `Bug`, `Task`, or `Feature` from the topic: unexpected broken behavior → `Bug`; new user-facing capability → `Feature`; otherwise `Task`.
 
@@ -83,7 +83,7 @@ gh issue create \
 
 Omit `--label` when there are none. Repeat `--label` for each label. Pass `--type` for `blockscout/*` repos; on a type-resolution error, retry the same create without `--type`. Write the body to a temp file so shell escaping cannot mangle it.
 
-If the repo has a row in the table, add the new issue to that project board. Before `item-add`, check that `gh auth status` lists a `project` scope; if it does not, tell the user to run `gh auth refresh -s project` and wait until it does:
+If the repo has a row in the table, add the new issue to that project board. Before `item-add`, check that `gh auth status` lists a `project` scope; if it does not, tell the developer to run `gh auth refresh -s project` and wait until it does:
 
 | Repo name | Project number |
 |---|---|

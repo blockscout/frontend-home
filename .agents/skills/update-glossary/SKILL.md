@@ -1,6 +1,6 @@
 ---
 name: update-glossary
-description: Add a new term, update an existing definition, or remove an outdated entry in `.agents/GLOSSARY.md`. Use whenever the user wants to write something into the project glossary, or asks "should this be in the glossary?". Enforces the file's principle — disambiguation and etymology only, no paths/env vars/UI-location restatements.
+description: Add a new term, update an existing definition, or remove an outdated entry in `.agents/GLOSSARY.md`. Use whenever the developer wants to write something into the project glossary, or asks "should this be in the glossary?". Enforces the file's principle — disambiguation and etymology only, no paths/env vars/UI-location restatements.
 ---
 
 # Update the project glossary
@@ -15,10 +15,10 @@ designed around.
 
 ## When to use this skill
 
-- The user asks to "add", "update", or "define" a term in the glossary.
-- The user asks whether a term *should* be in the glossary.
+- The developer asks to "add", "update", or "define" a term in the glossary.
+- The developer asks whether a term *should* be in the glossary.
 - During other work, you notice a term that meets the inclusion criteria
-  below and the user agrees to add it.
+  below and the developer agrees to add it.
 
 ## Inclusion criteria — does the term belong?
 
@@ -113,7 +113,7 @@ Reuse the existing exploration tools:
 ### 2. Check if it's already in the glossary
 
 `grep -i "<term>" .agents/GLOSSARY.md`. If a row already exists under a
-different label (e.g. the user says "Merits" but the row is `Rewards`),
+different label (e.g. the developer says "Merits" but the row is `Rewards`),
 update that row rather than creating a duplicate.
 
 ### 3. Identify cross-references
@@ -135,7 +135,7 @@ Write a one- or two-sentence definition that:
 - Includes any etymology or codename in parens after the bold term.
 - Ends with a cross-reference clause when there's a confusable neighbor.
 
-Apply every "MUST NOT contain" rule from above. If a sentence ends up just
+Apply every rule of [What a row must NOT contain](#what-a-row-must-not-contain). If a sentence ends up just
 describing where something appears in the UI or how the code is structured,
 delete it.
 
@@ -191,7 +191,7 @@ status qualifier that duplicates the Kind. Fix:
 | **Marketplace** | feature | Curated directory of dApps and DeFi applications integrated with Blockscout. |
 ```
 
-## When the user asks "should X be in the glossary?"
+## When the developer asks "should X be in the glossary?"
 
 Apply the inclusion criteria honestly. The answer is often "no" — most
 feature folders do not need a glossary entry. If the term is self-explanatory

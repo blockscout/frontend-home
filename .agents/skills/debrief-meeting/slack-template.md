@@ -1,11 +1,10 @@
 # Slack summary
 
-Russian, one message to the frontend channel, sent without a draft round: every line comes from a row the
-developer approved in the plan. Issue links are Slack-formatted links, `<url|text>`, so the bullet's
-title is the link and no bare URL touches the next line. The recording link is the only bare URL, and a
-blank line follows it. Placeholders in angle brackets are filled in step 5 of `debrief-meeting`, after
-the issue writes exist. `<название встречи>` is the meeting's "Name in the summary" from the table in step 1.
-A block with nothing to list is dropped, heading included.
+One message. Issue links are Slack-formatted links, `<url|text>`, so the bullet's title is the link and no
+bare URL touches the next line. The recording link is the only bare URL, and a blank line follows it. A
+placeholder is in angle brackets. `<название встречи>` is the meeting's "Name in the summary" in
+[the table of meetings](SKILL.md#1-fetch-the-transcript). A block with nothing to list is dropped, heading
+included.
 
 ```
 Итоги <название встречи> <дата>

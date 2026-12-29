@@ -23,6 +23,8 @@ Each term that more than one of home's agent documents uses. A term links to the
   adds to one file of a home skill or to one reference document.
 - **[Task worktree](../../README.md#task-worktrees)** — a worktree of home with a worktree of every child
   inside it.
+- **[Main clone](../../README.md#task-worktrees)** — the checkout of home that is a clone and not a task
+  worktree.
 - **[Pin](../../tools/home-bump/CONTEXT.md#what-a-consumer-must-keep-true)** — the commit of home at which a
   child installs home's tools and configs.
 - **[Honk](../reference/honk.md#run-by-honk)** — the child whose orchestrator runs a skill headless, with no
@@ -95,3 +97,5 @@ Each term that more than one of home's agent documents uses. A term links to the
   `blocked` or `cleared`.
 - **[Verdict](../skills/resolve-review/SKILL.md#verdicts-by-source)** — what `resolve-review` decides to do
   about one review finding.
+- **[Checks workflow](../skills/review-loop/SKILL.md#4-wait-for-ci-fix-a-red-run)** — the CI workflow, named
+  `Checks`, that runs the checks of home or of a child on a pull request.

@@ -1,13 +1,14 @@
 # The inventory
 
-Section 3 of `add-child`, for a child that arrives with its own agent setup.
+Section 3 of [`add-child`](./SKILL.md#the-sections), for a child that arrives with its own agent setup.
 
 A home session reads home's settings, rules and skills. What the child has either stops applying or loads
-beside home's copy. The inventory turns each of those into a decision the person makes.
+beside home's copy. The inventory turns each of those into a decision the developer makes.
 
 ## 1. List
 
-One row per file the command of step 3 in `./SKILL.md` prints. A skill directory is one row.
+One row per file that [the command](./SKILL.md#3-take-the-inventory) of `SKILL.md` prints. A skill directory
+is one row.
 
 Leave out what is already where `./agent-setup.md` puts it: the child's `.agents/AGENTS.md`, its links, a
 `-local.md` file. Leave out task folders, `.agents/adr/` and `.agents/GLOSSARY.md`: home's skills and
@@ -28,21 +29,21 @@ are open.
 | A skill named as one of home's own | never loads: home's does | merge, rename | home's stays, the child's copy is deleted, what it did differently becomes a local part |
 | A skill named as another child's | `skill-links.sh` fails | promote, rename | promote one to home when both children want the same behaviour, else rename this child's |
 | A skill with a name of its own | linked into home | keep, promote, drop | keep |
-| Settings: hooks, permissions, env | never read | port, drop | none: the person decides each |
-| MCP servers | not started | port, drop | none: the person decides each |
-| Subagent definitions | not available | port, drop | none: the person decides each |
+| Settings: hooks, permissions, env | never read | port, drop | none: the developer decides each |
+| MCP servers | not started | port, drop | none: the developer decides each |
+| Subagent definitions | not available | port, drop | none: the developer decides each |
 | Any other document of the agent setup | read only when another file points at it | keep, drop | keep |
 
 - **Keep**: the file stays the child's own.
 - **Promote** or **port**: it moves to home and serves every child. That is a home pull request.
 - **Merge**: home's version stays. The child keeps only its differences, in a local rule or a local part.
-- A local part needs a place in the home skill that sends the reader to it. When the home skill has none,
-  that place is added to home first (`.agents/README.md`, "Local parts of a skill in a child").
+- When the home skill has no place that names the local part, that place is added to home first
+  ([Local parts of a skill in a child](../../README.md#local-parts-of-a-skill-in-a-child)).
 
 ## 3. Show each conflict
 
-For every `merge` row and every skill named as another child's, show the person the difference between the
-two versions:
+For every `merge` row and every skill named as another child's, show the developer the difference between
+the two versions:
 
 ```bash
 diff -ru .agents/skills/<skill> <name>/.agents/skills/<skill>
@@ -50,14 +51,14 @@ diff .agents/rules/<rule>.md <name>/<path of the child's rule>
 ```
 
 Summarise what the child's version does that the other does not. Give the default from the table. The
-person picks.
+developer picks.
 
 ## 4. Record
 
-Write the table into the onboarding issue as `./issue.md` says: file, kind, decision, carried out.
+Write the table into the onboarding issue, under the heading that [its body](./issue.md#open-it) has for it.
 
-**Done when**: every row has a decision the person made. A default the person did not confirm is not a
-decision.
+**Done when**: every row has a decision the developer made. A default the developer did not confirm is not
+a decision.
 
 ## Carrying the decisions out
 

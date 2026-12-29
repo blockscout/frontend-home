@@ -1,8 +1,7 @@
 # Products the meetings cover
 
-Step 2 of `debrief-meeting` matches each topic to one row. One product per row. "Spoken as" is how the team
-names the product in speech. The child is the directory in home's `children.txt` that holds the product's
-code, or `—` when no child does.
+One product per row. "Spoken as" is how the team names the product in speech. The child is the one that holds
+the product's code, or `—` when no child does.
 
 | Product | Spoken as | Child |
 | --- | --- | --- |
@@ -24,4 +23,4 @@ a screen, a form or a control of the web app is the web app's row; the deployer,
 backend's row. A topic that gives no way to tell is kept for `autoscout-frontend`.
 
 A product gets its child here when the child joins home. Whether that child is a target is not written
-here: step 2 reads it from home's children list and the child's checkout.
+here: [the test for a target](SKILL.md#2-match-topics-to-children) is made in each run.

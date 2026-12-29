@@ -58,8 +58,8 @@ pause is the loop's, not this skill's: answer it as the loop says and let the lo
 
 The loop ends one of two ways, and the way decides step 4:
 
-- **Cleared and green** — the review outcome is `cleared` and the Checks run for the pushed `HEAD` is
-  green. Continue to step 4.
+- **Cleared and green**, as [`review-loop`](../review-loop/SKILL.md#review-loop) defines it. Continue to
+  step 4.
 - **Stopped short** — a bound hit, a reviewer failure after its retry, a timeout. Skip step 4: a demo of
   unreviewed code is what the loop exists to avoid. Carry the loop's report into step 5.
 

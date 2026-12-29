@@ -1,7 +1,7 @@
 # The pin, the tools and the gates
 
-Sections 4 and 5 of `add-child`. Each item names the home document that owns it. Read that document before
-doing the item. This file holds the condition, the done test, and what no other document says.
+Sections 4 and 5 of [`add-child`](./SKILL.md#the-sections). Each item names the home document that owns it.
+This file holds the condition, the done test, and what no other document says.
 
 ## Section 4: the pin
 
@@ -25,17 +25,17 @@ What the owner does not say:
 
 ## Section 5: tools and gates
 
-Each tool applies on its own condition. Where the condition says "the person decides", the state is
+Each tool applies on its own condition. Where the condition says "the developer decides", the state is
 `undecided` until they do.
 
 | Tool | Applies when | Owner |
 |---|---|---|
-| The cspell base config | the person decides | `configs/cspell/CONTEXT.md` |
+| The cspell base config | the developer decides | `configs/cspell/CONTEXT.md` |
 | `doc-links` | section 6 applies, or the child has a `CONTEXT.md` | `tools/doc-links/CONTEXT.md` |
 | `code-complexity` | the child has TypeScript source | `tools/code-complexity/docs/RUNNING.md` for the config, `tools/code-complexity/docs/CALIBRATION.md` for the caps |
-| `mutation-testing` | the child has Vitest unit tests | `tools/mutation-testing/docs/RUNNING.md`, "What a new consumer sets up" |
+| `mutation-testing` | the child has Vitest unit tests | [What a new consumer sets up](../../../tools/mutation-testing/docs/RUNNING.md#what-a-new-consumer-sets-up) |
 | Specs named `X.spec.ts` | the child has unit tests and takes either gate | `tools/mutation-testing/docs/SCOPE.md` |
-| The Checks workflow | the child takes any tool | `.agents/skills/review-loop/SKILL.md` |
+| The Checks workflow | the child takes any tool | [Wait for CI](../review-loop/SKILL.md#4-wait-for-ci-fix-a-red-run) of `review-loop` |
 
 **Done when**, for each tool that applies:
 
