@@ -10,18 +10,20 @@
 | Slack channel | <#feature-channel, when the task has one> |
 | Demo | <from grilling, as `## Demo` of the child's `project-local.md` says; no such section, no row> |
 
-<!-- Header is static identity — no status row: task status is derived from `progress.md` (see
-home's `structure.md`). Drop a row that has nothing to say (no designer, no backend owner, no feature
-channel) instead of filling it with "—"; readers treat an absent row as "none". In a child that has demos,
-`Demo` is the one row that always stays, because its value drives the land step's deploys. People default
-from home's `TEAM.md`; override here per task. The spec body below is immutable once written; what
-changes as work proceeds, and who changes it, is in "File ownership" in home's `structure.md`. -->
+<!-- Header is static identity — no status row:
+[status is derived, never stored](../../reference/tasks/structure.md#status-is-derived-never-stored). Drop a row
+that has nothing to say (no designer, no backend owner, no feature channel) instead of filling it with "—";
+readers treat an absent row as "none". In a child that has demos, `Demo` is the one row that always stays,
+because its value drives the land step's deploys. People default from
+[`TEAM.md`](../../reference/TEAM.md); override here per task. Write the body below as final:
+[the spec is write-once](../../reference/tasks/concepts.md#the-spec-is-write-once). -->
 
 ## Task repositories
 
 <!-- ONLY in a spanning task. A task in one repository has no such section: delete the heading and the table.
 One row per task repository, the lead included, in the land order. `Feature branch` in the header stays the
-lead's branch. The branch names are in home's `branches.md`. -->
+lead's branch. For the name of each branch, read
+[Task branches](../../reference/tasks/branches.md#task-branches). -->
 
 | Land order | Repository | Branch |
 | --- | --- | --- |
@@ -48,10 +50,9 @@ the changes. Write "None" when the task touches no data. -->
 
 <!-- Affected pages/tabs/components: routes, navigation entry points, cross-links to existing entity
 pages. One Figma node link per screen and state. State behavioral facts and placement; leave appearance
-to the mockups and the style leaves. When you must lean on existing code, point to it by component or
-symbol name ("match the component `<Name>`") — never transcribe its values, class names, or line
-numbers; those rot and the code owns them. Capture only a deliberate deviation and its reason. See "What
-the spec holds" in home's `concepts.md`. Write "None" when the task has no UI. -->
+to the mockups and the style leaves. When you must lean on existing code, point to it as
+[What the spec holds, and what it doesn't](../../reference/tasks/concepts.md#what-the-spec-holds-and-what-it-doesnt)
+says. Write "None" when the task has no UI. -->
 
 ## Implementation decisions
 

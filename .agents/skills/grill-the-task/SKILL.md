@@ -13,15 +13,16 @@ can't answer as open questions for the responsible people. Input is a GitHub iss
 
 ## Read first
 
-The issue URL names the repository of the issue. That repository is the task's **lead** and the active child,
-whichever other repositories the task changes. For an issue of home's own repository, the lead is home itself.
-When the repository is neither home's nor in home's `children.txt`, ask which child the task is for. Then read:
+The issue URL names the task's lead. The lead is the active child of this run, whichever other repositories the
+task changes. When the URL's repository is neither home's nor in home's `children.txt`, ask which child the task
+is for. Then read:
 
-- [`project.md`](../../reference/tasks/project.md), and the child's local files as it says. The steps below name
-  the section they take from one.
-- [`TEAM.md`](../../reference/TEAM.md) — the contacts and channels.
-- "The ticket model" in [`concepts.md`](../../reference/tasks/concepts.md) and
-  [`delegation.md`](../../reference/delegation.md) — what the interview does not need to ask.
+- [`project.md`](../../reference/tasks/project.md), and the child's local parts as
+  [it says](../../reference/tasks/project.md#read-the-childs-local-parts). The steps below name the section they
+  take from one.
+- [`TEAM.md`](../../reference/TEAM.md) — for the contacts of Step 2 and the destinations of Step 3.
+- [The ticket model](../../reference/tasks/concepts.md#the-ticket-model) and
+  [`delegation.md`](../../reference/delegation.md) — for what the interview does not need to ask.
 
 ## Step 1 — Research
 
@@ -82,7 +83,7 @@ of them, and marching through all of them regardless is how a five-minute task t
    **which upcoming backend release ships the required API changes** — usually a question for the backend
    owner.
 3. **UI inventory** — routes, navigation entry points (where do users find this?), cross-links to existing
-   entity pages. Behavioral states and mobile behavior are standard — don't ask; the executor skills'
+   entity pages. Behavioral states and mobile behavior are standard — don't ask; the project skills'
    own inputs are `to-tickets`' to collect.
 
 `## Interview domains` of the child's `SKILL-local.md` adds the child's own domains, and adds to these.
@@ -91,8 +92,9 @@ of them, and marching through all of them regardless is how a five-minute task t
 way that section says. In a child without one, ask nothing about a demo.
 
 Testing is **not** an interview domain — the capability boundary in `delegation.md` settles it. Neither is human
-verification: which acceptance criteria are `(human)` follows the standing rule in "The ticket model". Only ask
-when one sits genuinely on the line.
+verification: which acceptance criteria are `(human)` follows the test in
+[Acceptance criteria](../../reference/tasks/concepts.md#acceptance-criteria). Only ask when one sits genuinely
+on the line.
 
 The interview is complete when every domain the task reaches is covered or explicitly skipped as
 research-answered, the contacts are settled, and every unanswered question has an owner.
@@ -112,12 +114,12 @@ Route every question the session couldn't answer to the person who owns it.
    - When posting to a channel, **always mention the addressee** — `<@member ID>` from `TEAM.md`
      (people missing from the roster: resolve by name via `slack_search_users` and suggest adding them).
 3. Draft one message per owner, as [`slack-message.md`](../../reference/slack-message.md) says: brief task context (issue link), the questions, and why they block progress.
-4. **Show every draft (with its destination) to the user and wait for explicit approval** — never send
+4. **Show every draft (with its destination) to the developer and wait for explicit approval** — never send
    unreviewed *new* outreach. (In-thread follow-ups on a thread already approved here are exempt — see
-   "Watch for replies" below.)
+   [Watch for replies](#watch-for-replies-and-drive-each-question-to-settled) below.)
 5. Send (`slack_send_message`), then keep each thread's permalink for the question's `questions.md` entry.
 
-If the Slack MCP tools are unavailable, record the questions with owners anyway and tell the user to route
+If the Slack MCP tools are unavailable, record the questions with owners anyway and tell the developer to route
 them manually.
 
 Outreach is complete when every question has a recorded permalink — or an explicit note that the developer
@@ -135,35 +137,35 @@ Each forwarded reply arrives as a cross-session message carrying its `thread_ts`
 `slack_read_thread`, then for the question that thread belongs to:
 
 - **Assess** the reply against the question's `Resolved when:` criterion — session-held here, since this
-  runs before `to-spec`; it only becomes a `questions.md` line once `to-spec` writes one (lifecycle step 2).
+  runs before `to-spec`; it only becomes a `questions.md` line once `to-spec` writes one.
 - **Insufficient** → send a clarifying **follow-up to the colleague directly, in the same thread, without
   developer approval** — this is continuing a conversation the developer already opened. Cap: **3**
   consecutive follow-ups per question, then escalate. Opening a *new* thread or contacting a *new* person
   stays approval-gated (Step 3 rules unchanged).
 - **Sufficient** → **propose in the session chat**: the answer arrived, the proposed resolution, and the
   edits it implies. **Edit no file.** Apply only after the developer accepts in-session. Where the answer
-  lands depends on how far the task has come: once `to-spec` has run, fold it into `questions.md` (the
-  fold-in is step 4 of the lifecycle in [`README.md`](../../reference/tasks/README.md)) — so `implement-ticket`'s question gate never releases work
-  a human hasn't read; before that (still grilling, or a small task that never gets a spec), hold it in
-  session to inform the forthcoming spec or to unblock the in-session implementation.
+  lands depends on how far the task has come: once `to-spec` has run, fold it into `questions.md` as
+  [The spec is write-once](../../reference/tasks/concepts.md#the-spec-is-write-once) says — so
+  `implement-ticket`'s question gate never releases work the developer hasn't read; before that (still
+  grilling, or a small task that never gets a spec), hold it in session to inform the forthcoming spec or to
+  unblock the in-session implementation.
 - **Escalate** (one line: which task/question and why it's stuck) when the answer needs
   knowledge only the developer has, the 3-follow-up cap is hit, or the colleague goes silent.
   Claude Code: `PushNotification` with that line. Cursor: the same line in this session chat — Cursor has
   no OS nudge.
 
 Every message posted to a colleague carries a disclosure — they must be able to tell they're in a
-technical back-and-forth with an agent — `slack-message.md` → Attribution.
+technical back-and-forth with an agent — [Attribution](../../reference/slack-message.md#attribution).
 
 ## Step 4 — Size and hand off
 
-Decide, by a rough sizing judgment, whether the task needs a spec — one session of work or not. No formal
-breakdown is needed for this call ("Not every task needs a spec" in
-[`README.md`](../../reference/tasks/README.md)).
+Decide whether the task needs a spec, by the test of
+[Not every task needs a spec](../../reference/tasks/README.md#not-every-task-needs-a-spec).
 
 - **Small task** — implement it in this same session, as [A small task](#a-small-task) says.
 - **Larger task** — suggest proceeding with the `to-spec` skill **in this same session**.
 
-End the message with the local part line that `project.md` gives.
+End the message with [the local part line](../../reference/tasks/project.md#the-local-part-line).
 
 ### A small task
 

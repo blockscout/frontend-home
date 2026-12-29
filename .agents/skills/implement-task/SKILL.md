@@ -1,19 +1,19 @@
 ---
 name: implement-task
 description: >-
-  Run a scoped task to its landed PR from one orchestrator session — a worker sub-agent per ticket,
-  then one for the land step; the developer is asked in only at human touchpoints.
+  Run a scoped task to its landed PR from one orchestrator session — a worker subagent per ticket,
+  then one for the land step; the developer is asked in only at touchpoints.
 argument-hint: "[--no-finalize]"
 disable-model-invocation: true
 ---
 
 # Implement task
 
-Turn this session into the **orchestrator** of a scoped task, on the already-checked-out feature branch. The
-orchestrator delegates: one fresh **worker** sub-agent runs `implement-ticket` per ticket, one after another,
-and a last worker runs `finalize-task`. The developer is called in only at a **touchpoint**, a point where a
-worker needs a person. The ticket model and the files read below are in
-[`concepts.md`](../../reference/tasks/concepts.md) and [`structure.md`](../../reference/tasks/structure.md).
+Turn this session into the **orchestrator** of a scoped task, on the task's branch, already checked out. The
+orchestrator delegates: one fresh **worker** subagent runs `implement-ticket` per ticket, one after another,
+and a last worker runs `finalize-task`. The developer is called in only at a touchpoint. Before reading a
+file of the task folder, read [The ticket model](../../reference/tasks/concepts.md#the-ticket-model) and
+[File ownership](../../reference/tasks/structure.md#file-ownership).
 
 ## Invocation
 
@@ -29,7 +29,7 @@ none of its own.
 
 The orchestrator **reads state, spawns, relays and notifies**. Its whole toolset for a run:
 
-- **Read** the task folder's files, the output of `task.sh resolve`, the list of a repository's local files,
+- **Read** the task folder's files, the output of `task.sh resolve`, the list of a repository's local parts,
   and `git status` and `git log` in the lead and in a ticket's repository.
 - **Spawn** a worker, and **resume** one with `SendMessage`.
 - **Print** a worker's text, and fire `PushNotification`.
@@ -46,14 +46,15 @@ not hold, hand it to the ticket's worker or stop the run (step 5).
    the lead. In a spanning task, run the script again with `--ticket <NN>` for each unchecked ticket: the
    `ticket:` line gives the ticket's repository.
 3. If `inbox.md` has a section whose status is `pending`, tell the developer to run `process-task-inbox`
-   and stop. This is the inbox gate `concepts.md` defines, applied before any worker is spawned.
-4. List the local files for `implement-ticket` of every repository a ticket is in, and for `finalize-task` of
-   every task repository, with the command in [`project.md`](../../reference/tasks/project.md). Run the command
+   and stop. This is [the inbox gate](../../reference/tasks/concepts.md#the-inbox-gate), applied before any
+   worker is spawned.
+4. List the local parts for `implement-ticket` of every repository a ticket is in, and for `finalize-task` of
+   every task repository, with the command of
+   [Read the child's local parts](../../reference/tasks/project.md#read-the-childs-local-parts). Run the command
    once for each repository and keep the lists apart. For home the list is
-   [`project-home.md`](../../reference/tasks/project-home.md). Every brief carries the list of its repository, so
-   a worker never takes a file it did not look for as a file that is not there.
+   [`project-home.md`](../../reference/tasks/project-home.md). Every brief carries the list of its repository.
 
-**Done when**: the task folder, every ticket's blockers and repository, and the local files of each of those
+**Done when**: the task folder, every ticket's blockers and repository, and the local parts of each of those
 repositories are known, and no inbox section is pending.
 
 ## Step 2 — Pre-flight
@@ -71,7 +72,7 @@ list as it stands.
 - `👨‍💻 touchpoint` — the ticket's `spec.md` holds an unchecked `[human]` leaf or a `(human)` criterion.
 - `⛔ blocked by <ids>` — a `Q<NN>` entry that is not `resolved` in `questions.md`. A `T<NN>`
   entry gets no marker: it clears inside the run, when that ticket commits.
-- `⛔ not scoped` — the folder holds a `brief.md` and no `spec.md`.
+- `⛔ not scoped` — a deferred ticket.
 
 When no ticket is runnable, the list opens the step 5 report instead.
 
@@ -84,10 +85,9 @@ Repeat until no ticket is runnable. The first pass starts at item 3, with the wo
 Pick and spawn only when no worker is in play.
 
 1. **Pick the ticket.** A ticket is **runnable** when its box is unchecked, it has a `spec.md`, and every
-   `Blocked by` entry has cleared: a `T<NN>` entry when that ticket's box is checked in `progress.md`, a
-   `Q<NN>` entry when it is `resolved` in `questions.md`. Re-read both files for each pick. A
-   runnable ticket with a leaf box already checked is half-done from an earlier run and goes first.
-   Otherwise take the lowest `NN`.
+   `Blocked by` entry has cleared, as [Order](../../reference/tasks/concepts.md#order) says. Re-read
+   `progress.md` and `questions.md` for each pick. A runnable ticket with a leaf box already checked is
+   half-done from an earlier run and goes first. Otherwise take the lowest `NN`.
 2. **Spawn one fresh `general-purpose` worker**, in this tree, with this brief: read
    [`worker-brief.md`](worker-brief.md) at its absolute path and follow it, running
    [`implement-ticket`](../implement-ticket/SKILL.md) for ticket `<NN>`. The brief gives, each as an absolute
@@ -97,7 +97,7 @@ Pick and spawn only when no worker is in play.
      --show-toplevel` in that repository's directory). The worker runs every command of the work from there;
    - the **lead's root**, where the task folder is. For a ticket in the lead it is the same path as the one
      above, and the brief still gives both;
-   - the **local files of the ticket's repository** for that skill from step 1, or that the repository has
+   - the **local parts of the ticket's repository** for that skill from step 1, or that the repository has
      none. For a ticket in home, say that it is one and give `project-home.md`.
 
    One worker at a time: a ticket's uncommitted work fills the tree until its commit.
@@ -170,19 +170,20 @@ Skip this step under `--no-finalize`, and report that every ticket is committed.
 
 Spawn one fresh `general-purpose` worker with the same [`worker-brief.md`](worker-brief.md), running
 [`finalize-task`](../finalize-task/SKILL.md). Give it the skill's `SKILL.md`, the lead's root as both roots, and
-for every task repository its root and its local files for that skill. It needs no
+for every task repository its root and its local parts for that skill. It needs no
 confirmation: running this skill is the developer's go-ahead for every push, ready PR and demo deploy of the
 landing.
 
 Read its report as in step 3. Step 4 relays a `touchpoint` here the same way, and the same worker holds the
 landing to its end. On `done`, print the worker's report verbatim and
-fire the `PushNotification` `finalize-task` step 5 describes: the worker has no notification of its own. On
-`failed`, stop the run (step 5).
+fire the `PushNotification` of `finalize-task`'s [Report](../finalize-task/SKILL.md#step-5--report): the worker
+has no notification of its own. On `failed`, stop the run (step 5).
 
 **Done when**: the land report is printed and the notification is sent.
 
 ## The local part line
 
 Each worker's report ends with its local part line. Print one line for the whole run at the end of its last
-message, whether the run landed or stopped: the local files the workers read, and everything they skipped.
-When the workers read in several repositories, name each repository before its files, as `project.md` shows.
+message, whether the run landed or stopped: the local parts the workers read, and everything they skipped.
+When the workers read in several repositories, name each repository before its files, as
+[The local part line](../../reference/tasks/project.md#the-local-part-line) shows.

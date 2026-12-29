@@ -62,6 +62,15 @@ Each term that more than one of home's agent documents uses. A term links to the
   session stops and hands off to the developer.
 - **[Spec deviation](../skills/implement-ticket/SKILL.md#step-5--close)** — work on a task's ticket that goes
   beyond or against the task's spec.
+- **[Work commit](../skills/implement-ticket/SKILL.md#step-6--commit)** — the commit that holds the work of a
+  task's ticket, in the ticket's repository.
+- **[Lead commit](../skills/implement-ticket/SKILL.md#step-6--commit)** — the commit in the lead that checks
+  the boxes of a ticket whose work commit is in another task repository.
+- **[Orchestrator](../skills/implement-task/SKILL.md#what-the-orchestrator-does-itself)** — the session that
+  runs a task's tickets and its landing through `implement-task`, and stands between its workers and the
+  developer.
+- **[Worker](../skills/implement-task/SKILL.md#step-3--run-the-tickets)** — a subagent that the orchestrator
+  of a task starts to run one skill, for one ticket or for the landing.
 - **[Whole-task review](../reference/tasks/concepts.md#functional-requirements-are-the-acceptance-contract)** —
   the review of a task's whole diff against its spec, when the task lands.
 - **[Spanning task](../reference/tasks/structure.md#the-tree)** — a task with work in more than one
@@ -71,3 +80,8 @@ Each term that more than one of home's agent documents uses. A term links to the
   repository the task changes.
 - **[Land order](../skills/finalize-task/land-in-order.md#land-a-spanning-task-in-order)** — the order in
   which the pull requests of a spanning task merge.
+
+## Reviews
+
+- **[`needs-human`](../skills/review-changes/SKILL.md#4-normalize)** — the flag on a review finding that turns
+  on design intent the code cannot settle, so the developer answers it.

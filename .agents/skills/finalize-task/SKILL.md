@@ -9,17 +9,16 @@ disable-model-invocation: true
 # Finalize task
 
 Land a task whose every `progress.md` box is checked. Five steps, in order, each a handoff: prune the
-disposable working files, finalize the PR, run the review loop, deploy the demos, report. Why only `spec.md`
-survives — the decomposition is preserved in git history, one commit per ticket — is in
-[`concepts.md`](../../reference/tasks/concepts.md). The developer returns to a PR that is reviewed, green
-and deployed, with the review history on its threads.
+disposable working files, finalize the PR, run the review loop, deploy the demos, report. For why only `spec.md`
+survives, read [Disposability and pruning](../../reference/tasks/concepts.md#disposability-and-pruning). The
+developer returns to a PR that is reviewed, green and deployed, with the review history on its threads.
 
 ## Read first
 
-- [`branches.md`](../../reference/tasks/branches.md#find-the-task) — find the task: its folder and its task
-  repositories.
-- [`project.md`](../../reference/tasks/project.md), and the child's local files as it says. Step 4 takes `## Demo`
-  from `project-local.md`.
+- [Find the task](../../reference/tasks/branches.md#find-the-task): its folder and its task repositories.
+- [`project.md`](../../reference/tasks/project.md), and the child's local parts as
+  [it says](../../reference/tasks/project.md#read-the-childs-local-parts). Step 4 takes `## Demo` from
+  `project-local.md`.
 
 ## A spanning task lands in order
 
@@ -35,33 +34,27 @@ ticket is unfinished — there is nothing to land yet. An `inbox.md` with a sect
 is a stop as well: context the task never absorbed cannot land. Tell the developer to run
 `process-task-inbox`.
 
-Then delete the disposable files, keeping only `spec.md` in the task folder:
+Then delete the disposable files, keeping only `spec.md` in the task folder: every other entry of
+[The tree](../../reference/tasks/structure.md#the-tree), a `review-<tag>.md` included.
 
-- `tickets/` — the whole directory, review files included.
-- `progress.md`.
-- `questions.md`.
-- `inbox.md`, if any outer-loop context reached the task.
-- `review.md` / `review-<tag>.md`, if a task-level review ran in `md` mode.
-
-Commit the deletions on the feature branch as the task's final commit — a plain descriptive subject, the
-repo's `Co-Authored-By` trailer, no `#issue` reference. Pruning **before** the PR is finalized is what lets
-the whole-task review read the spec and the diff without any ticket files.
+Commit the deletions on the task's branch as the task's final commit, written as
+[A commit on a task branch](../../reference/tasks/branches.md#a-commit-on-a-task-branch) says.
 
 **Done when**: the task folder holds `spec.md` alone and the prune commit exists.
 
 ## Step 2 — Finalize the PR
 
-Hand off to the `create-pr` skill in **finalize-draft mode** (Mode B). It pushes, writes the real
-description, and flips the draft to ready, which starts the Checks workflow.
+Hand off to the `create-pr` skill in its
+[finalize-draft mode](../create-pr/SKILL.md#mode-b--finalize-a-draft-into-ready-for-review). Making the draft
+ready starts the Checks workflow.
 
 **Done when**: the PR is ready for review and `HEAD` equals its `headRefOid`.
 
 ## Step 3 — Review loop
 
 Hand off to the `review-loop` skill on the PR, with no reviewer or model
-override unless the developer gave one for this run. The loop reviews, resolves, waits for CI and pushes,
-round by round, and pauses only on a `needs-human` finding — that pause is the loop's, not this skill's:
-answer it as the loop says and let the loop continue.
+override unless the developer gave one for this run. The loop pauses only on a `needs-human` finding — that
+pause is the loop's, not this skill's: answer it as the loop says and let the loop continue.
 
 The loop ends one of two ways, and the way decides step 4:
 
@@ -94,6 +87,6 @@ Then report in the terminal, as clickable Markdown links where there is a url:
 - The demo URLs, one per deployed entry, or that none deployed and why (`none`, no demos in this child, or the
   loop stopped short).
 - Anything left open: `deferred` nits and `answered` human threads on the PR, a loop stop and its reason.
-- The local part line that `project.md` gives, last.
+- [The local part line](../../reference/tasks/project.md#the-local-part-line), last.
 
 **Done when**: the notification is sent and the report is printed.

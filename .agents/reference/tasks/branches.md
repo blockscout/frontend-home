@@ -43,3 +43,9 @@ lead.
 
 When it refuses, nothing is cut. Report what it printed and stop: the developer decides what an existing
 branch is.
+
+## A commit on a task branch
+
+A commit that a task skill makes on a task branch has a plain descriptive subject, the repository's
+`Co-Authored-By` trailer and no `#issue` reference. The pull request's `Resolves #N` already links the issue,
+and a commit that names it spams the issue's timeline.

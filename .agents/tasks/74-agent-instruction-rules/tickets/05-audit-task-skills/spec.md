@@ -29,19 +29,19 @@ This is requirements 12, 15, 17 and 18 of the spec, for the files below.
 How to verify: read `## Needs the developer` in this ticket's `notes.md`, and tell the session which of its
 fixes to make. An empty list confirms the criterion.
 
-- [ ] Every file above was read in full against every statement of `.agents/rules/agent-docs.md`.
-- [ ] No file above breaks a statement of the rule, apart from the fixes listed under
+- [x] Every file above was read in full against every statement of `.agents/rules/agent-docs.md`.
+- [x] No file above breaks a statement of the rule, apart from the fixes listed under
       `## Needs the developer`.
-- [ ] Every reference from a file above to a section of another file is an anchor link. A reference in a
+- [x] Every reference from a file above to a section of another file is an anchor link. A reference in a
       template comment is one too.
-- [ ] No file above defines a glossary term again.
-- [ ] The person in the session is "the developer" in every file above.
-- [ ] A term that more than one file of home's instruction set uses, and that the glossary lacked, has an
+- [x] No file above defines a glossary term again.
+- [x] The person in the session is "the developer" in every file above.
+- [x] A term that more than one file of home's instruction set uses, and that the glossary lacked, has an
       entry there.
-- [ ] This ticket's `notes.md` lists the breaches that were found and fixed, grouped by the statement of the
+- [x] This ticket's `notes.md` lists the breaches that were found and fixed, grouped by the statement of the
       rule.
-- [ ] `pnpm lint:doc-links` and `pnpm lint:cspell` pass in home.
-- [ ] `(human)` Each fix that `notes.md` lists as changing what a skill does is agreed or rejected by the
+- [x] `pnpm lint:doc-links` and `pnpm lint:cspell` pass in home.
+- [x] `(human)` Each fix that `notes.md` lists as changing what a skill does is agreed or rejected by the
       developer, and the agreed ones are made.
 
 ## Details
@@ -64,7 +64,7 @@ fixes to make. An empty list confirms the criterion.
 
 ## Leaf worklist
 
-- [ ] 1 `[agent]` Audit and fix `grill-the-task`, `to-spec` and `to-tickets`
-- [ ] 2 `[agent]` Audit and fix `implement-ticket` and `implement-task`
-- [ ] 3 `[agent]` Audit and fix `process-task-inbox` and `finalize-task`
-- [ ] 4 `[agent]` Write the breaches by statement, and the fixes that need the developer, in `notes.md`
+- [x] 1 `[agent]` Audit and fix `grill-the-task`, `to-spec` and `to-tickets`
+- [x] 2 `[agent]` Audit and fix `implement-ticket` and `implement-task`
+- [x] 3 `[agent]` Audit and fix `process-task-inbox` and `finalize-task`
+- [x] 4 `[agent]` Write the breaches by statement, and the fixes that need the developer, in `notes.md`
