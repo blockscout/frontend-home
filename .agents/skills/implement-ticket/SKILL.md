@@ -7,26 +7,27 @@ disable-model-invocation: true
 
 # Implement ticket
 
-Execute a single **ticket** of a task, on the already-checked-out feature branch. It runs **once per
+Execute a single **ticket** of a task, on the task's branch, already checked out. It runs **once per
 session, for one ticket**: a fresh session picks up the ticket, does it, and either commits it or hands off
-at a human touchpoint.
+at a touchpoint.
 
 ## Invocation
 
-`/implement-ticket <NN>` — the ticket number is **always required**, and the feature branch is assumed
-checked out. In a spanning task that is the branch of the lead and of the ticket's repository.
+`/implement-ticket <NN>` — the ticket number is **always required**, and the task's branch is assumed checked
+out, in the lead and in the ticket's repository.
 
 ## Read first
 
-- [`concepts.md`](../../reference/tasks/concepts.md) and
-  [`structure.md`](../../reference/tasks/structure.md) — the ticket model and the status conventions this
-  skill relies on.
-- [`delegation.md`](../../reference/delegation.md) — what is yours to do, with the child's
-  `delegation-local.md`.
-- [`project.md`](../../reference/tasks/project.md) — how to read a repository's local files. Step 1 says
-  which repository's.
+- [`concepts.md`](../../reference/tasks/concepts.md) and [`structure.md`](../../reference/tasks/structure.md),
+  above all [The ticket model](../../reference/tasks/concepts.md#the-ticket-model) and
+  [Status is derived, never stored](../../reference/tasks/structure.md#status-is-derived-never-stored).
+- [`delegation.md`](../../reference/delegation.md), with the child's `delegation-local.md` — before deciding
+  whether a step is yours or the developer's.
+- [`project.md`](../../reference/tasks/project.md) — before
+  [reading a repository's local parts](../../reference/tasks/project.md#read-the-childs-local-parts). Step 1
+  says which repository's.
 
-**The child is the ticket's repository**, which Step 1 finds. Where a step names the child, its local files,
+**The child is the ticket's repository**, which Step 1 finds. Where a step names the child, its local parts,
 its rules or its checks, take them from that repository. The task folder is read and edited where Step 1
 finds it.
 
@@ -39,8 +40,8 @@ only a `brief.md`, it isn't scoped — tell the developer to scope it with a `to
 `inbox.md` with a section whose status is `pending` is a stop too: tell the developer to run
 `process-task-inbox` first.
 
-**The ticket's repository** is the one on the `ticket:` line. It is the active child until the run ends. Run
-every command of the work there, and read its local files as `project.md` says.
+**The ticket's repository** is the one on the `ticket:` line. Run every command of the work there, and read
+its local parts as [`project.md`](../../reference/tasks/project.md#read-the-childs-local-parts) says.
 
 The `repository:` lines of the lead and of the ticket's repository must both say `ok`. Any other state is a
 stop: report the line.
@@ -57,25 +58,25 @@ and nothing else, and name both commits in the report.
 
 ## Step 2 — Check runnable
 
-Read the ticket's `Blocked by` list — the whole runnable test lives there, so check nothing else. Resolve
-each entry by kind: a `T<NN>` entry must be checked in `progress.md`; a `Q<NN>` entry must be `resolved` in
-`questions.md`. If every entry clears, proceed; otherwise report exactly which blockers are open and stop.
+Read the ticket's `Blocked by` list — the whole runnable test lives there, so check nothing else. If every
+entry has cleared, as [Order](../../reference/tasks/concepts.md#order) says, proceed; otherwise report exactly
+which blockers are open and stop.
 
 ## Step 3 — Execute
 
 Start at the **first unchecked** leaf and work in order, checking each box as it completes — resuming
-after a human touchpoint skips the leaves already checked. Stop at the first **unchecked** `[human]` leaf
+after a touchpoint skips the leaves already checked. Stop at the first **unchecked** `[human]` leaf
 and hand off (Step 5).
 
 **An `[agent]` leaf that names a skill** is done by that skill: open it and follow it, taking the answers to its
 questions from the ticket's **Skill inputs**, under the skill's name.
 
-**A style leaf** (the one linking a Figma node) takes the component to the mockup. Work from the mockup through the Figma MCP: `get_design_context` on the
+**A style leaf** is worked from the mockup through the Figma MCP: `get_design_context` on the
 linked node for structure, values and names, plus `get_screenshot`. Map what you see to the repo's
 components and theme tokens yourself. `## Style leaf` of the child's `SKILL-local.md` says where the child keeps
 the layout questions it has settled.
 
-An icon or other visual asset the mockup shows and the repo lacks is a human touchpoint. Do not
+An icon or other visual asset the mockup shows and the repo lacks is a touchpoint. Do not
 pick a stand-in: leave the leaf unchecked and hand off at it (Step 5), naming the asset.
 
 Every style leaf covers **all breakpoints**: the mobile node when the ticket links one, otherwise the
@@ -109,11 +110,11 @@ if this run started it. A server that was already running is the developer's and
 
 ## Step 5 — Close
 
-Key the close to whether the ticket has any **human touchpoint** — a `[human]` leaf, a `(human)`
-acceptance criterion, a spec deviation, or an asset the repo lacks (Step 3).
+Key the close to whether the ticket has any **touchpoint**. There are four kinds: a `[human]` leaf, a `(human)`
+acceptance criterion, a spec deviation, and an asset the repo lacks (Step 3).
 
-A **spec deviation** is work that goes beyond or against the main `spec.md`: its Functional Requirements,
-Data & API or UI inventory. The developer rules on every one, so it is a touchpoint even on a ticket that
+**A spec deviation is measured against three sections** of the main `spec.md`: its Functional Requirements,
+Data & API and UI inventory. The developer rules on every one, so it is a touchpoint even on a ticket that
 has no other. The ticket's own `spec.md` is yours to edit until it freezes, and a change there is never a
 deviation.
 
@@ -137,9 +138,9 @@ deviation.
     re-invoking the skill.
   - **At a missing asset** → add it to the repo (`## Visual assets` of `project-local.md` says where) and ask the
     session to continue — it resumes the style leaf (Step 3).
-  - **At the `(human)` criteria** → **verify** and **fix** by hand; on a ticket with a style leaf (one
-    linking a Figma node), verify against the linked node at every breakpoint. Then confirm the criteria
-    and ask the session to commit (Step 6).
+  - **At the `(human)` criteria** → **verify** and **fix** by hand; on a ticket with a style leaf, verify
+    against the linked node at every breakpoint. Then confirm the criteria and ask the session to commit
+    (Step 6).
   - **With a spec deviation**, at any of the stops above or as the only touchpoint → **rule** on the
     proposed amendment. For each deviation the hand-off quotes the `spec.md` line as it stands and as you
     would write it, or the new line and where it goes.
@@ -159,20 +160,19 @@ deviation.
   ticket's **How to verify** line. When the ticket has no such line, take the command from `## Running the app` of
   `project-local.md`.
 
-  The stopping turn ends at its bullet, followed by the local part line that `project.md` gives.
+  The stopping turn ends at its bullet, followed by
+  [the local part line](../../reference/tasks/project.md#the-local-part-line).
 
 ## Step 6 — Commit
 
-Tick the box of each `(human)` criterion the developer confirmed.
+Tick the box of each `(human)` criterion the developer confirmed. Write each commit below as
+[A commit on a task branch](../../reference/tasks/branches.md#a-commit-on-a-task-branch) says.
 
 **A ticket in the lead takes one commit.** Check the ticket's box in `progress.md`, then **commit** the entire body of work — the box tick folded
 into the commit so the worktree is clean after, except an `inbox.md` written mid-run, which stays
-uncommitted for `process-task-inbox`. A plain descriptive subject, the repo's `Co-Authored-By`
-trailer, and **no** `#issue` reference (the PR's `Resolves #N` already links it; a commit that names the
-issue spams its timeline).
+uncommitted for `process-task-inbox`.
 
-**A ticket outside the lead takes two commits**, in this order. Each has a subject, a trailer and no issue
-reference as above, with the trailer of its own repository.
+**A ticket outside the lead takes two commits**, in this order, each with the trailer of its own repository.
 
 1. **The work commit**, in the ticket's repository: everything the ticket changed there. Its tree is clean
    after.
@@ -181,4 +181,4 @@ reference as above, with the trailer of its own repository.
    file, a confirmed spec deviation and the ticket's notes. Its subject names the ticket. The lead's tree is
    clean after, except an `inbox.md`.
 
-End the run's last message with the local part line that `project.md` gives.
+End the run's last message with [the local part line](../../reference/tasks/project.md#the-local-part-line).

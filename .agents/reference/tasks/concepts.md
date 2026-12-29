@@ -1,53 +1,25 @@
 # Task concepts
 
-The semantics of the workflow: what the words mean, what the ticket model is, and the three rules that make
-the whole thing hold together — write-once, freeze-on-land, prune-on-land. The skills carry the steps;
-this file carries the meaning they act on. Layout and file ownership live in
-[`structure.md`](structure.md).
-
-## Vocabulary
-
-- **Spec** — the task's durable statement of intent. It is a handoff artifact describing a multi-session piece
-  of work — what's being built, not how each session does its share.
-- **Ticket** — one vertical slice of the task, scoped to a single fresh context window (the ticket model,
-  below). Tickets are the unit of implementation and of a commit.
-- **Leaf** — one step inside a ticket, worth one project skill. A **project skill** is a skill of the child
-  that does one kind of step, such as scaffolding a page. The hierarchy is **spec → ticket → leaf**.
-- **Progress** — the task's checkbox list, one box per ticket. The only place ticket-completion state is
-  stored; `progress.md`.
-- **Questions** — every open question the task raised, each with a stable id (`Q01`), its owner, Slack
-  permalink, status, and answer once it lands; `questions.md`. A ticket that a question gates names that id
-  in its `Blocked by`.
-- **Inbox** — decisions about the task made in the **outer loop**: the part of the work no session sees,
-  where the team meets, chats and writes docs. Each source is one section of `inbox.md`, `pending` until
-  `process-task-inbox` folds it into the questions, the spec and the tickets. A pending section blocks
-  `to-tickets`, `implement-ticket`, `implement-task` and `finalize-task`: the task does not move on context
-  it has not read.
-- **User** — whoever the change serves. For a tool or an agent setup, that is a developer or an agent.
-- **Brief** — the marker of a **deferred** ticket: a ticket folder with a `brief.md` and no `spec.md`,
-  because the ticket can't be scoped until something happens first (a prototype, a spike, an answer nobody
-  has yet).
-- **Spanning task** — a task whose work is in more than one repository, among home and its children.
-- **Lead** — the repository of the task's issue. It holds the task folder.
-- **Task repository** — the lead, or any other repository the task changes.
-- **Land order** — the order in which the pull requests of a spanning task merge.
+The semantics of the workflow: what the ticket model is, and the three rules that make the whole thing hold
+together — write-once, freeze-on-land, prune-on-land. The skills carry the steps; this file carries the
+meaning they act on. For where a file is and who writes it, read [`structure.md`](structure.md).
 
 ## The ticket model
 
-A **ticket is a vertical slice**: a narrow but complete path through every layer it touches, verifiable on
-its own once it lands. Three hard bounds make it the unit everything keys off:
+The hierarchy is **spec → ticket → leaf**. Three hard bounds make the ticket the unit everything keys off:
 
 - It **fits in one fresh context window** — the sizing test the breakdown is quizzed against in `to-tickets`.
 - It is **in one repository**: the task repository the ticket names, or the lead when it names none.
 - It is **one commit** there, made when the ticket is fully implemented.
 
+Whether a ticket is done is stored in one place: its box in `progress.md`.
+
 A ticket outside the lead is done when two commits exist: its work in its own repository, and after it a
 commit in the lead that ticks its box in `progress.md` and the boxes in its ticket file.
 
-Inside a ticket, the **leaves** are the actual steps, and they run *along* layers — one project skill each
-(declare the endpoint, then scaffold the page, then the styling). The two levels cut in different directions on
-purpose; [`../../adr/0005-layer-shaped-ticket-leaves.md`](../../adr/0005-layer-shaped-ticket-leaves.md) holds
-the reasoning.
+Inside a ticket, the **leaves** run *along* layers (declare the endpoint, then scaffold the page, then the
+styling). The two levels cut in different directions on purpose. Before changing either cut, read
+[`../../adr/0005-layer-shaped-ticket-leaves.md`](../../adr/0005-layer-shaped-ticket-leaves.md).
 
 Tickets can block or be blocked by sibling tickets, so the order of work falls out of their dependency graph
 rather than a linear plan.
@@ -60,7 +32,7 @@ written explicitly, because `implement-ticket` reads the tag as its state machin
 
 UI work follows the rule:
 - an optional leaf per project skill that scaffolds, before the style leaf
-- a style leaf per linked Figma node that takes it to the mockup and links the exact node.
+- a style leaf per linked Figma node, which links the exact node.
 
 A leaf's checkbox is **progress state**: a ticket has no commit until it finishes, so the boxes are the
 only durable record of how far it has got inside the ticket. They mark which leaves are done, never what
@@ -95,11 +67,11 @@ works the **frontier** — any ticket whose `Blocked by` entries have all cleare
 
 ### Deferred tickets
 
-A ticket that can't be scoped until something happens first gets a `brief.md` in its folder and **no**
-`spec.md`. That absence is the only marker; nothing labels the task as a whole. A just-in-time `to-tickets`
-run scopes it later, against the by-then-current code — writing its `spec.md` (or a fresh `brief.md` if it
-still can't be scoped), and whatever else the spike revealed is **appended as new sibling tickets**, with
-`Blocked by` edges retargeted to match. The structure stays flat — a ticket never contains tickets.
+A deferred ticket gets a `brief.md` in its folder and **no** `spec.md`. That absence is the only marker;
+nothing labels the task as a whole. A just-in-time `to-tickets` run scopes it later, against the by-then-current code — writing its
+`spec.md` (or a fresh `brief.md` if it still can't be scoped), and whatever else the spike revealed is
+**appended as new sibling tickets**, with `Blocked by` edges retargeted to match. The structure stays flat — a
+ticket never contains tickets.
 
 ## Write-once, freeze-on-land, prune-on-land
 
@@ -108,14 +80,19 @@ Three rules keep the artifacts a *final statement of intent*, never a log of how
 ### The spec is write-once
 
 `to-spec` runs **once** per task; there is no update or merge mode. The spec body — Functional Requirements,
-Data & API, UI inventory — is **immutable**. The mutable artifacts are `progress.md` checkboxes,
-`questions.md`, `inbox.md`, and — each until it freezes — the ticket specs, their leaf checkboxes included. A rare
-genuine requirement change is a plain in-place edit: no superseding history, no
-changelog. The spec is always the *final* statement, never a record of iterations.
+Data & API, UI inventory — is **immutable**. For which other files stay mutable, read
+[File ownership](structure.md#file-ownership). A rare genuine requirement change is a plain in-place edit: no
+superseding history, no changelog. The spec is always the *final* statement, never a record of iterations.
 
 A colleague's answer never mutates the spec into a history file. Fold the answer into `questions.md`, and
 realise the change as a **new ticket** — or, if the affected ticket is not implemented yet, an edit to that
 ticket. Not a rewrite of the spec.
+
+### The inbox gate
+
+Each source of the outer loop is one section of `inbox.md`, `pending` until `process-task-inbox` folds it into
+the questions, the spec and the tickets. A pending section blocks every skill that breaks the task into
+tickets, implements it or lands it: the task does not move on context it has not read.
 
 ### A ticket freezes when fully implemented
 
@@ -127,7 +104,7 @@ acceptance-criteria boxes is not an edit: `implement-ticket` ticks them until th
 ### Functional Requirements are the acceptance contract
 
 The spec's **Functional Requirements** are written as verifiable, feature-level statements, and they are
-what the **whole-task review** checks at land time (`review-changes` reads the spec plus the diff). This is
+what the **whole-task review** checks. This is
 why per-ticket acceptance criteria don't need to survive the ticket: the FR carry the contract for the task
 as a whole.
 
@@ -136,8 +113,7 @@ as a whole.
 At land, `finalize-task` prunes `tickets/`, `progress.md`, `questions.md`, `inbox.md` and any review file — **only
 `spec.md` survives** in the tree. The decomposition is preserved in git history (one commit per ticket), so
 nothing is lost: precedent to browse is the accumulated specs; decomposition precedent is git history.
-Pruning runs **before** the whole-task `review-changes` pass, which reads the spec and the diff and posts to
-the PR, so it needs no ticket files. A mid-ticket review in `md` mode is disposable for the same reason:
+Pruning runs **before** the whole-task review, which needs no ticket files. A mid-ticket review in `md` mode is disposable for the same reason:
 its findings were resolved before the ticket was committed, and the diff is the record.
 
 ## What the spec holds, and what it doesn't

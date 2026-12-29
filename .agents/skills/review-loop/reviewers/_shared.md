@@ -5,9 +5,8 @@ directory gives its own invocation, flags and failure signals, and is run and de
 
 ## Background run and polling
 
-The run exceeds the foreground command cap, so launch it as **one Bash call with `run_in_background: true`**
-(the Claude Code flag `release` uses for the same kind of long command), with stdout and the exit code
-captured to the scratchpad. The **30-minute deadline** is the script's own: macOS ships no `timeout` and a
+The run exceeds the foreground command cap, so launch it as **one Bash call with `run_in_background: true`**,
+with stdout and the exit code captured to the scratchpad. The **30-minute deadline** is the script's own: macOS ships no `timeout` and a
 reviewer CLI has no wall-clock limit to rely on, so a shell watchdog kills the run and records exit `124`
 itself — the same code `timeout` would give.
 
@@ -26,8 +25,8 @@ bash .agents/skills/review-loop/reviewers/run-reviewer.sh <round> <scratchpad> <
 
 It leaves `review-<round>.json` (stdout), `.err`, `.exit` and, on a timeout, `.timeout` in the scratchpad.
 
-`<invocation>` is the command from the reviewer file's Invocation section, filled in per the rules under it
-and these two, which hold for every provider:
+`<invocation>` is the command the reviewer file gives, filled in per the rules it gives with the command and
+these two, which hold for every provider:
 
 - `--child <child>` on every run, the child the loop settled. A headless run has nobody to ask for it.
 - `--round follow-up` on every round after the first; the first round passes no `--round`. This script is
@@ -37,19 +36,17 @@ The script first clears what an earlier run left under the same names: a retry o
 another loop in the same session, would otherwise find a stale exit file and read it as its own.
 
 Record the start time first (`date -u +%FT%TZ`); [Deciding the run](#deciding-the-run) compares against it.
-The background call reports back when the script exits; until then, poll for the exit file and edit nothing
-in the child's tree.
+The background call reports back when the script exits; until then, poll for the exit file.
 
 ## Deciding the run
 
-Every provider is decided by this one table. The reviewer file's **Failure signals** section supplies the
-two provider-specific terms the table uses: what a **transport failure** looks like in that CLI's result,
-and any **provider stop**.
+Every provider is decided by this one table. The reviewer file supplies the two provider-specific terms the
+table uses: what a **transport failure** looks like in that CLI's result, and any **provider stop**.
 
 First check the PR, from the child's directory, for a review posted since the start time whose body ends in
-`— Reviewed by <name> …` (the `reviews` endpoint in
-[`../../review-changes/gh-commands.md`](../../review-changes/gh-commands.md)). Then read the exit code and
-the result as the reviewer file says.
+`— Reviewed by <name> …` (the `reviews` endpoint of
+[Gather](../../review-changes/gh-commands.md#gather-resolve-review)). Then read the exit code and the result
+as the reviewer file says.
 
 | Observation | Meaning | Action |
 | --- | --- | --- |

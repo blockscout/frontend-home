@@ -2,6 +2,8 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { withoutFences } from './strip';
+
 // A repository cloned inside the one being checked: one of home's children.
 export interface Child {
   readonly root: string;
@@ -73,18 +75,17 @@ export function nearby(realDir: string, target: string): boolean {
   return parent !== '.' && !target.endsWith('/') && existsSync(path.resolve(realDir, parent));
 }
 
-// GitHub's heading slug.
+// The reference implementation of GitHub's heading anchor - https://github.com/Flet/github-slugger
 export const slugify = (heading: string): string => heading
-  .toLowerCase()
-  .replace(/`/g, '')
-  .replace(/[^\w\s-]/g, '')
   .trim()
-  .replace(/\s+/g, '-');
+  .toLowerCase()
+  .replace(/[^\p{Alphabetic}\p{M}\p{Nd}\p{Pc}\- ]/gu, '')
+  .replace(/ /g, '-');
 
 export async function headingSlugs(absPath: string): Promise<Set<string>> {
   const body = await readFile(absPath, 'utf8');
   return new Set(
-    body.split('\n')
+    withoutFences(body)
       .filter((line) => /^#{1,6}\s/.test(line))
       .map((line) => slugify(line.replace(/^#{1,6}\s+/, ''))),
   );

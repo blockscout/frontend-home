@@ -8,8 +8,24 @@ Every agent document in home has one source here. Claude Code and Cursor reach i
 | `rules/*.md` | Rules, scoped to file patterns | `.claude/rules/`, and one `.cursor/rules/<name>.mdc` per rule |
 | `skills/*/SKILL.md` | Workflows loaded on invocation | `.claude/skills/` |
 | `skills/<name>` symlinks | The children's skills, one link per skill | `.claude/skills/`, as home's own |
-| `reference/*.md` | Documents read on demand: the team roster, the Slack rules, the contract for a run by Honk, the delegation boundary | A pointer from `AGENTS.md` or a skill. `.claude/reference` links here, so that a relative link in a skill resolves from `.claude/skills/` too |
-| `reference/tasks/*.md` | The task workflow: its lifecycle, its concepts, the layout of a task folder, its branches, the facts a child gives | The task skills |
+| `reference/*.md` | Documents read on demand | A pointer from `AGENTS.md` or a skill. `.claude/reference` links here, so that a relative link in a skill resolves from `.claude/skills/` too |
+| `reference/tasks/*.md` | The documents of the task workflow | The task skills |
+
+## Layer scopes
+
+Each layer holds one kind of fact. A fact goes in the layer that holds its kind.
+
+| Layer | Holds | Must not hold |
+|---|---|---|
+| The always-loaded instructions, `AGENTS.md` | What a session needs before it knows its work: which repository a request is about, and one pointer per document that only some sessions open | A procedure, a definition, or a fact that only some sessions need. Every session pays for each line |
+| The glossary, `rules/glossary.md` | One sentence per term that more than one file uses, with a link to the section that holds the rules for the term | A rule for a term. A term that one file uses, which that file defines |
+| A rule, `rules/*.md` | How the files that match its patterns are written | A step of a workflow. A fact that a session needs while it reads no matching file |
+| The concept document, `reference/tasks/concepts.md` | What the parts of the task workflow mean, and the rules that follow from that model | Where a file is and who writes it. A step of a skill |
+| The layout document, `reference/tasks/structure.md` | Where each file of a task is, who writes it and how mutable it is | What a file means. A step of a skill |
+| A shared procedure or script, in `reference/` or in home's `scripts/` | The steps or the contract that more than one skill uses, written once | A step that one skill takes. What one caller adds to the procedure |
+| A skill, `skills/<name>/` | Its own steps in order, and the facts that it alone needs | A fact that another file needs too: a definition, a contract, a procedure that another skill also runs |
+
+A local rule or a local part is in the layer of the home file it adds to.
 
 ## The rules contract
 
@@ -35,14 +51,15 @@ Keep `paths` and `globs` in step by hand. Nothing warns when they drift.
   ln -s "../../.agents/rules/<name>.md" ".cursor/rules/<name>.mdc"
   ```
 
-- **A rule with no `paths` loads at launch, in every session.** A document meant to be read on demand sits
-  in `reference/`, with a pointer to it from `AGENTS.md` or a skill.
+- **A rule with no `paths` loads at launch, in every session.** For Cursor it has no `globs` either, and
+  `alwaysApply: true`. The glossary, `rules/glossary.md`, is the one such rule. A document meant to be read on
+  demand sits in `reference/`, with a pointer to it from `AGENTS.md` or a skill.
 
 ## Local rules in a child
 
-A **local rule** holds what one child adds to a home rule or does differently: its commands, its file
-names, its exceptions. For home rule `<name>` it is the child's `.agents/rules/<name>-local.md`, with the
-same `paths` and `globs`. On a matching read a home session loads the home rule and the local rule.
+For home rule `<name>`, the local rule is the child's `.agents/rules/<name>-local.md`, with the same `paths`
+and `globs`. It holds the child's commands, its file names and its exceptions. On a matching read a home
+session loads the home rule and the local rule.
 
 - **The home rule names the local rule in its opening lines**, and says the child's rule wins where the two
   disagree. A home rule names no other file of a child.
@@ -58,16 +75,17 @@ same `paths` and `globs`. On a matching read a home session loads the home rule 
 
 ## Local parts of a skill in a child
 
-A **local part** holds what one child adds to a file of a home skill: its commands, its documents, the
-procedures of its own gates. For the file `<file>.md` of home skill `<name>` it is the child's
-`.agents/skills/<name>/<file>-local.md`. A child has one only for a file it adds something to.
+For the file `<file>.md` of home skill `<name>`, the local part is the child's
+`.agents/skills/<name>/<file>-local.md`. It holds the child's commands, its documents and the procedures of
+its own gates. A child has one only for a file it adds something to.
 
 Nothing loads a local part. A local rule loads when a matching file is read; a local part is read only
 because the home file sends the reader to it.
 
 - **The home file names its local part where it is read**, with "when the child has one", and says what
-  happens without it. A skill may say both once for all its reads, before the first one. The task skills do it by
-  reading `reference/tasks/project.md` at their start.
+  happens without it. A skill may say both once for all its reads, before the first one. The task skills do it
+  when they [read the child's local parts](reference/tasks/project.md#read-the-childs-local-parts) at their
+  start.
 - **A local part adds and never replaces.** It has no "the child wins" clause. Three shapes:
 
   | Shape | The home file | The local part |
@@ -86,7 +104,7 @@ because the home file sends the reader to it.
   report names it. The home file states the exception when a mode cannot run without a section.
 - **Home has no local part.** It would sit beside the home files it adds to, and a file missing in a child would
   resolve to it from the home root. A skill that takes home as its repository treats it as a child with none.
-  What the task and review skills need to know about home is in `reference/tasks/project-home.md`.
+  A task skill or a review skill reads `reference/tasks/project-home.md` in their place.
 - **A local part is the child's own.** Edit it in the child.
 
 ## Reference documents
@@ -98,9 +116,10 @@ sends the reader there.
 - **A child adds to one in a local part at the same path**, `.agents/reference/<path>/<file>-local.md`. It follows
   the rules for a local part of a skill: it adds and never replaces, the home document or the skill that needs it
   names it, and a child without one never stops a run.
-- **A child's file names it by name**, as "home's `TEAM.md`". A path out of the child fails the child's
-  `doc-links` run, and home's run judges a child's file against the child's files only. Nothing checks the
-  name, so a rename here takes a search of every child.
+- **A child's file names it by name**, as "home's `TEAM.md`": the
+  [one exception](rules/agent-docs.md#the-one-exception-a-childs-file-names-a-home-document) to linking. Home's
+  `doc-links` run judges a child's file against the child's files only, and nothing checks the name. A rename
+  here takes a search of every child.
 
 ## Child skills
 

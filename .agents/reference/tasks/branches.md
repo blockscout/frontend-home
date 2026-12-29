@@ -10,8 +10,8 @@ A task has one branch in each task repository, named after the issue:
 `<lead>` is the lead's repository name: the child's name in home's `children.txt`, or `frontend-home` for home.
 A branch of any other name names no task.
 
-Home's `scripts/task.sh` reads these names and makes them. Run it at the session's root. Its header has every
-option, every line it prints and every refusal.
+Home's `scripts/task.sh` reads these names and makes them. Run it at the session's root. For an option, a printed
+line or a refusal that this file does not name, read its header.
 
 ## Find the task
 
@@ -43,3 +43,9 @@ lead.
 
 When it refuses, nothing is cut. Report what it printed and stop: the developer decides what an existing
 branch is.
+
+## A commit on a task branch
+
+A commit that a task skill makes on a task branch has a plain descriptive subject, the repository's
+`Co-Authored-By` trailer and no `#issue` reference. The pull request's `Resolves #N` already links the issue,
+and a commit that names it spams the issue's timeline.

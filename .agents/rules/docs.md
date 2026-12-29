@@ -75,7 +75,7 @@ A `behavior` function with no co-located spec reads 0% coverage. Simplifying it 
 ```
 
 If it fails the test, it belongs in the code as a name, a structure change, or (rarely) a comment.
-See `./code-quality.md` for when a comment is allowed.
+For when a comment is allowed, read [Comments](./code-quality.md#comments).
 
 ## Keep it maintainable
 

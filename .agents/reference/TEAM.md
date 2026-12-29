@@ -13,7 +13,8 @@ Slack IDs are stored so addressing is deterministic (no runtime name lookup). Th
 identifiers, **not credentials** — knowing one grants no access. To find your own member ID in Slack:
 your profile → **⋯ More** → **Copy member ID**. Do not add emails to this file.
 
-How to turn an ID into a mention, a DM target, or a permalink: `./slack-message.md` → Addressing.
+Before turning an ID into a mention, a DM target, or a permalink, read
+[Addressing](./slack-message.md#addressing).
 
 ## Product managers
 

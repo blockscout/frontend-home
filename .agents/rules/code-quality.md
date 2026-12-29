@@ -8,9 +8,8 @@ alwaysApply: false
 # Code Quality
 
 This rule holds the code conventions that are true in any repository and that the linters do not check.
-What the active child adds to it or does differently is in the child's
-`.agents/rules/code-quality-local.md`, when it has one, and the child's rule wins where the two disagree.
-The child's lint commands and quality gates are there too.
+The active child's local rule is `.agents/rules/code-quality-local.md`, when it has one, and it wins where the
+two disagree. The child's lint commands and quality gates are there too.
 
 ## Code Style and Structure
 
@@ -144,7 +143,7 @@ Do not write JSDoc (`/** */`). The one exception is a single-line `/** @type …
 
 #### Why-comments
 
-A why-comment explains *why* the obvious code is wrong — a quirk, workaround, or invariant git cannot show — optionally with a link to the issue. Required mechanical comments (`eslint-disable`, unavoidable double-cast) still explain *why*, in their own sections.
+A why-comment explains *why* the obvious code is wrong — a quirk, workaround, or invariant git cannot show — optionally with a link to the issue. Required mechanical comments still explain *why*: the [`eslint-disable` comment](#eslint-disable-comments) and the [unavoidable double cast](./typescript.md#type-assertions-and-satisfies).
 
 ```ts
 // BAD — narrates the change and restates the next line

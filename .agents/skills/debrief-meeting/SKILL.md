@@ -43,9 +43,8 @@ No match in seven days is a stop: say so and end.
 
 ## 2. Match topics to children
 
-A **topic** is one subject the meeting settled, asked for, or reported broken. [`products.md`](products.md)
-lists the products the meetings cover, how the team names each in speech, and the child that holds its code.
-Match each topic to one row. A codename you do not know resolves through the `.agents/GLOSSARY.md` of a
+A **topic** is one subject the meeting settled, asked for, or reported broken. Match each topic to one row of
+[`products.md`](products.md). A codename you do not know resolves through the `.agents/GLOSSARY.md` of a
 child that has one.
 
 A row's child is a **target** when both hold:
@@ -82,15 +81,16 @@ A command that fails stops the run: say so and end, because every topic of that 
 issue" and step 5 would file duplicates. An empty list is a real zero.
 
 Match each kept topic to one issue of its child by meaning, or to none. The matched issue's PR, if any, is
-the one whose head branch is `issue-<n>`; classify on it:
+the one whose head is the branch that [Task branches](../../reference/tasks/branches.md#task-branches) gives
+the lead for the issue. Classify on it:
 
-- **WIP** when the PR is open and a checkout of the child, the main clone's included, is on `issue-<n>`.
-  Target: that checkout's `.agents/tasks/<n>-<slug>/inbox.md`.
+- **WIP** when the PR is open and a checkout of the child, the main clone's included, is on that branch.
+  Target: the `inbox.md` of the issue's task folder in that checkout.
 - **Not WIP** when the issue has no PR. Target: an issue comment, or a body edit when the decision
   contradicts what the body says.
 - **Landed** when the PR is merged. The issue is closed history: a follow-up becomes a new-issue candidate,
   nothing is written to the folder.
-- **Skip** when the PR is open and no checkout is on `issue-<n>`: say so in the report.
+- **Skip** when the PR is open and no checkout is on that branch: say so in the report.
 
 A topic matching no issue is a **new-issue candidate** when the transcript carries an ask or a bug for it.
 A topic that matches an open PR with no issue, or matches nothing and carries no ask, is **excluded**.
@@ -114,8 +114,8 @@ on from the table. The summary carries every action point step 2 noted for a kep
 Wait for the developer. They answer by row number: edit a row, flip `comment` to `edit body`, drop a
 candidate, rescue an excluded topic. **This is the run's one gate**: the approval covers every write in
 step 5, issue creation and the Slack send included. The Slack message is composed from the approved rows
-through a fixed template, so it is sent without a draft round; this sentence is the explicit exception the
-Slack rule in [`AGENTS.md`](../../AGENTS.md) asks a skill to name.
+through a fixed template, so it is sent without a draft round; this sentence is the explicit exception that
+[the Slack rule](../../AGENTS.md#slack-messages-people-and-channels) asks a skill to name.
 
 **Done when:** the developer has approved every row.
 
@@ -123,32 +123,29 @@ Slack rule in [`AGENTS.md`](../../AGENTS.md) asks a skill to name.
 
 In this order, so the Slack message can link what the earlier writes produced:
 
-1. **Inbox sections.** Per WIP target, append a section from
-   [`inbox-section-template.md`](../process-task-inbox/inbox-section-template.md) to
-   `<checkout>/.agents/tasks/<n>-<slug>/inbox.md`.
-   When the file is absent, create it with the template's file header first. Leave the file uncommitted:
-   the session that resumes the task commits it with its folding. A checkout with uncommitted changes is
-   mid-ticket; write anyway and name it in the report.
+1. **Inbox sections.** Per WIP target, write a section into its `inbox.md` as
+   [`inbox-section-template.md`](../process-task-inbox/inbox-section-template.md) says. Leave the file
+   uncommitted ([File ownership](../../reference/tasks/structure.md#file-ownership)). A checkout with
+   uncommitted changes is mid-ticket; write anyway and name it in the report.
 2. **Issue comments and body edits.** `gh issue comment <n> --repo <owner>/<name> --body-file <path>`. For
    an approved body edit, `gh issue edit <n> --repo <owner>/<name> --body-file <path>` replaces the whole
    body: read the current one (`gh issue view <n> --repo <owner>/<name> --json body`), change only the
    sentences the decision contradicts, and pass the full text in that file. English, with the Public-safe
-   rule from the `create-issue` skill in force. A comment opens with "Decisions from the team sync on
-   <date>:" followed by the decisions as bullets.
+   rule of [`create-issue`](../create-issue/SKILL.md#step-3--draft) in force. A comment opens with
+   "Decisions from the team sync on <date>:" followed by the decisions as bullets.
 3. **New issues.** Run the `create-issue` skill once per approved `create issue` row, in sequence. Its
    source is the row alone, the title and opening sentences. It is told that the topic is picked, the title
-   is given and the repository is the row's child's, so its Step 2 round, its own title draft and its
+   is given and the repository is the row's child's, so
+   [its round on the topic](../create-issue/SKILL.md#step-2--pick-the-topic), its own title draft and its
    choice of repository are already settled. It writes the rest of the body and creates the issue.
 4. **Slack.** Compose the message from [`slack-template.md`](slack-template.md) out of the approved rows,
    with the links from 2 and 3 and names resolved to IDs through [`TEAM.md`](../../reference/TEAM.md), and
-   send it to the frontend channel with `slack_send_message`. Language and link rules are in
-   [`slack-message.md`](../../reference/slack-message.md). When the send fails, keep the composed text for
-   the report so the developer can post it by hand.
+   send it to the frontend channel with `slack_send_message`. Write its language and its links as
+   [`slack-message.md`](../../reference/slack-message.md) says. When the send fails, keep the composed text
+   for the report so the developer can post it by hand.
 
 **Done when:** every row of the plan has its write made, or a named failure.
 
 ## 6. Report
 
-Print the report from [`report-template.md`](report-template.md): per topic the child, the target and the
-decision, the writes with their paths and links, the new issues, the skipped and excluded topics, and every
-failed write with its reason. The skill is done.
+Print the report from [`report-template.md`](report-template.md). The skill is done.

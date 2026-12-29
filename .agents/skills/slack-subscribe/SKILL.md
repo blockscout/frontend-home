@@ -43,7 +43,7 @@ Once every thread is registered, **end the turn** — once. Nothing else to laun
 
 Act on it per the skill that subscribed, then end the turn again; the other registered threads stay registered. Read the full thread with `slack_read_thread` when the forwarded text is not enough.
 
-**Leave state findable.** If this session is gone when a reply lands, Honk resumes it headless — see [`honk.md`](../../reference/honk.md) → Resume for what the transcript must carry before stopping.
+**Leave state findable.** If this session is gone when a reply lands, Honk resumes it headless. Before stopping, read [Resume](../../reference/honk.md#resume).
 
 **Done when:** a `SUBSCRIBED` line is printed per thread and the turn has ended.
 

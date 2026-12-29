@@ -7,30 +7,25 @@
 | Blocked by | <blockers that must clear first, or "none": `T<NN>` for a ticket, `Q<NN>` for a question> |
 
 <!-- The `Repository` row is ONLY in a spanning task. There every ticket carries it, a ticket in the lead
-too. In a task in one repository, delete the row. A ticket without the row is in the lead. "The child" in the
-comments below is the ticket's repository.
+too. In a task in one repository, delete the row. "The child" in the comments below is the ticket's
+repository.
 
-`Blocked by` is the ticket's whole runnable test — `implement-ticket` reads it and nothing else. A
-`T<NN>` clears when its box is checked in `progress.md`; a `Q<NN>` clears when it is `resolved` in
-`questions.md`. People rows are inherited from the parent spec; add one here only to override it. A ticket
-that hasn't been scoped yet has NO `spec.md` — only a `brief.md` in its folder, which a just-in-time
-`to-tickets` run turns into this file. Open questions themselves live in the task's
-`questions.md`; list here only the ids of the ones that gate this ticket. -->
+Write `Blocked by` as [Order](../../reference/tasks/concepts.md#order) says. People rows are inherited from the
+parent spec; add one here only to override it. Open questions themselves live in the task's `questions.md`;
+list here only the ids of the ones that gate this ticket. -->
 
 ## What to build
 
 <!-- The end-to-end behaviour this ticket makes work, from the user's perspective — a paragraph, not a
-layer-by-layer plan. What makes a well-formed ticket, and the bounds it satisfies: "The ticket model" in
-home's `concepts.md`. -->
+layer-by-layer plan. Keep it within the bounds of
+[The ticket model](../../reference/tasks/concepts.md#the-ticket-model). -->
 
 ## Acceptance criteria
 
-<!-- What must be true when this ticket is done — the gate for `implement-ticket`, not the whole-task review
-(that reads the spec's Functional Requirements). A `(human)` criterion is one only a person looking at the
-running product can judge, and having one is what makes `implement-ticket` pause before it commits. Which
-criteria earn `(human)` is defined in "The ticket model" in home's `concepts.md`. Drop the "How to
+<!-- What must be true when this ticket is done. For what the criteria gate and which ones earn `(human)`,
+read [Acceptance criteria](../../reference/tasks/concepts.md#acceptance-criteria). Drop the "How to
 verify" line when nothing is `(human)`. Its command comes from `## Running the app` of the child's
-`project-local.md`; without that section, say in words how a person checks the result. -->
+`project-local.md`; without that section, say in words how the developer checks the result. -->
 
 How to verify: `<command that starts the app>`, open <route>
 
@@ -42,15 +37,14 @@ How to verify: `<command that starts the app>`, open <route>
 
 <!-- OPTIONAL — only what this ticket needs beyond the main spec's Data & API and UI inventory: the
 endpoint and API resource it touches, the Figma node for its screen, a deliberate deviation and
-its reason. Point at existing code by symbol name, never by transcribing its values or line numbers. Delete
-the section when the main spec already carries everything. -->
+its reason. Point at existing code as
+[What the spec holds, and what it doesn't](../../reference/tasks/concepts.md#what-the-spec-holds-and-what-it-doesnt)
+says. Delete the section when the main spec already carries everything. -->
 
 ## Skill inputs
 
-<!-- OPTIONAL — The answers each executor skill's interview needs, grouped by skill, collected by `to-tickets` against
-the spec so `implement-ticket` runs uninterrupted. One sub-heading per skill a leaf below invokes; under it,
-that skill's user-facing questions with their answers. Where the spec has a genuine gap, `to-tickets` asks
-the developer and records the answer here. -->
+<!-- OPTIONAL — One sub-heading per project skill a leaf below runs. Under it, the questions that skill asks
+the developer, each with the answer this run collected for it. -->
 
 ### `<skill-name>`
 
@@ -58,19 +52,14 @@ the developer and records the answer here. -->
 
 ## Leaf worklist
 
-<!-- The actual steps, each one project skill's worth of work. Leaves run along layers (resource, then page,
-then styling) while the ticket cuts across them.
-
-Tag every leaf `[agent]` or `[human]` — explicitly, never implied; `implement-ticket` reads the tags as its
-state machine. UI work follows the leaf rule in "Leaves" in home's `concepts.md` — so a new page is
-scaffold → style, while a change to an existing component is the style leaf alone. A visual test is a leaf only
-where the child's local part of `to-tickets` says so. A leaf names the skill it runs; its answers live in Skill
-inputs above, not inline here.
+<!-- The leaves, each tagged and ordered as [Leaves](../../reference/tasks/concepts.md#leaves) says: a new page
+is scaffold → style, while a change to an existing component is the style leaf alone. A visual test is a leaf
+only where the child's local part of `to-tickets` says so. A leaf names the skill it runs; its answers live in
+Skill inputs above, not inline here.
 
 The style leaf links the Figma node (and the mobile node, when the spec has one). The ticket then carries the mandatory `(human)` criterion above.
 
-A leaf's checkbox is PROGRESS STATE — how far the ticket has got, since it has no commit yet. It is never
-a changelog: one line at most, and durable decisions get folded into the sections above instead. -->
+A leaf is one line at most. A durable decision goes into the sections above. -->
 
 - [ ] 1 `[agent]` <title> — skill: `<skill-name>`
 - [ ] 2 `[agent]` <title>

@@ -21,7 +21,7 @@ The script is home's `.agents/skills/slack-file/scripts/slack-file`. The command
 2. Keychain has the service, metadata only: `security find-generic-password -s slack-files-token` (no `-w`).
 3. `jq` and `curl` are on `PATH`.
 
-If 2 fails: give the user **Setup** below and stop. Do not store the token yourself.
+If 2 fails: give the developer [Setup](#setup) and stop. Do not store the token yourself.
 
 The sandbox cannot read the Keychain or reach `slack.com` — run the script with those allowed.
 
@@ -43,7 +43,7 @@ Upload — `slack_send_message` is text-only; this posts the files. Prints the n
 .agents/skills/slack-file/scripts/slack-file up -c CHANNEL_ID [-t THREAD_TS] [-m COMMENT] FILE [FILE ...]
 ```
 
-If the command fails: ask the user to paste or upload each file. Stop if they decline.
+If the command fails: ask the developer to paste or upload each file. Stop if they decline.
 
 **Done when:** every requested file is a local path (download) or a printed file ID (upload), or the run has stopped.
 
@@ -51,7 +51,7 @@ If the command fails: ask the user to paste or upload each file. Stop if they de
 
 A Slack app with `files:read` (and `files:write` to upload). The Blockscout workspace: [Files Reader](https://blockscout.slack.com/marketplace/A0BMY22GBQR-files-reader).
 
-Then the user stores the token themselves:
+Then the developer stores the token themselves:
 
 ```bash
 security add-generic-password -a "$USER" -s slack-files-token

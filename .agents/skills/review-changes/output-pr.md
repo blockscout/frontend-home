@@ -1,7 +1,7 @@
 # Publishing to a PR
 
 `pr` mode. The PR is the record: findings are inline review comments, and a thread stays open until this
-reviewer closes it. Commands and the all-or-nothing 422 hazard: [`gh-commands.md`](gh-commands.md).
+reviewer closes it. Before posting, read [`gh-commands.md`](gh-commands.md).
 
 `event` is always `COMMENT`: never `REQUEST_CHANGES`, which blocks the author's own PR, and never `APPROVE`,
 which claims accountability an agent does not have.
@@ -44,25 +44,25 @@ nobody greps for a glyph.
 
 The footer names the reviewer from the running model, falling back to `— Reviewed by agent`. Any provider
 can run this skill, and that footer is the only thing telling `resolve-review` an agent raised this finding
-rather than a colleague — why, in [`gh-commands.md`](gh-commands.md).
+rather than a colleague. For why, read [Gather](gh-commands.md#gather-resolve-review).
 
 Under `--as <tag>` the id carries the tag (`cursor-F1`) and the footer names it too — `— Reviewed by cursor
 (<model name>)`.
 
-The id is the handle a human greps for and the coder cites back, so it is stable: a `follow-up` round
+The id is the handle a human greps for and `resolve-review` cites back, so it is stable: a `follow-up` round
 recovers the highest `F<n>` **of its own tag** from the existing comments and numbers any regression from
 there.
 
 ## Before posting a `first` round
 
-Read the existing review threads ([`gh-commands.md`](gh-commands.md)) and sort them by footer:
+Read the existing review threads ([Gather](gh-commands.md#gather-resolve-review)) and sort them by footer:
 
-- **A footer-bearing thread whose tag is not yours, and you were given no `--as`** — another agent is
-  already reviewing this PR. Stop and ask for a tag.
+- **A footer-bearing thread whose tag is not yours** — apply
+  [the guard](SKILL.md#--as-and-concurrent-reviewers).
 - **A thread under another tag that raises a defect you also found** — reply `+1 — <your tag> concurs` on
   it and drop your own copy. Agreement between two reviewers is worth recording; a duplicate id is not.
 - **Your own earlier threads** — you are running `first` over a change you already reviewed. Say so and
-  confirm with the operator before posting a second set.
+  confirm with the developer before posting a second set.
 
 ## A `first` round
 
@@ -119,7 +119,7 @@ Axes: spec · standards · correctness
 — Reviewed by <agent or model name>
 ```
 
-- **Status.** `🛑 Blocked` and `✅ Cleared` render the two outcomes [`SKILL.md`](SKILL.md) defines, zero
+- **Status.** `🛑 Blocked` and `✅ Cleared` render [the two outcomes](SKILL.md#5-publish), zero
   findings included. Append `· 🙋 <n> needs human` when any `needs-human` finding is open whatever its
   severity.
 - **The counters are open counts, never raised counts.** On a `first` round the two are the same. Keeping

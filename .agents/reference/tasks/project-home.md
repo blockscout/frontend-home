@@ -1,7 +1,7 @@
 # Project facts — home itself
 
-Home's own facts for a task with home among its task repositories, in place of a child's local files. Home has
-no `-local.md` file: from the home root, a file missing in a child would resolve to it.
+Home's own facts for a task with home among its task repositories. They stand in place of a child's local
+parts, which [home does not have](../../README.md#local-parts-of-a-skill-in-a-child).
 
 - **The repository is home**, at the home root or the task worktree's root. Every command for the work in
   home runs there.
@@ -22,7 +22,7 @@ pnpm lint:doc-links     # needs every child cloned
 pnpm lint:skill-links   # the same
 ```
 
-After a change under `tools/`, run the complexity and mutation gates too: `tools/CONTEXT.md` has the commands.
+After a change under `tools/`, run the complexity and mutation gates too, with the commands of `tools/CONTEXT.md`.
 
 ## Unit tests
 

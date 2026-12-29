@@ -1,7 +1,7 @@
 # Debrief report
 
-Printed in chat at the end of `debrief-meeting`. Markdown, English, in this order. A section with nothing
-to list is dropped. An issue is written with its child, as `frontend#3855`.
+Printed in chat. Markdown, English, in this order. A section with nothing to list is dropped. An issue is
+written with its child, as `frontend#3855`.
 
 ```
 **Source:** <meeting title>, <date> (<recording link>)

@@ -1,7 +1,7 @@
 # The onboarding issue
 
 One issue in the child holds the state of an onboarding between runs: the state of each section, the
-inventory, and what the person decided. Run every `gh` command here from `<name>/`.
+inventory, and what the developer decided. Run every `gh` command here from `<name>/`.
 
 ## Find it
 
@@ -10,12 +10,12 @@ gh issue list --state all --search 'in:title "Onboard to the home repo"' --json 
 ```
 
 No result means no run has opened one. A closed one means the child was onboarded: a new run reports gaps
-against it and reopens it only when the person takes a section.
+against it and reopens it only when the developer takes a section.
 
 ## Open it
 
-Open it in step 5 of `./SKILL.md`, after the person has answered. Write the body to a file and pass it with
-`--body-file`.
+Open it when `SKILL.md` [opens or updates the issue](./SKILL.md#5-open-or-update-the-onboarding-issue), after
+the developer has answered. Write the body to a file and pass it with `--body-file`.
 
 Title: `Onboard to the home repo`
 
@@ -49,14 +49,14 @@ Leave the inventory heading out when section 3 is not applicable.
 
 ## Keep it current
 
-Rewrite the body whenever a state changes: after step 4, after each section of step 6, after the final
-check. Add a line under "Decisions" for each answer the person gives. The next run reads the reasons from
-there and does not ask again.
+Rewrite the body whenever a state changes: after [the developer answers](./SKILL.md#4-ask-the-developer),
+after [each section that is done](./SKILL.md#6-do-the-sections-in-order), after the final check. Add a line
+under "Decisions" for each answer the developer gives. The next run reads the reasons from there and does not
+ask again.
 
 ## A split onboarding
 
-When the person defers a section, the issue becomes the parent. Each deferred section gets one sub-issue.
-Section 7 is never deferred and gets none:
+When the developer defers a section, the issue becomes the parent. Each deferred section gets one sub-issue:
 
 ```bash
 gh issue create --parent <N> --title "Onboarding: <section>" --body-file <file>
@@ -65,7 +65,7 @@ gh issue create --parent <N> --title "Onboarding: <section>" --body-file <file>
 The body lists the section's `missing` items from the assessment, each with its owner document. Put the
 sub-issue's number in the "Where" column.
 
-When the person defers no section, open no sub-issue. The issue still closes only as [below](#close-it).
+When the developer defers no section, open no sub-issue. The issue still closes only as [below](#close-it).
 
 ## A blocker
 
@@ -81,5 +81,6 @@ section as blocked by it too.
 
 ## Close it
 
-Only step 7 of `./SKILL.md` closes it, once the final check passes. Every pull request of the onboarding
-links it with `Part of #N`, or `Part of <owner>/<repo>#N` from home, and never with a closing keyword.
+Only [the final check](./SKILL.md#7-run-the-final-check) closes it, once it passes. Every pull request of the
+onboarding links it with `Part of #N`, or `Part of <owner>/<repo>#N` from home, and never with a closing
+keyword.

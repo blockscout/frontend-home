@@ -30,8 +30,8 @@ claude -p --output-format json --permission-mode auto --strict-mcp-config \
 
 ## Running it
 
-Launch the invocation in the background, under the watchdog, and poll it as [`_shared.md`](_shared.md)
-says.
+Launch the invocation in the background, under the watchdog, and poll it as
+[Background run and polling](_shared.md#background-run-and-polling) says.
 
 ## Failure signals
 
