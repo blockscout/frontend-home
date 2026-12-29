@@ -139,27 +139,58 @@ describe('nearby', () => {
   });
 });
 
+// cspell:ignore dont depuración
 describe('slugify', () => {
   it.each([
     [ 'What earns a line', 'what-earns-a-line' ],
-    [ 'Running `pnpm dev`', 'running-pnpm-dev' ],
-    [ 'Gotchas (these bit us)', 'gotchas-these-bit-us' ],
-    [ 'Data & API', 'data-api' ],
-  ])('matches the GitHub slug for %s', (heading, slug) => {
+    [ 'Gotchas (these bit us; don\'t re-learn them)', 'gotchas-these-bit-us-dont-re-learn-them' ],
+    [ 'Web Workers and `node:worker_threads`', 'web-workers-and-nodeworker_threads' ],
+    [ '`__dirname`', '__dirname' ],
+  ])('lowers the case and drops the punctuation of %s', (heading, slug) => {
     expect(slugify(heading)).toBe(slug);
+  });
+
+  it.each([
+    [ 'Step 5 — Close', 'step-5--close' ],
+    [ 'Data & API', 'data--api' ],
+  ])('gives each space of %s one hyphen', (heading, slug) => {
+    expect(slugify(heading)).toBe(slug);
+  });
+
+  it.each([
+    [ '🚀 New Features', '-new-features' ],
+    [ '`?.` and `??` are not counted', '-and--are-not-counted' ],
+    [ 'Honk 🪿', 'honk-' ],
+  ])('keeps the hyphen at either end of %s', (heading, slug) => {
+    expect(slugify(heading)).toBe(slug);
+  });
+
+  it('keeps a letter outside ASCII', () => {
+    expect(slugify('Depuración del sistema')).toBe('depuración-del-sistema');
+  });
+
+  it('keeps the variation selector an emoji leaves behind', () => {
+    expect(slugify('🛠\uFE0F DX & Tooling')).toBe('\uFE0F-dx--tooling');
   });
 });
 
 describe('headingSlugs', () => {
   it('collects every heading level and ignores non-heading lines', async() => {
-    const absPath = write('doc.md', [ '# Top', 'body', '###### Deep One', 'not # a heading', '####### too deep' ].join('\n'));
+    const lines = [ '# Documenting the code', 'body', '###### The gotcha test', 'not # a heading', '####### too deep' ];
+    const absPath = write('doc.md', lines.join('\n'));
 
-    expect(await headingSlugs(absPath)).toEqual(new Set([ 'top', 'deep-one' ]));
+    expect(await headingSlugs(absPath)).toEqual(new Set([ 'documenting-the-code', 'the-gotcha-test' ]));
   });
 
   it('ignores a hash with no space after it', async() => {
     const absPath = write('doc.md', '#NotAHeading');
 
     expect(await headingSlugs(absPath)).toEqual(new Set());
+  });
+
+  it('gives no anchor to a line of a fenced block that starts with a hash', async() => {
+    const absPath = write('doc.md', [ '## Template', '```md', '## Decision', '```', '## Optional sections' ].join('\n'));
+
+    expect(await headingSlugs(absPath)).toEqual(new Set([ 'template', 'optional-sections' ]));
   });
 });

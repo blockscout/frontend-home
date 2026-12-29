@@ -67,6 +67,26 @@ describe('the four reported classes', () => {
     expect(await messagesFor('See [docs](./rules/docs.md#What-Earns-A-Line).')).toEqual([]);
   });
 
+  it('accepts the two hyphens GitHub gives a dash between two words', async() => {
+    write('.agents/rules/docs.md', '## Step 5 — Close');
+
+    expect(await messagesFor('See [the close](./rules/docs.md#step-5--close).')).toEqual([]);
+  });
+
+  it('reports one hyphen for a dash between two words', async() => {
+    write('.agents/rules/docs.md', '## Step 5 — Close');
+
+    expect(await messagesFor('See [the close](./rules/docs.md#step-5-close).'))
+      .toEqual([ 'heading anchor not found in target: ./rules/docs.md#step-5-close' ]);
+  });
+
+  it('reports an anchor that matches only a line of a fenced block in the target', async() => {
+    write('.agents/rules/docs.md', [ '```md', '## Decision', '```' ].join('\n'));
+
+    expect(await messagesFor('See [the decision](./rules/docs.md#decision).'))
+      .toEqual([ 'heading anchor not found in target: ./rules/docs.md#decision' ]);
+  });
+
   it('reports a sibling link written without a slash', async() => {
     expect(await messagesFor('See [docs](gone.md).')).toEqual([ 'link target does not exist: gone.md' ]);
   });
@@ -93,6 +113,11 @@ describe('an in-page anchor', () => {
   it('reports an anchor that matches no heading of its own file', async() => {
     expect(await messagesFor('# The pause', 'See [the resume](#the-resume).'))
       .toEqual([ 'heading anchor not found in this file: #the-resume' ]);
+  });
+
+  it('reports an anchor that matches only a line of a fenced block', async() => {
+    expect(await messagesFor('```md', '## Decision', '```', 'See [the decision](#decision).'))
+      .toEqual([ 'heading anchor not found in this file: #decision' ]);
   });
 
   it('is not satisfied by a heading of another file', async() => {

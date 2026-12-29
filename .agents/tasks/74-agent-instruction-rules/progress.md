@@ -9,4 +9,4 @@
 - [ ] 07 → `tickets/07-audit-other-skills/`
 - [ ] 08 → `tickets/08-audit-frontend-documents/`
 - [ ] 09 → `tickets/09-audit-frontend-skills/`
-- [ ] 10 → `tickets/10-checker-github-slugs/`
+- [x] 10 → `tickets/10-checker-github-slugs/`

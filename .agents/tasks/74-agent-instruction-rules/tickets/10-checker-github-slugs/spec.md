@@ -28,18 +28,18 @@ an anchor link, and about 60 headings of home's skills are "Step N — …".
 
 ## Acceptance criteria
 
-- [ ] Each space of a heading gives one hyphen, so a dash or an ampersand between two words gives two.
-- [ ] A hyphen at the start or the end of an anchor stays.
-- [ ] A letter outside ASCII stays in the anchor.
-- [ ] A line that starts with `#` inside a fenced block gives no anchor: a link to it is reported.
-- [ ] The specs of `tools/doc-links/` cover the four cases above. The case `'Data & API'` expects `data--api`.
-- [ ] Each heading in the specs has the anchor that GitHub's rendering gives it. This ticket's `notes.md` names
+- [x] Each space of a heading gives one hyphen, so a dash or an ampersand between two words gives two.
+- [x] A hyphen at the start or the end of an anchor stays.
+- [x] A letter outside ASCII stays in the anchor.
+- [x] A line that starts with `#` inside a fenced block gives no anchor: a link to it is reported.
+- [x] The specs of `tools/doc-links/` cover the four cases above. The case `'Data & API'` expects `data--api`.
+- [x] Each heading in the specs has the anchor that GitHub's rendering gives it. This ticket's `notes.md` names
       the file each one was read from.
-- [ ] The glossary's entries Touchpoint and Spec deviation link to `#step-5--close` of `implement-ticket`'s
+- [x] The glossary's entries Touchpoint and Spec deviation link to `#step-5--close` of `implement-ticket`'s
       `SKILL.md`.
-- [ ] `pnpm lint:doc-links` passes in home. An anchor link of home that the new anchors report is fixed in the
+- [x] `pnpm lint:doc-links` passes in home. An anchor link of home that the new anchors report is fixed in the
       file that holds it.
-- [ ] `pnpm lint:tsc`, `pnpm test tools/doc-links`, `pnpm test:code-complexity` and
+- [x] `pnpm lint:tsc`, `pnpm test tools/doc-links`, `pnpm test:code-complexity` and
       `pnpm test:mutation-testing` pass.
 
 ## Details
@@ -69,6 +69,6 @@ an anchor link, and about 60 headings of home's skills are "Step N — …".
 
 ## Leaf worklist
 
-- [ ] 1 `[agent]` Compute the anchor as GitHub does and skip a fenced block, with the specs
-- [ ] 2 `[agent]` Give the two glossary entries their anchor, and fix the links of home the check reports
-- [ ] 3 `[agent]` Run the complexity gate and the mutation gate, and strengthen the specs they fail
+- [x] 1 `[agent]` Compute the anchor as GitHub does and skip a fenced block, with the specs
+- [x] 2 `[agent]` Give the two glossary entries their anchor, and fix the links of home the check reports
+- [x] 3 `[agent]` Run the complexity gate and the mutation gate, and strengthen the specs they fail

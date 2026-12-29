@@ -58,10 +58,10 @@ Each term that more than one of home's agent documents uses. A term links to the
   scoped until something happens first: a prototype, a spike, an answer nobody has yet.
 - **[Brief](../reference/tasks/concepts.md#deferred-tickets)** — the marker of a task's deferred ticket: a
   ticket folder with a `brief.md` and no `spec.md`.
-- **[Touchpoint](../skills/implement-ticket/SKILL.md)** — a point in a task's ticket where the session stops
-  and hands off to the developer.
-- **[Spec deviation](../skills/implement-ticket/SKILL.md)** — work on a task's ticket that goes beyond or
-  against the task's spec.
+- **[Touchpoint](../skills/implement-ticket/SKILL.md#step-5--close)** — a point in a task's ticket where the
+  session stops and hands off to the developer.
+- **[Spec deviation](../skills/implement-ticket/SKILL.md#step-5--close)** — work on a task's ticket that goes
+  beyond or against the task's spec.
 - **[Whole-task review](../reference/tasks/concepts.md#functional-requirements-are-the-acceptance-contract)** —
   the review of a task's whole diff against its spec, when the task lands.
 - **[Spanning task](../reference/tasks/structure.md#the-tree)** — a task with work in more than one
