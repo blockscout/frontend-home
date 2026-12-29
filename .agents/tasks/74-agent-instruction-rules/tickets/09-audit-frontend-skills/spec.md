@@ -33,23 +33,23 @@ This is requirements 16, 17 and 18 of the spec, for the files below.
 How to verify: read `## Needs the developer` in this ticket's `notes.md`, and tell the session which of its
 fixes to make. An empty list confirms the criterion.
 
-- [ ] Every file above was read in full against every statement of home's `.agents/rules/agent-docs.md`.
-- [ ] No file above breaks a statement of the rule, apart from the fixes listed under
+- [x] Every file above was read in full against every statement of home's `.agents/rules/agent-docs.md`.
+- [x] No file above breaks a statement of the rule, apart from the fixes listed under
       `## Needs the developer`.
-- [ ] Every reference from a file above to a section of another file of `frontend` is an anchor link, apart
+- [x] Every reference from a file above to a section of another file of `frontend` is an anchor link, apart
       from those listed under `## For the move of the pin` in `notes.md`.
-- [ ] A reference into home names the home document by name and its section by title, as requirement 3 of the
+- [x] A reference into home names the home document by name and its section by title, as requirement 3 of the
       spec says. Each such name and title exists in home as written.
-- [ ] A term of home's glossary is used as written and is not defined again.
-- [ ] The person in the session is "the developer" in every file above.
-- [ ] Each child's file that the `notes.md` of tickets 01 and 04 to 07 records for `frontend`, and that is
+- [x] A term of home's glossary is used as written and is not defined again.
+- [x] The person in the session is "the developer" in every file above.
+- [x] Each child's file that the `notes.md` of tickets 01 and 04 to 07 records for `frontend`, and that is
       among the files above, is fixed.
-- [ ] Every skill directory of `frontend` that holds a `SKILL.md` is in the file list above.
-- [ ] This ticket's `notes.md` lists the breaches that were found and fixed, grouped by the statement of the
+- [x] Every skill directory of `frontend` that holds a `SKILL.md` is in the file list above.
+- [x] This ticket's `notes.md` lists the breaches that were found and fixed, grouped by the statement of the
       rule.
-- [ ] `pnpm lint:doc-links` and `pnpm lint:cspell` pass in `frontend`.
-- [ ] `pnpm lint:doc-links` and `pnpm lint:skill-links` pass at the home root.
-- [ ] `(human)` Each fix that `notes.md` lists as changing what a skill does is agreed or rejected by the
+- [x] `pnpm lint:doc-links` and `pnpm lint:cspell` pass in `frontend`.
+- [x] `pnpm lint:doc-links` and `pnpm lint:skill-links` pass at the home root.
+- [x] `(human)` Each fix that `notes.md` lists as changing what a skill does is agreed or rejected by the
       developer, and the agreed ones are made.
 
 ## Details
@@ -76,8 +76,8 @@ fixes to make. An empty list confirms the criterion.
 
 ## Leaf worklist
 
-- [ ] 1 `[agent]` Audit and fix `add-api-resource`, `add-env-var`, `deprecate-env-var` and `publish-beta-types`
-- [ ] 2 `[agent]` Audit and fix `add-new-page`, `deploy-demo` and `release`
-- [ ] 3 `[agent]` Audit and fix `diagnose-bug`, `resolve-api-url`, `resolve-config-request` and
+- [x] 1 `[agent]` Audit and fix `add-api-resource`, `add-env-var`, `deprecate-env-var` and `publish-beta-types`
+- [x] 2 `[agent]` Audit and fix `add-new-page`, `deploy-demo` and `release`
+- [x] 3 `[agent]` Audit and fix `diagnose-bug`, `resolve-api-url`, `resolve-config-request` and
       `triage-monitoring-event`
-- [ ] 4 `[agent]` Write the breaches by statement, and the fixes that need the developer, in `notes.md`
+- [x] 4 `[agent]` Write the breaches by statement, and the fixes that need the developer, in `notes.md`
