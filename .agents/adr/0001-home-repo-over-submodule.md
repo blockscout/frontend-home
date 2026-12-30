@@ -11,8 +11,8 @@ repository, the **home repo** (https://www.aihero.dev/the-home-repo-pattern): ag
 and the project repositories, the children, are cloned inside it and gitignored. This replaces the first
 design, a read-only git submodule mounted in each consumer, because the submodule charged every consumer
 for keeping it in sync and every skill edit for a pointer bump, and the home repo charges neither. The
-price is duplication between home and `frontend` for as long as sessions started inside `frontend` must
-notice no change, which is phase 1.
+price was duplication between home and `frontend` until no session started inside `frontend`
+(blockscout/frontend-home#23).
 
 ## Alternatives
 
@@ -34,18 +34,8 @@ consumer's agent config. Every check in its results table passed. It was dropped
 
 ## Consequences
 
-- **Frozen copies.** Each skill and rule moved to home is still in `frontend`, marked as not to be edited
-  there. A home change reaches a session started in `frontend` only when copied over by hand, and until
-  then the two disagree.
-- **The double rule load.** In a home session a frozen rule in the child loads alongside its home
-  original on a matching read. Lifted for Claude Code: home's project settings skip each frozen rule
-  through `claudeMdExcludes`. Cursor has no such setting and still loads both.
-- **Duplicated settings.** `frontend` keeps its own project settings and hooks, and home has adapted
-  copies of the same hooks. A fix in one has to be made in the other.
 - **Child skills reach a home session through committed symlinks**, because a gitignored child's skills
   are not discovered. The links are a second list to keep in step with the child, guarded by a check.
-- **A task worktree is two branches**, one in home that never gets a pull request and the task branch in
-  the child. Claude Code looks for changes in the home worktree only before it retires one, so home
-  carries a cleanup hook that refuses the removal while a child's work has not landed.
-
-Removing the first three is tracked in blockscout/frontend-home#6.
+- **A task worktree has a home branch named as the worktree**, which never gets a pull request, beside the
+  branches of the task. Claude Code looks for changes in the home worktree only before it retires one, so
+  home carries a cleanup hook that refuses the removal while a child's work has not landed.

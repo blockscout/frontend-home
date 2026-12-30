@@ -4,8 +4,7 @@ The home repo for the Blockscout frontend repositories: shared agent skills, rul
 Agent sessions start here. The project repositories, the **children**, are cloned inside it and
 gitignored.
 
-**Status: phase 1.** See [blockscout/frontend#3882](https://github.com/blockscout/frontend/issues/3882).
-The children are `frontend`, `app-sdk`, `frontend-configs`, `autoscout-frontend` and `honk`, and the layout may still change.
+The children are `frontend`, `app-sdk`, `frontend-configs`, `autoscout-frontend` and `honk`.
 
 | Path | What it is |
 |---|---|
@@ -52,9 +51,6 @@ The hooks in `.claude/settings.json` then do the rest:
 | First command in a task worktree that needs dependencies | They are installed in the home worktree and in each child inside it |
 | A worktree-isolated subagent starts | It is told to read the always-loaded instructions of each child inside |
 | A worktree is removed at exit or left mid-session | The whole task worktree is retired, when proven |
-
-Phase 1 runs with a log of every miss: a missing skill, a command run in the wrong directory, a stale
-worktree. It is kept in [`phase-1-log.md`](phase-1-log.md).
 
 ## Children
 

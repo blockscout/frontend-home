@@ -37,7 +37,7 @@ commands run at the home root. A task with home among its repositories goes thro
 Before its work in home, read `./reference/tasks/project-home.md`.
 
 The active child sets the default, not a boundary. When a skill names another child or a folder outside
-home, as `resolve-config-request` does with the `frontend-configs` checkout, use it as named.
+home, use it as named.
 
 Before the first change in a child, read a file inside it. That loads the child's own instructions, and its
 rules load for the files they match.
@@ -83,7 +83,7 @@ Before a change under one of these, read its `CONTEXT.md`. A line adds any other
 Read a record before changing what it decided. See `./rules/adr.md` when proposing or adding a new record.
 
 - `adr/0001-home-repo-over-submodule.md` — why the shared agent setup is a home repo and not a submodule in
-  each child, and the costs accepted for phase 1.
+  each child, and the costs that came with it.
 - `adr/0002-one-home-package-for-every-tool.md` — why every command and library export ships in the one
   `frontend-home` package, who supplies a runtime dependency, and the build budget.
 - `adr/0003-type-fest-over-a-home-types-export.md` — why the shared generic type utilities come from
