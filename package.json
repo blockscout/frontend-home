@@ -28,7 +28,7 @@
     "tools/home-bump/bump.sh",
     "tools/mutation-testing/eslint/well-formed-disable.mjs",
     "tools/mutation-testing/eslint/well-formed-disable.d.mts",
-    "tools/*/dist",
+    "tools/*/dist/**",
     "configs"
   ],
   "scripts": {

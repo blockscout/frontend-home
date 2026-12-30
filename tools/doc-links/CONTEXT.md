@@ -27,7 +27,8 @@ home as a pnpm git dependency pinned by commit, and wires the command to a packa
 - **The repo root comes from git, asked from the working directory.** The entry file's own location is
   inside the consumer's `node_modules`, where git answers with nothing useful.
 - **`files` in home's `package.json` is what ships `dist`.** Without it the pack step follows `.gitignore`
-  and the consumer gets a command with no file behind it.
+  and the consumer gets a command with no file behind it. The entry ends in `/**`: with the bare directory
+  after a wildcard, npm and pnpm from 12.15.0 on ship only the entry files of the commands.
 - **Home keeps `pnpm-lock.yaml` and no other lockfile.** pnpm builds a git dependency with the package
   manager its lockfile names, so a `package-lock.json` here makes the consumer's install run npm.
 - **How a consumer pins home, and how the pin moves**, is in `tools/home-bump/CONTEXT.md`.
